@@ -12,7 +12,8 @@ urlParamService.params = {
     PARAM_LOCKED: "locked",
     PARAM_FULLSCREEN: "fullscreen",
     PARAM_AZURE_REGION: "azureRegion",
-    PARAM_AZURE_KEY: "azureKey"
+    PARAM_AZURE_KEY: "azureKey",
+    PARAM_TTS_PROXY_KEY: "ttsProxyKey"
 };
 
 let _demoMode = false;
@@ -103,6 +104,11 @@ urlParamService.shouldResetDatabase = function () {
     return shouldReset;
 };
 
+urlParamService.getAndRemoveParam = function (name) {
+    let value = getParam(name);
+    urlParamService.removeParam(name);
+    return value;
+}
 
 urlParamService.getParam = function (name) {
     return getParam(name);
