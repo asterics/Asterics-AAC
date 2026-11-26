@@ -344,6 +344,8 @@
   "noWordsForThisFilterClearSearchField": "Keine Wörter für diese Suche. Lösche Suchfeld um Elemente anzuzeigen.",
   "thisDictionaryContainsNoWords": "Dieses Wörterbuch enthält keine Wörter.",
   "noDictionariesFound": "Keine Ergebnisse gefunden!",
+  "editing": "Bearbeiten",
+  "editingModeInfo": "Der Bearbeitungsmodus ist aktiv. Wähle ein Element aus, um es zu bearbeiten.",
   "editingOff": "Bearbeiten aus",
   "undo": "Rückgängig",
   "redo": "Wiederherstellen",
