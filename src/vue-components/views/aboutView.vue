@@ -137,7 +137,7 @@
                 Router.toMain();
             },
             toRegister() {
-                Router.toRegister();
+                Router.toCreateUser('online');
             }
         },
         mounted() {
