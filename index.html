@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="app/css/skeleton.css">
     <link rel="stylesheet" href="app/css/bootstrap-grid.css">
     <link rel="stylesheet" href="app/css/grid-styles.css">
+    <link rel="stylesheet" href="app/css/ui.css">
 </head>
 <body onload="window.loaded = true;">
 <div style="display: none" aria-hidden="false">
@@ -61,13 +62,7 @@
 
                 <h2 class="hide-mobile">{{ $t('users') }}</h2>
                 <ul>
-                    <li><a tabindex="5" href="#login" :aria-label="$t('changeUser')">
-                        <button tabindex="-1">
-                            <i class="fas fa-2x fa-users"></i><span v-show="!currentUser" class="hide-mobile">{{ $t('login') }}</span><span v-show="currentUser" class="hide-mobile">{{ $t('changeUser') }}</span>
-                        </button></a>
-                    </li>
-                    <li class="hide-mobile"><a tabindex="6" href="#register" :aria-label="$t('addOnlineUser')"><button tabindex="-1"><i class="fas fa-2x fa-user-plus"></i><span class="hide-mobile">{{ $t('addOnlineUser') }}</span></button></a></li>
-                    <li class="hide-mobile"><a tabindex="7" href="#add" :aria-label="$t('addOfflineUser')"><button tabindex="-1"><i class="fas fa-2x fa-user-plus"></i><span>{{ $t('addOfflineUser') }}</span></button></a></li>
+                    <li><a tabindex="5" href="#account" :aria-label="$t('manageUserAccount')"><button tabindex="-1"><i class="fas fa-2x fa-users"></i><span class="hide-mobile">{{ $t('manageUserAccount') }}</span></button></a></li>
                 </ul>
 
                 <br class="hide-mobile" aria-hidden="true"/>
