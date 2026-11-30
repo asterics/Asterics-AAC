@@ -41,6 +41,16 @@
             </div>
         </div>
         <div class="srow">
+            <div class="eleven columns">
+                <h3 class="mt-2">{{ $t('users') }}</h3>
+                <button class="ui-btn ui-btn-danger" :disabled="!isOnlineUser" @click="openDeleteModal">
+                    <span class="fas fa-trash-alt me-2"></span>
+                    <span>{{ $t('deleteUserAccount') }}</span>
+                </button>
+                <p v-if="!isOnlineUser" class="ui-hint mt-2 mb-0">{{ $t('onlyAvailableForOnlineUsers') }}</p>
+            </div>
+        </div>
+        <div class="srow">
             <accordion :acc-label="$t('advancedGeneralSettings')" class="eleven columns">
                 <div class="srow">
                     <input id="chkSyncNavigation" type="checkbox" v-model="appSettings.syncNavigation" @change="saveAppSettings(appSettings)"/>
@@ -48,6 +58,28 @@
                 </div>
             </accordion>
         </div>
+        <ui-modal v-if="showDeleteModal" :title="$t('deleteUserAccount')" icon="fas fa-trash-alt" @close="closeDeleteModal">
+            <form class="ui-form" autocomplete="off" @submit.prevent="deleteOnlineUser">
+                <p>{{ deleteText }}</p>
+                <label for="deleteUserPassword" class="ui-label">{{ $t('password') }}</label>
+                <input
+                    id="deleteUserPassword"
+                    type="password"
+                    class="ui-input"
+                    :class="{ invalid: !!deleteError }"
+                    autocomplete="current-password"
+                    v-model="deletePassword"
+                    @input="deleteError = null"
+                />
+                <p v-if="deleteError" class="ui-error"><i class="fas fa-times me-1"></i>{{ deleteError }}</p>
+            </form>
+            <template #footer>
+                <button type="button" class="ui-btn ui-btn-secondary" :disabled="deleting" @click="closeDeleteModal">{{ $t('cancel') }}</button>
+                <button type="button" class="ui-btn ui-btn-primary" :disabled="!deletePassword || deleting" @click="deleteOnlineUser">
+                    <i class="fas fa-trash-alt me-2"></i>{{ $t('delete') }}<i v-if="deleting" class="fas fa-spinner fa-spin ms-2"></i>
+                </button>
+            </template>
+        </ui-modal>
     </div>
 </template>
 
@@ -56,18 +88,75 @@
     import Accordion from "../../components/accordion.vue";
     import SliderInput from '../../modals/input/sliderInput.vue';
     import { settingsSaveMixin } from './settingsSaveMixin';
+    import { loginService } from '../../../js/service/loginService';
+    import { localStorageService } from '../../../js/service/data/localStorageService';
+    import { databaseService } from '../../../js/service/data/databaseService';
+    import { constants } from '../../../js/util/constants';
+    import { Router } from '../../../js/router';
+    import { MainVue } from '../../../js/vue/mainVue';
+    import $ from '../../../js/externals/jquery';
+    import UiModal from '../../components/ui-modal.vue';
 
     export default {
-        components: { SliderInput, Accordion},
+        components: { SliderInput, Accordion, UiModal },
         props: ["metadata", "appSettings", "userSettingsLocal"],
         mixins: [settingsSaveMixin],
         data() {
             return {
                 appLanguages: i18nService.getAppLanguages(),
-                allLanguages: i18nService.getAllLanguages()
+                allLanguages: i18nService.getAllLanguages(),
+                currentUser: localStorageService.getAutologinUser() || loginService.getLoggedInUsername(),
+                showDeleteModal: false,
+                deletePassword: '',
+                deleteError: null,
+                deleting: false
+            }
+        },
+        computed: {
+            isOnlineUser() {
+                return !!this.currentUser && localStorageService.getSavedOnlineUsers().includes(this.currentUser);
+            },
+            deleteText() {
+                return i18nService.t('CONFIRM_DELETE_USER_ONLINE', this.currentUser);
             }
         },
         methods: {
+            openDeleteModal() {
+                this.deletePassword = '';
+                this.deleteError = null;
+                this.showDeleteModal = true;
+            },
+            closeDeleteModal() {
+                if (!this.deleting) {
+                    this.showDeleteModal = false;
+                }
+            },
+            async deleteOnlineUser() {
+                let user = this.currentUser;
+                if (!this.deletePassword || this.deleting) {
+                    return;
+                }
+                this.deleting = true;
+                this.deleteError = null;
+                let deleteStatus = await loginService.deleteOnlineUser(user, this.deletePassword);
+                this.deleting = false;
+                if (deleteStatus === loginService.DELETE_SUCCESS) {
+                    let localSettings = localStorageService.getUserSettings(user);
+                    localStorageService.removeLocalUser(user);
+                    databaseService.deleteDatabase(user);
+                    loginService.logout();
+                    this.showDeleteModal = false;
+                    $(document).trigger(constants.EVENT_USER_DELETED, [user, localSettings]);
+                    MainVue.setTooltip(i18nService.t('successRemovedOnlineUser', user), {
+                        msgType: "success"
+                    });
+                    Router.toLogin();
+                } else if (deleteStatus === loginService.DELETE_FAILED_WRONG_PASSWORD) {
+                    this.deleteError = i18nService.t('errorRemovingOnlineUserWrongPass', user);
+                } else {
+                    this.deleteError = i18nService.t('errorRemovingOnlineUser', user);
+                }
+            }
         },
         async mounted() {
         }
