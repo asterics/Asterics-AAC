@@ -1,6 +1,6 @@
 <template>
     <div class="container-fluid px-0">
-        <nav>
+        <nav :class="variant === 'ui' ? 'ui-tabs' : 'nav-tabs-classic'">
             <ul class="d-flex" role="tablist">
                 <li v-for="tab in tabLabels" @click="selectTab(tab)" :class="tab === currentValue ? 'selected' : ''">
                     <a role="tab" :aria-selected="tab === currentValue" href="javascript:;" @click="selectTab(tab)">{{ tab | translate }}</a>
@@ -12,7 +12,8 @@
 
 <script>
     export default {
-        props: ["tabLabels", "value"],
+        // variant "ui": .ui-tabs from ui.css
+        props: ["tabLabels", "value", "variant"],
         data() {
             return {
                 currentValue: this.value
@@ -40,12 +41,12 @@
 </script>
 
 <style scoped>
-ul {
+.nav-tabs-classic ul {
     flex-wrap: wrap;
     margin-bottom: 0;
 }
 
-nav li {
+.nav-tabs-classic li {
     flex: 1 1 content;
     text-align: center;
     background-color: #eaeaea;
@@ -58,15 +59,15 @@ nav li {
     padding: 3px 10px 5px 10px;
 }
 
-nav li a {
+.nav-tabs-classic li a {
     padding-bottom: 3px;
 }
 
-nav li:hover {
+.nav-tabs-classic li:hover {
     background-color: lightgray;
 }
 
-nav li.selected, nav li.selected:hover {
+.nav-tabs-classic li.selected, .nav-tabs-classic li.selected:hover {
     /*text-decoration: underline;
     text-underline-offset: 5px;
     text-decoration-color: #2d7bb4;
@@ -80,11 +81,11 @@ nav li.selected, nav li.selected:hover {
     font-weight: bold;
 }
 
-nav li.selected a {
+.nav-tabs-classic li.selected a {
     border-bottom: 4px solid #2d7bb4;
 }
 
-nav a, nav a:focus, nav a:hover {
+.nav-tabs-classic a, .nav-tabs-classic a:focus, .nav-tabs-classic a:hover {
     text-decoration: none;
     color: black;
     outline: none;
