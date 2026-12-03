@@ -198,11 +198,12 @@
 
                 //enable zoom
                 $('#viewPortMeta').attr('content', 'width=device-width, initial-scale=1');
-                $('body').attr('touch-action', '');
                 $('#gridView').off('touchmove', this.preventZoomHandler);
             },
             preventZoomHandler(event) {
-                event.preventDefault();
+                if (event.touches.length > 1)  {
+                    event.preventDefault();
+                }
             },
             reloadInputMethods() {
                 this.initInputMethods({reload: true});
