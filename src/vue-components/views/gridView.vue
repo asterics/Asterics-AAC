@@ -191,18 +191,19 @@
 
                 // prevent zoom
                 $('#viewPortMeta').attr('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no');
-                //$('#gridView').on('touchmove', this.preventZoomHandler);
+                $('#gridView').on('touchmove', this.preventZoomHandler);
             },
             setViewPropsUnlocked() {
                 $(document).trigger(constants.EVENT_UI_UNLOCKED);
 
                 //enable zoom
                 $('#viewPortMeta').attr('content', 'width=device-width, initial-scale=1');
-                $('body').attr('touch-action', '');
                 $('#gridView').off('touchmove', this.preventZoomHandler);
             },
             preventZoomHandler(event) {
-                event.preventDefault();
+                if (event.touches.length > 1)  {
+                    event.preventDefault();
+                }
             },
             reloadInputMethods() {
                 this.initInputMethods({reload: true});
