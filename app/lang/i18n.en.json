@@ -344,6 +344,8 @@
   "noWordsForThisFilterClearSearchField": "No words for this filter. Clear search field to show elements.",
   "thisDictionaryContainsNoWords": "This dictionary contains no words.",
   "noDictionariesFound": "No dictionaries found!",
+  "editing": "Editing",
+  "editingModeInfo": "Editing mode is active. Select an element to edit it.",
   "editingOff": "Editing off",
   "undo": "Undo",
   "redo": "Redo",
