@@ -19,14 +19,6 @@
                 <i class="fas fa-expand"></i>
             </button>
             <button tabindex="31"
-                    v-if="showSearchLocked"
-                    @click="MainVue.showSearchModal()"
-                    class="floating-control-button"
-                    :aria-label="$t('search')"
-                    :title="$t('searchBtnTitle')">
-                <i class="fas fa-search"></i>
-            </button>
-            <button tabindex="32"
                     @click="unlock()"
                     class="floating-control-button"
                     :aria-label="$t('unlock')"
@@ -139,7 +131,6 @@
                 modalTypes: modalTypes,
                 unlockCount: UNLOCK_COUNT,
                 unlockCounter: UNLOCK_COUNT,
-                showSearchLocked: localStorageService.getAppSettings().showSearchLocked,
                 MainVue: MainVue,
                 highlightTimeoutHandler: null,
                 highlightedElementId: null,
