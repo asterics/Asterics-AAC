@@ -26,21 +26,23 @@
                                         <span class="ui-hint saved-user-active ms-2" v-show="username === activeUser">{{ $t('activeBracket') }}</span>
                                     </div>
                                     <div class="eight columns d-flex align-items-center justify-content-end saved-user-actions" v-show="hasValidMajorModelVersion(username)">
-                                    <button class="ui-btn ui-btn-primary ui-btn-sm" @click="loginStored(username)">
+                                    <ui-button small @click="loginStored(username)">
                                         <span>{{ $t('changeUser') }}</span>
                                         <i class="fas fa-sign-in-alt ms-2" v-show="loginTryUser !== username"></i>
                                         <i class="fas fa-spinner fa-spin ms-2" v-show="loginSuccess == undefined && loginTryUser === username"></i>
                                         <i class="fas fa-times ms-2" v-show="loginSuccess == false && loginTryUser === username"/>
                                         <i class="fas fa-check ms-2" v-show="loginSuccess == true && loginTryUser === username"/>
-                                    </button>
-                                    <button
-                                        class="ui-btn ui-btn-secondary ui-btn-sm ui-btn-icon"
+                                    </ui-button>
+                                    <ui-button
+                                        variant="secondary"
+                                        small
+                                        icon-only
                                         @click="removeStoredUser(username)"
                                         :title="savedLocalUsers.includes(username) ? $t('delete') : $t('logout')"
                                         :aria-label="(savedLocalUsers.includes(username) ? $t('delete') : $t('logout')) + ': ' + username"
                                     >
                                         <i :class="savedLocalUsers.includes(username) ? 'fas fa-trash-alt' : 'fas fa-sign-out-alt'" aria-hidden="true"></i>
-                                    </button>
+                                    </ui-button>
                                     </div>
                                     <div class="eight columns ui-text" v-show="!hasValidMajorModelVersion(username)">
                                         <div>
@@ -67,9 +69,9 @@
                                 <label for="inputUser" class="two columns ui-label"><span>{{ $t('username') }}</span></label>
                                 <input type="text" name="username" v-model="user" id="inputUser" class="four columns ui-input" autocomplete="username"/>
                                 <div class="four columns" v-if="savedUsers.includes(user) && hasValidMajorModelVersion(user)">
-                                    <button type="button" class="ui-btn ui-btn-primary ui-btn-sm" @click="loginStored(user)">
+                                    <ui-button small @click="loginStored(user)">
                                         <span>{{ $t('changeUser') }}</span> <i class="fas fa-sign-in-alt ms-2"></i>
-                                    </button>
+                                    </ui-button>
                                 </div>
                             </div>
                             <div class="srow" v-show="!savedUsers.includes(user)">
@@ -82,14 +84,14 @@
                                     <label for="inputRemember"><span>{{ $t('rememberThisUserAndMakeItAvailableForOfflineUse') }}</span></label>
                                 </div>
                                 <div class="five columns offset-by-one">
-                                <button type="button" @click="loginPlain(user, password)" :disabled="!user || !password" class="ui-btn ui-btn-primary ui-btn-sm">
+                                <ui-button small @click="loginPlain(user, password)" :disabled="!user || !password">
                                     <span>{{ $t('login') }}</span>
                                     <span>
                                         <i class="fas fa-spinner fa-spin ms-2" v-show="loginSuccess === undefined && loginTryUser === user"/>
                                         <i class="fas fa-times ms-2" v-show="loginSuccess == false && loginTryUser === user"/>
                                         <i class="fas fa-check ms-2" v-show="loginSuccess == true && loginTryUser === user"/>
                                     </span>
-                                </button>
+                                </ui-button>
                                 </div>
                             </div>
                         </form>
@@ -119,7 +121,7 @@
                     </form>
                     <div class="srow">
                         <div class="four columns offset-by-two">
-                            <button @click="loginPlain(user, password)" :disabled="!user || !password" class="ui-btn ui-btn-primary ui-btn-sm">{{ $t('login') }}</button>
+                            <ui-button small @click="loginPlain(user, password)" :disabled="!user || !password">{{ $t('login') }}</ui-button>
                         </div>
                     </div>
                     <div class="srow">
@@ -163,10 +165,10 @@
         >
             <p>{{ removeUserText }}</p>
             <template #footer>
-                <button type="button" class="ui-btn ui-btn-secondary" @click="userToRemove = null">{{ $t('cancel') }}</button>
-                <button type="button" class="ui-btn ui-btn-primary" @click="confirmRemoveStoredUser">
+                <ui-button variant="secondary" @click="userToRemove = null">{{ $t('cancel') }}</ui-button>
+                <ui-button @click="confirmRemoveStoredUser">
                     <i :class="isLocalUser(userToRemove) ? 'fas fa-trash-alt' : 'fas fa-sign-out-alt'" class="me-2"></i>{{ isLocalUser(userToRemove) ? $t('delete') : $t('logout') }}
-                </button>
+                </ui-button>
             </template>
         </ui-modal>
     </div>
@@ -182,10 +184,11 @@
     import $ from '../../../js/externals/jquery';
     import { constants } from '../../../js/util/constants';
     import UiModal from '../../components/ui-modal.vue';
+    import UiButton from '../../components/ui-button.vue';
     import { MainVue } from '../../../js/vue/mainVue';
 
     export default {
-        components: { UiModal },
+        components: { UiModal, UiButton },
         props: [],
         data() {
             return {

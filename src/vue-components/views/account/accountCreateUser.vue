@@ -2,9 +2,9 @@
     <div class="account-wizard">
         <div class="container-fluid ui-page">
             <div class="d-flex align-items-center ui-step-header">
-                <button v-if="currentStep > 1" type="button" class="ui-btn ui-btn-secondary" @click="back">
+                <ui-button v-if="currentStep > 1" variant="secondary" @click="back">
                     <i class="fas fa-arrow-left me-2"></i>{{ $t('back') }}
-                </button>
+                </ui-button>
                 <span class="ms-auto ui-step-label">{{
                     $t('wizardStepXOfY', { current: currentStep, total: totalSteps })
                 }}</span>
@@ -47,23 +47,21 @@
                             </ul>
                             <p class="ui-hint">{{ $t(type.hint) }}</p>
                             <div class="d-flex justify-content-end mt-auto">
-                                <button
-                                    type="button"
-                                    class="ui-btn ui-btn-primary"
+                                <ui-button
                                     :aria-pressed="(selectedType === type.id).toString()"
                                     @click.stop="selectAndContinue(type.id)"
                                 >
                                     {{ $t(type.selectLabel) }}
-                                </button>
+                                </ui-button>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <div class="d-flex justify-content-end ui-actions">
-                    <button type="button" class="ui-btn ui-btn-primary" :disabled="!selectedType" @click="next">
+                    <ui-button :disabled="!selectedType" @click="next">
                         {{ $t('next') }}
-                    </button>
+                    </ui-button>
                 </div>
 
                 <p class="ui-text">{{ $t('youCanCancelAtAnyTime') }}</p>
@@ -97,10 +95,10 @@
                     <p id="wizardUsernameHelp" class="ui-text">{{ $t('usernameIdentifiesAccount') }}</p>
 
                     <div class="d-flex justify-content-end ui-actions">
-                        <button type="submit" class="ui-btn ui-btn-primary" :disabled="loading">
+                        <ui-button type="submit" :disabled="loading">
                             {{ selectedType === TYPE_OFFLINE ? $t('createUser') : $t('next')
                             }}<i v-if="loading" class="fas fa-spinner fa-spin ms-2"></i>
-                        </button>
+                        </ui-button>
                     </div>
                 </form>
 
@@ -224,9 +222,9 @@
 
                     <div class="d-flex justify-content-between align-items-center ui-actions">
                         <p class="ui-text me-3">{{ $t('youCanCancelAtAnyTime') }}</p>
-                        <button type="submit" class="ui-btn ui-btn-primary flex-shrink-0" :disabled="loading">
+                        <ui-button type="submit" class="flex-shrink-0" :disabled="loading">
                             {{ $t('createOnlineUser') }}<i v-if="loading" class="fas fa-spinner fa-spin ms-2"></i>
-                        </button>
+                        </ui-button>
                     </div>
                 </form>
             </div>
@@ -242,12 +240,14 @@ import { i18nService } from '../../../js/service/i18nService';
 import { constants } from '../../../js/util/constants';
 import { util } from '../../../js/util/util.js';
 import { MainVue } from '../../../js/vue/mainVue';
+import UiButton from '../../components/ui-button.vue';
 
 const TYPE_ONLINE = 'online';
 const TYPE_OFFLINE = 'offline';
 const SPAM_TIME = 10000; // spambot protection
 
 export default {
+    components: { UiButton },
     props: {
         initialType: { type: String, default: null }
     },

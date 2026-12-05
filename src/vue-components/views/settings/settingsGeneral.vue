@@ -43,10 +43,10 @@
         <div class="srow">
             <div class="eleven columns">
                 <h3 class="mt-2">{{ $t('users') }}</h3>
-                <button class="ui-btn ui-btn-danger" :disabled="!isOnlineUser" @click="openDeleteModal">
+                <ui-button variant="danger" :disabled="!isOnlineUser" @click="openDeleteModal">
                     <span class="fas fa-trash-alt me-2"></span>
                     <span>{{ $t('deleteUserAccount') }}</span>
-                </button>
+                </ui-button>
                 <p v-if="!isOnlineUser" class="ui-hint mt-2 mb-0">{{ $t('onlyAvailableForOnlineUsers') }}</p>
             </div>
         </div>
@@ -74,10 +74,10 @@
                 <p v-if="deleteError" class="ui-error"><i class="fas fa-times me-1"></i>{{ deleteError }}</p>
             </form>
             <template #footer>
-                <button type="button" class="ui-btn ui-btn-secondary" :disabled="deleting" @click="closeDeleteModal">{{ $t('cancel') }}</button>
-                <button type="button" class="ui-btn ui-btn-primary" :disabled="!deletePassword || deleting" @click="deleteOnlineUser">
+                <ui-button variant="secondary" :disabled="deleting" @click="closeDeleteModal">{{ $t('cancel') }}</ui-button>
+                <ui-button :disabled="!deletePassword || deleting" @click="deleteOnlineUser">
                     <i class="fas fa-trash-alt me-2"></i>{{ $t('delete') }}<i v-if="deleting" class="fas fa-spinner fa-spin ms-2"></i>
-                </button>
+                </ui-button>
             </template>
         </ui-modal>
     </div>
@@ -96,9 +96,10 @@
     import { MainVue } from '../../../js/vue/mainVue';
     import $ from '../../../js/externals/jquery';
     import UiModal from '../../components/ui-modal.vue';
+    import UiButton from '../../components/ui-button.vue';
 
     export default {
-        components: { SliderInput, Accordion, UiModal },
+        components: { SliderInput, Accordion, UiModal, UiButton },
         props: ["metadata", "appSettings", "userSettingsLocal"],
         mixins: [settingsSaveMixin],
         data() {
