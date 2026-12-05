@@ -241,6 +241,7 @@ import { localStorageService } from '../../../js/service/data/localStorageServic
 import { i18nService } from '../../../js/service/i18nService';
 import { constants } from '../../../js/util/constants';
 import { util } from '../../../js/util/util.js';
+import { MainVue } from '../../../js/vue/mainVue';
 
 const TYPE_ONLINE = 'online';
 const TYPE_OFFLINE = 'offline';
@@ -396,6 +397,7 @@ export default {
             loginService
                 .registerOffline(this.username, this.username)
                 .then(() => {
+                    MainVue.setTooltip(i18nService.t('notificationOfflineUserCreated', this.username), { msgType: 'success', closeOnNavigate: false, timeout: 6000 });
                     Router.toManageGrids();
                 })
                 .catch(() => {
@@ -425,6 +427,7 @@ export default {
             loginService
                 .register(this.username, this.password)
                 .then(() => {
+                    MainVue.setTooltip(i18nService.t('notificationOnlineUserCreated', this.username), { msgType: 'success', closeOnNavigate: false, timeout: 6000 });
                     Router.toManageGrids();
                 })
                 .catch((reason) => {

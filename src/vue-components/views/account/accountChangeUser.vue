@@ -182,6 +182,7 @@
     import $ from '../../../js/externals/jquery';
     import { constants } from '../../../js/util/constants';
     import UiModal from '../../components/ui-modal.vue';
+    import { MainVue } from '../../../js/vue/mainVue';
 
     export default {
         components: { UiModal },
@@ -229,6 +230,7 @@
                 thiz.loginErrorCode = '';
                 loginService.loginPlainPassword(user, password, this.remember).then(() => {
                     thiz.loginSuccess = true;
+                    MainVue.setTooltip(i18nService.t('notificationLoggedIn', user), { msgType: 'success', closeOnNavigate: false, timeout: 6000 });
                     Router.toManageGrids();
                 }).catch((reason) => {
                     thiz.loginSuccess = false;
@@ -245,6 +247,7 @@
                 thiz.loginErrorCode = '';
                 loginService.loginStoredUser(user).then(() => {
                     thiz.loginSuccess = true;
+                    MainVue.setTooltip(i18nService.t('notificationLoggedIn', user), { msgType: 'success', closeOnNavigate: false, timeout: 6000 });
                 }).catch(reason => {
                     thiz.loginSuccess = false;
                     thiz.loginErrorCode = reason;
@@ -266,6 +269,7 @@
             confirmRemoveStoredUser() {
                 let user = this.userToRemove;
                 this.userToRemove = null;
+                let wasLocalUser = this.isLocalUser(user);
                 let localSettings = localStorageService.getUserSettings(user);
                 localStorageService.removeLocalUser(user);
                 if (loginService.getLoggedInUsername() === user) {
@@ -274,6 +278,7 @@
                 databaseService.deleteDatabase(user);
                 this.updateUserLists();
                 $(document).trigger(constants.EVENT_USER_DELETED, [user, localSettings]);
+                MainVue.setTooltip(i18nService.t(wasLocalUser ? 'notificationUserDeleted' : 'notificationUserLoggedOut', user), { msgType: 'success', closeOnNavigate: false, timeout: 6000 });
             },
             updateUserLists() {
                 this.allUsersList = localStorageService.getSavedUsers(this.activeUser);

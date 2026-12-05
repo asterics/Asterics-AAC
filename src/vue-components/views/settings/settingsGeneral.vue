@@ -147,9 +147,7 @@
                     loginService.logout();
                     this.showDeleteModal = false;
                     $(document).trigger(constants.EVENT_USER_DELETED, [user, localSettings]);
-                    MainVue.setTooltip(i18nService.t('successRemovedOnlineUser', user), {
-                        msgType: "success"
-                    });
+                    MainVue.setTooltip(i18nService.t('successRemovedOnlineUser', user), { msgType: 'success', closeOnNavigate: false, timeout: 6000 });
                     Router.toLogin();
                 } else if (deleteStatus === loginService.DELETE_FAILED_WRONG_PASSWORD) {
                     this.deleteError = i18nService.t('errorRemovingOnlineUserWrongPass', user);
