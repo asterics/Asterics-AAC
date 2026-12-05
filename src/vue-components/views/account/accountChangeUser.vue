@@ -67,7 +67,7 @@
                             </div>
                             <div class="srow">
                                 <label for="inputUser" class="two columns ui-label"><span>{{ $t('username') }}</span></label>
-                                <input type="text" name="username" v-model="user" id="inputUser" class="four columns ui-input" autocomplete="username"/>
+                                <ui-input type="text" name="username" v-model="user" id="inputUser" class="four columns" autocomplete="username"/>
                                 <div class="four columns" v-if="savedUsers.includes(user) && hasValidMajorModelVersion(user)">
                                     <ui-button small @click="loginStored(user)">
                                         <span>{{ $t('changeUser') }}</span> <i class="fas fa-sign-in-alt ms-2"></i>
@@ -76,7 +76,7 @@
                             </div>
                             <div class="srow" v-show="!savedUsers.includes(user)">
                                 <label for="inputPassword" class="two columns ui-label"><span>{{ $t('password') }}</span></label>
-                                <input type="password" v-model="password" id="inputPassword" class="four columns ui-input" autocomplete="current-password"/>
+                                <ui-input type="password" v-model="password" id="inputPassword" class="four columns" autocomplete="current-password"/>
                             </div>
                             <div class="srow" v-show="!savedUsers.includes(user)">
                                 <div class="four columns offset-by-two d-flex align-items-center ui-checkbox">
@@ -101,11 +101,11 @@
                     <form class="ui-form" autocomplete="on" onsubmit="event.preventDefault()">
                         <div class="srow">
                             <label for="inputUser2" class="two columns ui-label"><span class="desktop-right">{{ $t('username') }}</span></label>
-                            <input type="text" name="username" v-model="user" id="inputUser2" class="four columns ui-input" autocomplete="username"/>
+                            <ui-input type="text" name="username" v-model="user" id="inputUser2" class="four columns" autocomplete="username"/>
                         </div>
                         <div class="srow">
                             <label for="inputPassword2" class="two columns ui-label"><span class="desktop-right">{{ $t('password') }}</span></label>
-                            <input type="password" v-model="password" id="inputPassword2" class="four columns ui-input" autocomplete="current-password"/>
+                            <ui-input type="password" v-model="password" id="inputPassword2" class="four columns" autocomplete="current-password"/>
                         </div>
                         <div class="srow">
                             <div class="four columns offset-by-two">
@@ -185,10 +185,11 @@
     import { constants } from '../../../js/util/constants';
     import UiModal from '../../components/ui-modal.vue';
     import UiButton from '../../components/ui-button.vue';
+    import UiInput from '../../components/ui-input.vue';
     import { MainVue } from '../../../js/vue/mainVue';
 
     export default {
-        components: { UiModal, UiButton },
+        components: { UiModal, UiButton, UiInput },
         props: [],
         data() {
             return {

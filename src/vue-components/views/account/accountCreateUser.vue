@@ -74,10 +74,9 @@
 
                 <form class="ui-form" autocomplete="off" @submit.prevent="submitUsername">
                     <label for="wizardUsername" class="ui-label">{{ $t('accountUsername') }}</label>
-                    <input
+                    <ui-input
                         id="wizardUsername"
                         type="text"
-                        class="ui-input"
                         :class="{ invalid: showUsernameError }"
                         name="username"
                         autocapitalize="none"
@@ -126,10 +125,9 @@
                         <div class="col-12 col-md-6">
                             <label for="wizardPassword" class="ui-label">{{ $t('password') }}</label>
                             <div class="ui-input-group">
-                                <input
+                                <ui-input
                                     id="wizardPassword"
                                     :type="showPassword ? 'text' : 'password'"
-                                    class="ui-input"
                                     :class="{ invalid: showPasswordEmptyError }"
                                     autocomplete="new-password"
                                     v-model="password"
@@ -150,10 +148,9 @@
                         <div class="col-12 col-md-6">
                             <label for="wizardPasswordRepeat" class="ui-label">{{ $t('confirmPassword') }}</label>
                             <div class="ui-input-group">
-                                <input
+                                <ui-input
                                     id="wizardPasswordRepeat"
                                     :type="showPasswordRepeat ? 'text' : 'password'"
-                                    class="ui-input"
                                     :class="{ invalid: showPasswordMismatchError }"
                                     autocomplete="new-password"
                                     v-model="passwordRepeat"
@@ -241,13 +238,14 @@ import { constants } from '../../../js/util/constants';
 import { util } from '../../../js/util/util.js';
 import { MainVue } from '../../../js/vue/mainVue';
 import UiButton from '../../components/ui-button.vue';
+import UiInput from '../../components/ui-input.vue';
 
 const TYPE_ONLINE = 'online';
 const TYPE_OFFLINE = 'offline';
 const SPAM_TIME = 10000; // spambot protection
 
 export default {
-    components: { UiButton },
+    components: { UiButton, UiInput },
     props: {
         initialType: { type: String, default: null }
     },

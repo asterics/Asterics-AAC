@@ -62,10 +62,9 @@
             <form class="ui-form" autocomplete="off" @submit.prevent="deleteOnlineUser">
                 <p>{{ deleteText }}</p>
                 <label for="deleteUserPassword" class="ui-label">{{ $t('password') }}</label>
-                <input
+                <ui-input
                     id="deleteUserPassword"
                     type="password"
-                    class="ui-input"
                     :class="{ invalid: !!deleteError }"
                     autocomplete="current-password"
                     v-model="deletePassword"
@@ -97,9 +96,10 @@
     import $ from '../../../js/externals/jquery';
     import UiModal from '../../components/ui-modal.vue';
     import UiButton from '../../components/ui-button.vue';
+    import UiInput from '../../components/ui-input.vue';
 
     export default {
-        components: { SliderInput, Accordion, UiModal, UiButton },
+        components: { SliderInput, Accordion, UiModal, UiButton, UiInput },
         props: ["metadata", "appSettings", "userSettingsLocal"],
         mixins: [settingsSaveMixin],
         data() {

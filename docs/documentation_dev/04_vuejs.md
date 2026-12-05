@@ -39,6 +39,7 @@ The used Vue components can be found in the folder [src/vue-components](https://
     * **notificationBar.vue**: notification bubble at the bottom right, used for app notifications
     * **searchBar.vue**: generic search bar, used in various places
     * **ui-button.vue**: button in the style of `app/css/ui.css`, e.g. `<ui-button variant="secondary" small>`. Props: `variant` (`primary` default, `secondary`, `danger`), `small`, `icon-only`, `type` (default `button`)
+    * **ui-input.vue**: text/password input in the style of `app/css/ui.css`, supports `v-model` (incl. `.trim`); all other attributes and events are passed to the `<input>`
     * **ui-modal.vue**: generic dialog in the style of `app/css/ui.css`
 * **grid-display**: components that use components of library `vue-css-grid-layout` for the context of Asterics AAC:
   * **appGridDisplay.vue**: component representing a whole grid containing several elements
