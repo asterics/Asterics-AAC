@@ -1,7 +1,7 @@
 <template>
     <div class="overflow-content account-view">
         <header-icon full-header="true"></header-icon>
-        <nav-tabs v-model="currentTab" :tab-labels="Object.keys(TABS)" variant="ui" />
+        <nav-tabs v-model="currentTab" :tab-labels="Object.keys(TABS)" />
         <account-change-user v-if="currentTab === TABS.TAB_CHANGE_USER" />
         <account-create-user v-if="currentTab === TABS.TAB_CREATE_USER" :initial-type="createType" />
         <div class="bottom-spacer"></div>

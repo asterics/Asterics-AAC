@@ -35,7 +35,7 @@ The used Vue components can be found in the folder [src/vue-components](https://
     * **headerIcon.vue**: component used in the header of different views which shows a hamburger menu and the Asterics AAC logo
     * **inputEventList.vue**: subcomponent for input options, see folder `vue-components/modals/input`.
     * **media-list.vue**: a generic list of media elements, used for web-radios and podcasts
-    * **nav-tabs.vue**: a generic component for navigation tabs, used in modal for editing elements, in settings and in "User-Konto verwalten" (`variant="ui"` uses the styles of `app/css/ui.css`)
+    * **nav-tabs.vue**: a generic component for navigation tabs, used in modal for editing elements, in settings, in the Matrix messenger modal and in "User-Konto verwalten" (styles: `.ui-tabs` in `app/css/ui.css`)
     * **notificationBar.vue**: notification bubble at the bottom right, used for app notifications
     * **searchBar.vue**: generic search bar, used in various places
     * **ui-button.vue**: button in the style of `app/css/ui.css`, e.g. `<ui-button variant="secondary" small>`. Props: `variant` (`primary` default, `secondary`, `danger`), `small`, `icon-only`, `type` (default `button`)
