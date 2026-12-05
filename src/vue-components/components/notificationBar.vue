@@ -1,16 +1,16 @@
 <template>
-    <div id="notificationBar" v-if="showTooltip && tooltipHTML" style="display: flex">
-        <img id="notificationBarImg" v-show="tooltipImageUrl" :src="tooltipImageUrl" alt="">
-        <i v-if="tooltipOptions.faIcon" :class="tooltipOptions.faIcon"></i>
-        <div style="padding-left: 0.5em">
+    <div id="notificationBar" v-if="showTooltip && tooltipHTML" class="ui-notification" :class="'ui-notification-' + (tooltipOptions.msgType || 'default')" role="status">
+        <img id="notificationBarImg" class="ui-notification-img" v-show="tooltipImageUrl" :src="tooltipImageUrl" alt="">
+        <i v-if="tooltipOptions.faIcon" class="ui-notification-icon" :class="tooltipOptions.faIcon"></i>
+        <div class="ui-notification-content">
             <span v-html="tooltipHTML"></span>
-            <div class="d-block d-md-flex justify-content-between" v-if="tooltipOptions.actionLinkFn || tooltipOptions.actionLinkFn2 || tooltipOptions.actionLinkUrl">
-                <a class="d-block" v-if="tooltipOptions.actionLinkFn" href="javascript:;" @click="onActionLink" style="color: #44a8f1">{{actionLink | translate}}</a>
-                <a class="d-block" v-if="tooltipOptions.actionLinkFn2" href="javascript:;" @click="tooltipOptions.actionLinkFn2()" style="color: #44a8f1">{{tooltipOptions.actionLink2 | translate}}</a>
-                <a class="d-block" v-if="tooltipOptions.actionLinkUrl" :href="tooltipOptions.actionLinkUrl" target="_blank" style="color: #44a8f1">{{actionLink | translate}}</a>
+            <div class="d-block d-md-flex justify-content-between ui-notification-links" v-if="tooltipOptions.actionLinkFn || tooltipOptions.actionLinkFn2 || tooltipOptions.actionLinkUrl">
+                <a class="d-block ui-link" v-if="tooltipOptions.actionLinkFn" href="javascript:;" @click="onActionLink">{{actionLink | translate}}</a>
+                <a class="d-block ui-link" v-if="tooltipOptions.actionLinkFn2" href="javascript:;" @click="tooltipOptions.actionLinkFn2()">{{tooltipOptions.actionLink2 | translate}}</a>
+                <a class="d-block ui-link" v-if="tooltipOptions.actionLinkUrl" :href="tooltipOptions.actionLinkUrl" target="_blank">{{actionLink | translate}}</a>
             </div>
         </div>
-        <button @click="clearTooltip()" style="position: absolute; top: 0; right: 10px; padding: 0 10px" :label="$t('close')">X</button>
+        <button type="button" class="ui-notification-close" @click="clearTooltip()" :aria-label="$t('close')" :title="$t('close')"><i class="fas fa-times"></i></button>
     </div>
 </template>
 
@@ -124,33 +124,3 @@
         }
     }
 </script>
-
-<style scoped>
-    #notificationBar {
-        position: absolute;
-        bottom: 1vh;
-        right: 1vw;
-        z-index: 100;
-        background: black;
-        opacity: 0.85;
-        border-radius: 10px;
-        color: whitesmoke;
-        width: 40vw;
-        padding: 10px 50px 10px 10px;
-    }
-
-    @media (max-width: 850px) {
-        #notificationBar {
-            width: 50vw;
-            padding: 10px 35px 10px 10px;
-        }
-    }
-
-    #notificationBarImg {
-        vertical-align: middle;
-        max-height: 100%;
-        max-width: 80%;
-        height: 4vh;
-        width: auto
-    }
-</style>
