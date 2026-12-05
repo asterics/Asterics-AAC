@@ -13,11 +13,13 @@ This chapter provides an overview of the basic setup and basic settings:
 Asterics AAC initially starts with a welcome view giving the choice between:
 
 1. **Use Asterics AAC without registration:** choose this option in order to create a local default user (**offline user**) and directly start using Asterics AAC.
-2. **Register now:** choose this option in order to sign up for an **online user**, which makes it possible to synchronize the grids across devices.
+2. **Register now:** choose this option in order to sign up for an **online user**, which makes it possible to synchronize the grids across devices. This opens [Manage user account > Create user](04_navigation-overview.md#create-user) with "Online user" selected.
 
 ### Users
 
 In Asterics AAC a user in general holds a set of grids which realize a specific solution for this user. A user doesn't necessarily have to be a real person, it's also possible to create a "user" for a specific use case, for instance a specific smart home control interface.
+
+New users are created in [Manage user account > Create user](04_navigation-overview.md#create-user), existing users are opened in [Manage user account > Change user](04_navigation-overview.md#change-user).
 
 #### Online users
 
@@ -53,6 +55,7 @@ Under `Settings -> General` you can select the following settings:
 - **Application Language**: Usually the app automatically uses the language of the browser respectively the operating system, if a translation for that language is available. You can manually change the app user interface to other existing translations. You're welcome to contribute to missing translations at [this project on crowdin.com](https://crowdin.com/project/asterics-grid).
 - **Lock user interface**: You can set a password (numbers only) to lock/unlock the user interface.
 - **Notifications**: Decide how often the app should remind you to make a backup.
+- **Users > Delete user account**: Deletes the currently logged in online user account and all of its data, on the server and on this device. You have to confirm with the user's password. This cannot be undone. Only available for online users that are saved on this device.
 - **Synchronize navigation and locked/fullscreen state for online users**: Decide if these settings should apply on this device only or accross all devices for online users.
 
 ### Basic language settings
