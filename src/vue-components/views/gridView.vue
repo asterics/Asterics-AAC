@@ -19,13 +19,6 @@
                 <i class="fas fa-expand"></i>
             </button>
             <button tabindex="31"
-                    @click="MainVue.showSearchModal()"
-                    class="floating-control-button"
-                    :aria-label="$t('search')"
-                    :title="$t('searchBtnTitle')">
-                <i class="fas fa-search"></i>
-            </button>
-            <button tabindex="32"
                     @click="unlock()"
                     class="floating-control-button"
                     :aria-label="$t('unlock')"
