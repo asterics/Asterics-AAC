@@ -132,9 +132,10 @@ class GridData extends Model({
      * @param elementId the given elementId
      * @param invertDirection if false, the next id is returned, if true the previous id
      * @param elementType the type of the element
+     * @param columnWise if true, the next element is searched column by column (top to bottom) instead of row by row
      * @return the next / previous elementId this grid contains, the given elementId if the grid has no elements
      */
-    getNextElementId(elementId, invertDirection, elementType) {
+    getNextElementId(elementId, invertDirection, elementType, columnWise) {
         elementType = elementType || GridElement.ELEMENT_TYPE_NORMAL;
         if (!this.gridElements || this.gridElements.length === 0) {
             return elementId;
@@ -144,6 +145,10 @@ class GridData extends Model({
         }
 
         var sortedElements = JSON.parse(JSON.stringify(this.gridElements)).sort((a, b) => {
+            if (columnWise) {
+                if (a.x !== b.x) return a.x - b.x;
+                return a.y - b.y;
+            }
             if (a.y !== b.y) return a.y - b.y;
             return a.x - b.x;
         });
