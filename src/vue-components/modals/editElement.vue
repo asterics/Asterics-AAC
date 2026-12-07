@@ -2,7 +2,7 @@
     <div class="modal" @dragenter="preventDefault" @dragover="preventDefault" @drop="preventDefault">
         <div class="modal-mask">
             <div class="modal-wrapper">
-                <div class="modal-container modal-container-flex" @keydown.esc="$emit('close')" @keydown.ctrl.enter="save()" @keydown.ctrl.right="nextFromKeyboard()" @keydown.ctrl.left="editNext(true)" @keydown.ctrl.y="save(true)">
+                <div class="modal-container modal-container-flex" @keydown.esc="$emit('close')" @keydown.ctrl.enter="save()" @keydown.ctrl.right="nextFromKeyboard()" @keydown.ctrl.left="editNext(true)" @keydown.ctrl.down.prevent="editNext(false, true)" @keydown.ctrl.up.prevent="editNext(true, true)" @keydown.ctrl.y="save(true)">
                     <div class="modal-header">
                         <edit-element-header :grid-element="originalGridElement" :header="editElementId ? $t('editGridItem') : $t('newGridItem')" :close-fn="close" :open-help-fn="openHelp"></edit-element-header>
                     </div>
@@ -128,7 +128,7 @@
                     $('#inputLabel').focus();
                 });
             },
-            editNext(invertDirection) {
+            editNext(invertDirection, columnWise) {
                 var thiz = this;
                 if (!thiz.editElementId) return;
 
@@ -136,7 +136,7 @@
                     if (savedSomething) {
                         this.$emit('reload', this.gridData);
                     }
-                    thiz.editElementId = new GridData(thiz.gridData).getNextElementId(thiz.editElementId, invertDirection, thiz.gridElement.type);
+                    thiz.editElementId = new GridData(thiz.gridData).getNextElementId(thiz.editElementId, invertDirection, thiz.gridElement.type, columnWise);
                     thiz.initInternal();
                     $('#inputLabel').focus();
                 });
