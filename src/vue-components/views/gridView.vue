@@ -649,6 +649,7 @@
     .floating-control-button {
         height: 1.4em;
         min-width: 2.5em;
+        min-height: 24px;
         padding: 0 0.55em;
         display: inline-flex;
         align-items: center;
