@@ -135,6 +135,26 @@
                 <div class="srow">
                     <slider-input label="indicatorSize" unit="%" id="navigationIndicatorSize" min="10" max="50" step="1" v-model.number="metadata.colorConfig.navigationIndicatorSize" @change="saveMetadata(metadata)"/>
                 </div>
+                <div class="srow">
+                    <accordion :acc-label="$t('advancedOptions')" class="eleven columns">
+                        <div class="srow">
+                            <label class="three columns" for="navigationIndicatorShape">{{ $t('shape') }}</label>
+                            <select id="navigationIndicatorShape" v-model="metadata.colorConfig.navigationIndicatorShape" class="five columns" @change="saveMetadata(metadata)">
+                                <option v-for="shape in ColorConfig.NAV_INDICATOR_SHAPES" :value="shape">{{ $t(shape) }}</option>
+                            </select>
+                        </div>
+                        <div class="srow" v-if="metadata.colorConfig.navigationIndicatorShape !== ColorConfig.NAV_INDICATOR_SHAPE_NONE">
+                            <label class="three columns" for="navigationIndicatorFillColor">
+                                <span>{{ $t('fillColor') }}</span>
+                            </label>
+                            <input id="navigationIndicatorFillColor" v-model="metadata.colorConfig.navigationIndicatorFillColor" class="five columns" type="color" @change="saveMetadata(metadata)">
+                            <button class="three columns" @click="metadata.colorConfig.navigationIndicatorFillColor = ColorConfig.DEFAULT_NAV_INDICATOR_FILL_COLOR; saveMetadata(metadata)">{{ $t('reset') }}</button>
+                        </div>
+                        <div class="srow" v-if="metadata.colorConfig.navigationIndicatorShape !== ColorConfig.NAV_INDICATOR_SHAPE_NONE">
+                            <slider-input label="fillOpacity" unit="%" id="navigationIndicatorFillOpacity" min="0" max="100" step="5" v-model.number="metadata.colorConfig.navigationIndicatorFillOpacity" @change="saveMetadata(metadata)"/>
+                        </div>
+                    </accordion>
+                </div>
                 <h3 class="mt-5">{{ $t('grid') }}</h3>
                 <div class="srow">
                     <label class="three columns" for="appColor">

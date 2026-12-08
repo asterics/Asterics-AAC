@@ -1348,5 +1348,13 @@
   "PDF_EXPORTMODE_RESIZE": "Resize elements",
   "elementSize": "Element size",
   "navigationIndicator": "Navigation indicator",
-  "indicatorSize": "Indicator size"
+  "indicatorSize": "Indicator size",
+  "fillColor": "Fill color",
+  "fillOpacity": "Fill opacity",
+  "shape": "Shape",
+  "NAV_INDICATOR_SHAPE_NONE": "No shape",
+  "NAV_INDICATOR_SHAPE_SQUARE": "Square",
+  "NAV_INDICATOR_SHAPE_CORNER": "Corner",
+  "NAV_INDICATOR_SHAPE_TAB": "Tab",
+  "NAV_INDICATOR_SHAPE_QUARTER_CIRCLE": "Quarter circle"
 }
