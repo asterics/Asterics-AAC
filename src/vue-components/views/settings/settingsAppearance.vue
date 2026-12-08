@@ -351,7 +351,7 @@
     @media (min-width: 850px) {
         .demo-area {
             position: sticky;
-            top: 0;
+            top: min(0px, calc(100% - 580px));
         }
     }
 </style>
