@@ -3,7 +3,7 @@
         <i v-if="gridElement.hidden" class="fas fa-eye-slash element-hint"></i>
         <span v-if="hasNavigation" class="element-hint d-inline-block" :style="navIndicatorStyle">
             <span v-if="hasNavIndicatorFill" :style="navIndicatorShapeStyle"></span>
-            <span :style="navIndicatorIconBoxStyle"><i class="fas fa-sticky-note fa-rotate-180 fa-flip-vertical" :style="navIndicatorIconStyle"></i></span>
+            <span v-if="navIndicatorIconClass" :style="navIndicatorIconBoxStyle"><i :class="navIndicatorIconClass" :style="navIndicatorIconStyle"></i></span>
         </span>
         <span v-if="gridElement.vocabularyLevel && isOnEdit" class="element-hint d-inline-block"
               :style="`outline: 1px solid; padding-left: 0.25em; padding-right: 0.25em; border-radius: 2px; font-weight: ${elementLevelShown ? 'bold' : 'normal'}`">{{ gridElement.vocabularyLevel }}</span>
@@ -54,8 +54,18 @@ export default {
             }
             return `position: absolute; right: 0; ${atBottom ? 'bottom' : 'top'}: 0; width: ${width}px; height: ${height}px; background-color: ${this.metadata.colorConfig.navigationIndicatorFillColor}; opacity: ${this.metadata.colorConfig.navigationIndicatorFillOpacity / 100}; clip-path: ${clipPath}; ${borderRadius}`;
         },
+        navIndicatorIconClass() {
+            return ColorConfig.NAV_INDICATOR_ICONS[this.metadata.colorConfig.navigationIndicatorIcon] || '';
+        },
+        navIndicatorVisibleColor() {
+            if (!this.hasNavIndicatorFill) {
+                return this.backgroundColor;
+            }
+            return fontUtil.mixHexColors(this.backgroundColor, this.metadata.colorConfig.navigationIndicatorFillColor, this.metadata.colorConfig.navigationIndicatorFillOpacity / 100);
+        },
         navIndicatorIconStyle() {
-            return `font-size: ${this.navIndicatorSize}px;`;
+            let color = this.metadata.colorConfig.navigationIndicatorAutoIconColor ? fontUtil.getHighContrastColor(this.navIndicatorVisibleColor, "#e8e8e8", "#686868") : this.metadata.colorConfig.navigationIndicatorIconColor;
+            return `font-size: ${this.navIndicatorSize}px; color: ${color};`;
         },
         navIndicatorIconBoxStyle() {
             return 'position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;';

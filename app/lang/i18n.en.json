@@ -1356,5 +1356,18 @@
   "NAV_INDICATOR_SHAPE_SQUARE": "Square",
   "NAV_INDICATOR_SHAPE_CORNER": "Corner",
   "NAV_INDICATOR_SHAPE_TAB": "Tab",
-  "NAV_INDICATOR_SHAPE_QUARTER_CIRCLE": "Quarter circle"
+  "NAV_INDICATOR_SHAPE_QUARTER_CIRCLE": "Quarter circle",
+  "icon": "Icon",
+  "automaticIconColor": "Automatic icon color",
+  "iconColor": "Icon color",
+  "NAV_INDICATOR_ICON_NONE": "No icon",
+  "NAV_INDICATOR_ICON_STICKY_NOTE": "Sticky note",
+  "NAV_INDICATOR_ICON_ARROW_RIGHT": "Arrow right",
+  "NAV_INDICATOR_ICON_FOLDER": "Folder",
+  "NAV_INDICATOR_ICON_FOLDER_OPEN": "Folder open",
+  "NAV_INDICATOR_ICON_SIGN_OUT": "Sign out",
+  "NAV_INDICATOR_ICON_SQUARE": "Square",
+  "NAV_INDICATOR_ICON_CIRCLE": "Circle",
+  "NAV_INDICATOR_ICON_GRID": "Grid",
+  "NAV_INDICATOR_ICON_LARGE_GRID": "Large grid"
 }

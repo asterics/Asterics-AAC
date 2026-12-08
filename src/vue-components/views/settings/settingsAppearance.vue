@@ -153,6 +153,23 @@
                         <div class="srow" v-if="metadata.colorConfig.navigationIndicatorShape !== ColorConfig.NAV_INDICATOR_SHAPE_NONE">
                             <slider-input label="fillOpacity" unit="%" id="navigationIndicatorFillOpacity" min="0" max="100" step="5" v-model.number="metadata.colorConfig.navigationIndicatorFillOpacity" @change="saveMetadata(metadata)"/>
                         </div>
+                        <div class="srow">
+                            <label class="three columns" for="navigationIndicatorIcon">{{ $t('icon') }}</label>
+                            <select id="navigationIndicatorIcon" v-model="metadata.colorConfig.navigationIndicatorIcon" class="five columns" @change="saveMetadata(metadata)">
+                                <option v-for="icon in Object.keys(ColorConfig.NAV_INDICATOR_ICONS)" :value="icon">{{ $t(icon) }}</option>
+                            </select>
+                        </div>
+                        <div class="srow" v-if="metadata.colorConfig.navigationIndicatorIcon !== ColorConfig.NAV_INDICATOR_ICON_NONE">
+                            <input id="navigationIndicatorAutoIconColor" type="checkbox" v-model="metadata.colorConfig.navigationIndicatorAutoIconColor" @change="saveMetadata(metadata)"/>
+                            <label for="navigationIndicatorAutoIconColor">{{ $t('automaticIconColor') }}</label>
+                        </div>
+                        <div class="srow" v-if="metadata.colorConfig.navigationIndicatorIcon !== ColorConfig.NAV_INDICATOR_ICON_NONE && !metadata.colorConfig.navigationIndicatorAutoIconColor">
+                            <label class="three columns" for="navigationIndicatorIconColor">
+                                <span>{{ $t('iconColor') }}</span>
+                            </label>
+                            <input id="navigationIndicatorIconColor" v-model="metadata.colorConfig.navigationIndicatorIconColor" class="five columns" type="color" @change="saveMetadata(metadata)">
+                            <button class="three columns" @click="metadata.colorConfig.navigationIndicatorIconColor = ColorConfig.DEFAULT_NAV_INDICATOR_ICON_COLOR; saveMetadata(metadata)">{{ $t('reset') }}</button>
+                        </div>
                     </accordion>
                 </div>
                 <h3 class="mt-5">{{ $t('grid') }}</h3>
