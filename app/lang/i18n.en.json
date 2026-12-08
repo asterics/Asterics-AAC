@@ -1360,6 +1360,7 @@
   "icon": "Icon",
   "automaticIconColor": "Automatic icon color",
   "iconColor": "Icon color",
+  "iconPadding": "Icon padding",
   "NAV_INDICATOR_ICON_NONE": "No icon",
   "NAV_INDICATOR_ICON_STICKY_NOTE": "Sticky note",
   "NAV_INDICATOR_ICON_ARROW_RIGHT": "Arrow right",

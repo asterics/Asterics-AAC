@@ -160,6 +160,9 @@
                             </select>
                         </div>
                         <div class="srow" v-if="metadata.colorConfig.navigationIndicatorIcon !== ColorConfig.NAV_INDICATOR_ICON_NONE">
+                            <slider-input label="iconPadding" unit="%" id="navigationIndicatorIconPadding" min="0" max="40" step="1" v-model.number="metadata.colorConfig.navigationIndicatorIconPadding" @change="saveMetadata(metadata)"/>
+                        </div>
+                        <div class="srow" v-if="metadata.colorConfig.navigationIndicatorIcon !== ColorConfig.NAV_INDICATOR_ICON_NONE">
                             <input id="navigationIndicatorAutoIconColor" type="checkbox" v-model="metadata.colorConfig.navigationIndicatorAutoIconColor" @change="saveMetadata(metadata)"/>
                             <label for="navigationIndicatorAutoIconColor">{{ $t('automaticIconColor') }}</label>
                         </div>

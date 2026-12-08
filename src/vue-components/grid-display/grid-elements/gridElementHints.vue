@@ -19,7 +19,7 @@ import { fontUtil } from '../../../js/util/fontUtil';
 import { ColorConfig } from '../../../js/model/ColorConfig';
 
 export default {
-    props: ["gridElement", "metadata", "backgroundColor", "containerSize"],
+    props: ["gridElement", "metadata", "backgroundColor", "containerSize", "innerRadius"],
     data() {
         return {
             isOnEdit: Router.isOnEditPage()
@@ -54,6 +54,9 @@ export default {
             }
             return `position: absolute; right: 0; ${atBottom ? 'bottom' : 'top'}: 0; width: ${width}px; height: ${height}px; background-color: ${this.metadata.colorConfig.navigationIndicatorFillColor}; opacity: ${this.metadata.colorConfig.navigationIndicatorFillOpacity / 100}; clip-path: ${clipPath}; ${borderRadius}`;
         },
+        navIndicatorIconPadding() {
+            return this.navIndicatorSize * this.metadata.colorConfig.navigationIndicatorIconPadding / 100;
+        },
         navIndicatorIconClass() {
             return ColorConfig.NAV_INDICATOR_ICONS[this.metadata.colorConfig.navigationIndicatorIcon] || '';
         },
@@ -65,10 +68,17 @@ export default {
         },
         navIndicatorIconStyle() {
             let color = this.metadata.colorConfig.navigationIndicatorAutoIconColor ? fontUtil.getHighContrastColor(this.navIndicatorVisibleColor, "#e8e8e8", "#686868") : this.metadata.colorConfig.navigationIndicatorIconColor;
-            return `font-size: ${this.navIndicatorSize}px; color: ${color};`;
+            return `font-size: ${this.navIndicatorSize - 2 * this.navIndicatorIconPadding}px; color: ${color};`;
         },
         navIndicatorIconBoxStyle() {
-            return 'position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;';
+            let padding = this.navIndicatorIconPadding;
+            let t = padding > 0 ? Math.min(1, Math.max(0, this.innerRadius || 0) * (1 - Math.SQRT1_2) / 2 / padding) : 0;
+            let shift = padding * t * t;
+            let cornerVertical = this.bottomPx === 0 ? 'bottom' : 'top';
+            let innerVertical = this.bottomPx === 0 ? 'top' : 'bottom';
+            return `position: absolute; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box; ` +
+                `padding-right: ${padding + shift}px; padding-${cornerVertical}: ${padding + shift}px; padding-left: ${padding - shift}px; padding-${innerVertical}: ${padding - shift}px; ` +
+                `display: flex; align-items: center; justify-content: center;`;
         },
         topPx() {
             return this.metadata.textConfig.textPosition === TextConfig.TEXT_POS_BELOW ? 0 : "unset";
