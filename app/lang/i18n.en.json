@@ -99,6 +99,7 @@
   "YT_PLAY_SEARCH": "Play videos from search query",
   "YT_PLAY_CHANNEL": "Play videos from channel",
   "YT_ENTER_FULLSCREEN": "Show video in fullscreen",
+  "YT_FULLSCREEN_TIMEOUT": "Automatically exit fullscreen (in seconds, 0 = never)",
   "YT_VOLUME_UP": "Video volume up",
   "YT_VOLUME_DOWN": "Video volume down",
   "YT_VOLUME_MUTE": "Mute/unmute video",
