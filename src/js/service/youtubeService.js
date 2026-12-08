@@ -28,6 +28,7 @@ let waitForBuffering = false;
 let navigateAction = null;
 let iframe = null;
 let tooltipID = null;
+let fullscreenTimeoutHandle = null;
 
 youtubeService.doAction = function (action) {
     if (action.performAfterNav) {
@@ -63,7 +64,7 @@ youtubeService.doAction = function (action) {
             youtubeService.previousVideo();
             break;
         case GridActionYoutube.actions.YT_ENTER_FULLSCREEN:
-            youtubeService.enterFullscreen();
+            youtubeService.enterFullscreen(action.fullscreenTimeoutSeconds);
             break;
         case GridActionYoutube.actions.YT_VOLUME_UP:
             youtubeService.volumeUp(action.stepVolume);
@@ -273,7 +274,7 @@ youtubeService.seekToRelative = function (offset) {
     }
 };
 
-youtubeService.enterFullscreen = function () {
+youtubeService.enterFullscreen = function (fullscreenTimeoutSeconds) {
     if (player && iframe) {
         let requestFullScreen =
             iframe.requestFullScreen ||
@@ -283,12 +284,25 @@ youtubeService.enterFullscreen = function () {
         if (requestFullScreen) {
             requestFullScreen.bind(iframe)();
             inputEventHandler.global.onAnyKey(youtubeService.exitFullscreen);
+            if (fullscreenTimeoutSeconds > 0) {
+                if (fullscreenTimeoutHandle != null) {
+                    clearTimeout(fullscreenTimeoutHandle);
+                }
+
+                fullscreenTimeoutHandle = setTimeout(() => {
+                    youtubeService.exitFullscreen();
+                }, fullscreenTimeoutSeconds * 1000);
+            }
         }
     }
 };
 
 youtubeService.exitFullscreen = function () {
     util.closeFullscreen();
+    if (fullscreenTimeoutHandle != null) {
+        clearTimeout(fullscreenTimeoutHandle);
+        fullscreenTimeoutHandle = null;
+    }
     inputEventHandler.global.off(youtubeService.exitFullscreen);
 };
 
