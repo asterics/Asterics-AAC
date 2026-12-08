@@ -184,13 +184,13 @@
                     <input id="firstRowHeightFactor" type="number" class="five columns" v-model.number="metadata.firstRowHeightFactor" min="0.1" max="5" step="0.1" @change="saveMetadata(metadata)"/>
                 </div>
             </div>
-            <div class="three columns">
+            <div class="three columns demo-area">
                 <h3 class="mt-3">{{ $t('appearanceDemo') }}</h3>
                 <div class="srow">
                     <label for="testElementLabel" class="me-2 u-full-width">{{ $t('testElementLabel') }}</label>
                     <input id="testElementLabel" class="u-full-width" type="text" v-model="testElementLabel" @input="resetTestGrid"/>
                 </div>
-                <app-grid-display v-if="testGridData" style="max-width: 200px; height: 500px;" :grid-data="testGridData" :metadata="metadata" :watch-for-changes="true"/>
+                <app-grid-display v-if="testGridData" style="max-width: 180px; height: 450px;" :grid-data="testGridData" :metadata="metadata" :watch-for-changes="true"/>
             </div>
         </div>
     </div>
@@ -346,6 +346,12 @@
     @media (max-width: 849px) {
         .settings-area {
             border-right: 0;
+        }
+    }
+    @media (min-width: 850px) {
+        .demo-area {
+            position: sticky;
+            top: 0;
         }
     }
 </style>
