@@ -131,6 +131,10 @@
                         </div>
                     </accordion>
                 </div>
+                <h3 class="mt-5">{{ $t('navigationIndicator') }}</h3>
+                <div class="srow">
+                    <slider-input label="indicatorSize" unit="%" id="navigationIndicatorSize" min="10" max="50" step="1" v-model.number="metadata.colorConfig.navigationIndicatorSize" @change="saveMetadata(metadata)"/>
+                </div>
                 <h3 class="mt-5">{{ $t('grid') }}</h3>
                 <div class="srow">
                     <label class="three columns" for="appColor">
@@ -170,6 +174,7 @@
     import { util } from '../../../js/util/util';
     import { ColorConfig } from '../../../js/model/ColorConfig';
     import {colorUtil} from "../../../js/util/colorUtil";
+    import { GridActionNavigate } from '../../../js/model/GridActionNavigate';
 
     export default {
         components: { AppGridDisplay, Accordion, SliderInput },
@@ -265,7 +270,8 @@
                     image: new GridImage({
                         url: imgUrl
                     }),
-                    colorCategory: colorCategory
+                    colorCategory: colorCategory,
+                    actions: [new GridActionNavigate()]
                 });
             },
             resetTestGrid() {
