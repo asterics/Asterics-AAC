@@ -1358,7 +1358,6 @@
   "NAV_INDICATOR_SHAPE_TAB": "Tab",
   "NAV_INDICATOR_SHAPE_QUARTER_CIRCLE": "Quarter circle",
   "icon": "Icon",
-  "automaticIconColor": "Automatic icon color",
   "iconColor": "Icon color",
   "iconPadding": "Icon padding",
   "NAV_INDICATOR_ICON_NONE": "No icon",

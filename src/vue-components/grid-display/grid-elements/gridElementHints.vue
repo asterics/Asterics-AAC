@@ -60,15 +60,8 @@ export default {
         navIndicatorIconClass() {
             return ColorConfig.NAV_INDICATOR_ICONS[this.metadata.colorConfig.navigationIndicatorIcon] || '';
         },
-        navIndicatorVisibleColor() {
-            if (!this.hasNavIndicatorFill) {
-                return this.backgroundColor;
-            }
-            return fontUtil.mixHexColors(this.backgroundColor, this.metadata.colorConfig.navigationIndicatorFillColor, this.metadata.colorConfig.navigationIndicatorFillOpacity / 100);
-        },
         navIndicatorIconStyle() {
-            let color = this.metadata.colorConfig.navigationIndicatorAutoIconColor ? fontUtil.getHighContrastColor(this.navIndicatorVisibleColor, "#e8e8e8", "#686868") : this.metadata.colorConfig.navigationIndicatorIconColor;
-            return `font-size: ${this.navIndicatorSize - 2 * this.navIndicatorIconPadding}px; color: ${color};`;
+            return `font-size: ${this.navIndicatorSize - 2 * this.navIndicatorIconPadding}px; color: ${this.metadata.colorConfig.navigationIndicatorIconColor};`;
         },
         navIndicatorIconBoxStyle() {
             let padding = this.navIndicatorIconPadding;

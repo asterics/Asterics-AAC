@@ -19,7 +19,6 @@ class ColorConfig extends Model({
     navigationIndicatorFillColor: [String],
     navigationIndicatorFillOpacity: [Number],
     navigationIndicatorIcon: [String],
-    navigationIndicatorAutoIconColor: [Boolean],
     navigationIndicatorIconColor: [String],
     navigationIndicatorIconPadding: [Number]
 }) {
@@ -60,7 +59,7 @@ ColorConfig.NAV_INDICATOR_ICONS = {
     NAV_INDICATOR_ICON_LARGE_GRID: 'fas fa-th-large'
 };
 ColorConfig.DEFAULT_NAV_INDICATOR_FILL_COLOR = '#646464';
-ColorConfig.DEFAULT_NAV_INDICATOR_ICON_COLOR = constants.COLORS.WHITE;
+ColorConfig.DEFAULT_NAV_INDICATOR_ICON_COLOR = '#686868';
 
 ColorConfig.defaults({
     modelName: ColorConfig.getModelName(),
@@ -80,7 +79,6 @@ ColorConfig.defaults({
     navigationIndicatorFillColor: ColorConfig.DEFAULT_NAV_INDICATOR_FILL_COLOR,
     navigationIndicatorFillOpacity: 20,
     navigationIndicatorIcon: ColorConfig.NAV_INDICATOR_ICON_STICKY_NOTE,
-    navigationIndicatorAutoIconColor: true,
     navigationIndicatorIconColor: ColorConfig.DEFAULT_NAV_INDICATOR_ICON_COLOR,
     navigationIndicatorIconPadding: 10
 });

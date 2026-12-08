@@ -193,16 +193,6 @@ fontUtil.getHighContrastColorRgb = function(rgb, lightColor, darkColor) {
     }
 };
 
-fontUtil.mixHexColors = function(hexBackground, hexColor, opacity) {
-    let bg = hexToRgb(hexBackground);
-    let color = hexToRgb(hexColor);
-    if (!bg || !color || bg.r === undefined || color.r === undefined) {
-        return hexColor;
-    }
-    let mix = (c1, c2) => Math.round(c1 * (1 - opacity) + c2 * opacity).toString(16).padStart(2, '0');
-    return '#' + mix(bg.r, color.r) + mix(bg.g, color.g) + mix(bg.b, color.b);
-};
-
 fontUtil.isHexDark = function(hex) {
     let rgb = hexToRgb(hex);
     return fontUtil.isRGBDark(rgb);
