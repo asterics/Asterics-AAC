@@ -58,8 +58,8 @@ ColorConfig.NAV_INDICATOR_ICONS = {
     NAV_INDICATOR_ICON_GRID: 'fas fa-th',
     NAV_INDICATOR_ICON_LARGE_GRID: 'fas fa-th-large'
 };
-ColorConfig.DEFAULT_NAV_INDICATOR_FILL_COLOR = '#646464';
-ColorConfig.DEFAULT_NAV_INDICATOR_ICON_COLOR = '#686868';
+ColorConfig.DEFAULT_NAV_INDICATOR_FILL_COLOR = '#ffffff';
+ColorConfig.DEFAULT_NAV_INDICATOR_ICON_COLOR = '#505050';
 
 ColorConfig.defaults({
     modelName: ColorConfig.getModelName(),
