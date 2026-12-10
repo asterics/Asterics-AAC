@@ -4,7 +4,8 @@ importScripts(
     'app/lib/workbox/workbox-v7.4.0/workbox-routing.prod.js',
     'app/lib/workbox/workbox-v7.4.0/workbox-precaching.prod.js',
     'app/lib/workbox/workbox-v7.4.0/workbox-cacheable-response.prod.js',
-    'app/lib/workbox/workbox-v7.4.0/workbox-expiration.prod.js'
+    'app/lib/workbox/workbox-v7.4.0/workbox-expiration.prod.js',
+    'app/lib/workbox/workbox-v7.4.0/workbox-range-requests.prod.js'
 );
 /*importScripts(
     'https://storage.googleapis.com/workbox-cdn/releases/5.1.2/workbox-sw.js'
@@ -118,10 +119,17 @@ async function handleSpeechRequest({ url, request, event }) {
     const cached = await cache.match(cacheKey);
     if (cached) {
         event.waitUntil(speechExpiration.updateTimestamp(cacheKey));
-        return cached;
+        return request.headers.has('range')
+            ? workbox.rangeRequests.createPartialResponse(request, cached)
+            : cached;
     }
 
-    const response = await fetch(request);
+    // Strip Range header on GET so the server returns a cacheable 200 OK
+    const fetchReq = (request.method === 'GET' && request.headers.has('range'))
+        ? new Request(url.href, { mode: 'cors' })
+        : request;
+
+    const response = await fetch(fetchReq);
     if (response.status === 200) {
         try {
             await cache.put(cacheKey, response.clone());
@@ -132,6 +140,9 @@ async function handleSpeechRequest({ url, request, event }) {
         } catch (e) {
             console.warn('[SW] speech cache.put failed:', e);
         }
+        return request.headers.has('range')
+            ? workbox.rangeRequests.createPartialResponse(request, response)
+            : response;
     }
     return response;
 }
