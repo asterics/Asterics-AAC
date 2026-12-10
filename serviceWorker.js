@@ -3,7 +3,8 @@ importScripts(
     'app/lib/workbox/workbox-v7.4.0/workbox-strategies.prod.js',
     'app/lib/workbox/workbox-v7.4.0/workbox-routing.prod.js',
     'app/lib/workbox/workbox-v7.4.0/workbox-precaching.prod.js',
-    'app/lib/workbox/workbox-v7.4.0/workbox-cacheable-response.prod.js'
+    'app/lib/workbox/workbox-v7.4.0/workbox-cacheable-response.prod.js',
+    'app/lib/workbox/workbox-v7.4.0/workbox-expiration.prod.js'
 );
 /*importScripts(
     'https://storage.googleapis.com/workbox-cdn/releases/5.1.2/workbox-sw.js'
@@ -22,6 +23,21 @@ constants.ENABLE_REMOTE_DEBUGGING = false;
 constants.KNOWN_IMAGE_APIS = ['https://api.arasaac.org', 'https://d18vdu4p71yql0.cloudfront.net'];
 
 const APP_CACHE_NAME = "app-cache";
+const IMAGE_CACHE_NAME = "image-cache";
+const SPEECH_CACHE_NAME = 'speech-cache';
+
+// Azure URLs without start because of region subdomain - later matched with includes()
+const SPEECH_URLS_TO_CACHE = [
+    "tts.speech.microsoft.com/cognitiveservices/v1",
+    "https://texttospeech.responsivevoice.org",
+    "https://api.asterics-foundation.org/tts/speech.php",
+    'http://localhost/php-api/public/tts/speech.php' // for testing
+];
+const SPEECH_TTS_VOICES_URLS = [
+    'tts.speech.microsoft.com/cognitiveservices/voices/list',
+    'https://api.asterics-foundation.org/tts/voices.php',
+    'http://localhost/php-api/public/tts/voices.php' // for testing
+];
 let imageCachePromise = null;
 
 if (!workbox) {
@@ -51,6 +67,10 @@ const cacheablePlugin = new workbox.cacheableResponse.CacheableResponsePlugin({
 const strategyNormalCacheFirst = new workbox.strategies.CacheFirst({
     cacheName: APP_CACHE_NAME,
     plugins: [cacheablePlugin]
+});
+
+const speechExpiration = new workbox.expiration.CacheExpiration(SPEECH_CACHE_NAME, {
+    maxEntries: 1000
 });
 
 const dynamicImageHandler = async ({ url, request }) => {
@@ -85,6 +105,37 @@ const dynamicImageHandler = async ({ url, request }) => {
     return response;
 };
 
+async function handleSpeechRequest({ url, request, event }) {
+    let cacheKey = url.href;
+
+    if (request.method === 'POST') {
+        const body = await request.clone().text();
+        const hash = await sha256Hex(body);
+        cacheKey = `${url.origin}${url.pathname}?hash=${hash}`;
+    }
+
+    const cache = await caches.open(SPEECH_CACHE_NAME);
+    const cached = await cache.match(cacheKey);
+    if (cached) {
+        event.waitUntil(speechExpiration.updateTimestamp(cacheKey));
+        return cached;
+    }
+
+    const response = await fetch(request);
+    if (response.status === 200) {
+        try {
+            await cache.put(cacheKey, response.clone());
+            event.waitUntil((async () => {
+                await speechExpiration.updateTimestamp(cacheKey);
+                await speechExpiration.expireEntries();
+            })());
+        } catch (e) {
+            console.warn('[SW] speech cache.put failed:', e);
+        }
+    }
+    return response;
+}
+
 workbox.routing.registerRoute(({ url, request, event }) => {
     return shouldCacheNormal(url, request);
 }, strategyNormalCacheFirst);
@@ -100,17 +151,13 @@ workbox.routing.registerRoute(({ url, request, event }) => {
     return shouldCacheImage(url, request);
 }, dynamicImageHandler);
 
-workbox.routing.registerRoute(({url, request, event}) => {
-    return shouldCacheSpeech(url, request);
-}, new workbox.strategies.CacheFirst({
-    cacheName: 'speech-cache',
-    plugins: [
-        new workbox.expiration.ExpirationPlugin({
-            maxEntries: 1000,
-            purgeOnQuotaError: true
-        })
-    ]
-}));
+['GET', 'POST'].forEach(method => {
+    workbox.routing.registerRoute(
+        ({ url, request }) => shouldCacheSpeech(url, request),
+        handleSpeechRequest,
+        method
+    );
+});
 
 self.addEventListener('install', (event) => {
     console.log('installing service worker ...');
@@ -223,16 +270,21 @@ function shouldCacheImage(url, request) {
 }
 
 function shouldCacheStaleWhileRevalidate(url, request) {
-    return url.href.startsWith('https://asterics.github.io/Asterics-AAC-Data') || url.href.endsWith('tts.speech.microsoft.com/cognitiveservices/voices/list');
+    return url.href.startsWith('https://asterics.github.io/Asterics-AAC-Data') ||
+        shouldCacheTTSVoicesResponse(url, request);
 }
 
 function shouldCacheNormal(url, request) {
     let isOwnHost = url.hostname === self.location.hostname;
-    return isOwnHost && !shouldCacheImage(url, request) && !shouldCacheStaleWhileRevalidate(url);
+    return isOwnHost && !shouldCacheImage(url, request) && !shouldCacheStaleWhileRevalidate(url) && !shouldCacheSpeech(url, request);
 }
 
 function shouldCacheSpeech(url, request) {
-    return url.href.endsWith('tts.speech.microsoft.com/cognitiveservices/v1');
+    return !shouldCacheTTSVoicesResponse(url, request) && SPEECH_URLS_TO_CACHE.some(speechUrl => url.href.includes(speechUrl));
+}
+
+function shouldCacheTTSVoicesResponse(url, request) {
+    return SPEECH_TTS_VOICES_URLS.some(voicesUrl => url.href.includes(voicesUrl));
 }
 
 function sendToClients(msg) {
@@ -243,9 +295,17 @@ function sendToClients(msg) {
 
 function getImageCache() {
     if (!imageCachePromise) {
-        imageCachePromise = caches.open('image-cache');
+        imageCachePromise = caches.open(IMAGE_CACHE_NAME);
     }
     return imageCachePromise;
+}
+
+async function sha256Hex(text) {
+    const data = new TextEncoder().encode(text);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(hashBuffer))
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('');
 }
 
 // forward logs to page
