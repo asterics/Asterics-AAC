@@ -77,7 +77,11 @@
                             <button @click="cacheAll()" :disabled="externalVoiceCacheProgress !== undefined && externalVoiceCacheProgress !== 100">{{ $t('cacheAllTextsOfCurrentConfigurationExternalVoice') }}</button>
                             <span v-show="externalVoiceCacheProgress !== undefined"> ... {{ externalVoiceCacheProgress }}%</span>
                         </div>
+                        <div class="srow">
+                            <button @click="showConfigureVoices = true"><i class="fas fa-cog"></i> {{ $t('configureAdditionalVoices') }}</button>
+                        </div>
                     </accordion>
+                    <configure-voices v-if="showConfigureVoices" :app-settings="appSettings" @changing="$emit('changing')" @changed="$emit('changed')" @close="onConfigureVoicesClosed"></configure-voices>
                 </div>
             </div>
         </div>
@@ -111,25 +115,26 @@
     import {i18nService} from "../../../js/service/i18nService";
     import {dataService} from "../../../js/service/data/dataService";
     import {localStorageService} from "../../../js/service/data/localStorageService";
-    import {speechService} from "../../../js/service/speechService";
-    import {speechServiceExternal} from "../../../js/service/speechServiceExternal.js";
+    import {speechService} from "../../../js/service/speech/speechService";
     import {util} from "../../../js/util/util";
     import { gridUtil } from '../../../js/util/gridUtil';
     import {constants} from "../../../js/util/constants.js";
     import { settingsSaveMixin } from './settingsSaveMixin';
     import Accordion from "../../components/accordion.vue";
     import SliderInput from '../../modals/input/sliderInput.vue';
+    import ConfigureVoices from '../../modals/configure-voices/configure-voices.vue';
 
     let KEY_SETTINGS_SHOW_ALL_VOICES = "KEY_SETTINGS_SHOW_ALL_VOICES";
     let KEY_SETTINGS_SHOW_ALL_CONTENTLANGS = "KEY_SETTINGS_SHOW_ALL_CONTENTLANGS";
 
     export default {
-        components: { SliderInput, Accordion},
-        props: ["userSettingsLocal", "metadata"],
+        components: { SliderInput, Accordion, ConfigureVoices},
+        props: ["userSettingsLocal", "metadata", "appSettings"],
         mixins: [settingsSaveMixin],
         data() {
             return {
                 show: false,
+                showConfigureVoices: false,
                 selectAllLanguages: JSON.parse(localStorageService.get(KEY_SETTINGS_SHOW_ALL_CONTENTLANGS)) || false,
                 selectAllVoices: JSON.parse(localStorageService.get(KEY_SETTINGS_SHOW_ALL_VOICES)) || false,
                 gridLanguages: [],
@@ -228,12 +233,20 @@
                     return `${voice.name}, ${voice.local ? 'offline' : 'online'}`
                 }
             },
+            async onConfigureVoicesClosed() {
+                this.showConfigureVoices = false;
+                this.voices = [...speechService.getVoices()];
+                this.selectVoices = this.getSelectVoices();
+            },
             async cacheAll() {
                 let allGrids = await dataService.getGrids();
                 let externalVoice = speechService.getExternalVoice(this.userSettingsLocal.voiceConfig.preferredVoice);
-                speechServiceExternal.cacheAll(allGrids, externalVoice, (progress) => {
-                    this.externalVoiceCacheProgress = progress;
-                });
+                let provider = speechService.getProvider(this.userSettingsLocal.voiceConfig.preferredVoice);
+                if (provider && provider.cacheAll) {
+                    provider.cacheAll(allGrids, externalVoice, (progress) => {
+                        this.externalVoiceCacheProgress = progress;
+                    });
+                }
             }
         },
         async mounted() {
