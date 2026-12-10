@@ -36,7 +36,6 @@ class SpeechProviderPhpProxy extends BaseSpeechProvider {
             log.warn("PHP proxy speech URL or key missing.");
             return;
         }
-        log.warn(voice);
         try {
             const response = await fetch(this._url + ENDPOINT_SPEECH, {
                 method: "POST",
