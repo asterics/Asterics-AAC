@@ -77,7 +77,11 @@
                             <button @click="cacheAll()" :disabled="externalVoiceCacheProgress !== undefined && externalVoiceCacheProgress !== 100">{{ $t('cacheAllTextsOfCurrentConfigurationExternalVoice') }}</button>
                             <span v-show="externalVoiceCacheProgress !== undefined"> ... {{ externalVoiceCacheProgress }}%</span>
                         </div>
+                        <div class="srow">
+                            <button @click="showConfigureVoices = true"><i class="fas fa-cog"></i> {{ $t('configureAdditionalVoices') }}</button>
+                        </div>
                     </accordion>
+                    <configure-voices v-if="showConfigureVoices" :app-settings="appSettings" @changing="$emit('changing')" @changed="$emit('changed')" @close="onConfigureVoicesClosed"></configure-voices>
                 </div>
             </div>
         </div>
@@ -118,17 +122,19 @@
     import { settingsSaveMixin } from './settingsSaveMixin';
     import Accordion from "../../components/accordion.vue";
     import SliderInput from '../../modals/input/sliderInput.vue';
+    import ConfigureVoices from '../../modals/configure-voices/configure-voices.vue';
 
     let KEY_SETTINGS_SHOW_ALL_VOICES = "KEY_SETTINGS_SHOW_ALL_VOICES";
     let KEY_SETTINGS_SHOW_ALL_CONTENTLANGS = "KEY_SETTINGS_SHOW_ALL_CONTENTLANGS";
 
     export default {
-        components: { SliderInput, Accordion},
-        props: ["userSettingsLocal", "metadata"],
+        components: { SliderInput, Accordion, ConfigureVoices},
+        props: ["userSettingsLocal", "metadata", "appSettings"],
         mixins: [settingsSaveMixin],
         data() {
             return {
                 show: false,
+                showConfigureVoices: false,
                 selectAllLanguages: JSON.parse(localStorageService.get(KEY_SETTINGS_SHOW_ALL_CONTENTLANGS)) || false,
                 selectAllVoices: JSON.parse(localStorageService.get(KEY_SETTINGS_SHOW_ALL_VOICES)) || false,
                 gridLanguages: [],
@@ -226,6 +232,11 @@
                 } else {
                     return `${voice.name}, ${voice.local ? 'offline' : 'online'}`
                 }
+            },
+            async onConfigureVoicesClosed() {
+                this.showConfigureVoices = false;
+                this.voices = [...speechService.getVoices()];
+                this.selectVoices = this.getSelectVoices();
             },
             async cacheAll() {
                 let allGrids = await dataService.getGrids();

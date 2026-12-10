@@ -5,17 +5,16 @@ import { localStorageService } from '../../data/localStorageService.js';
 import { urlParamService } from '../../urlParamService.js';
 import { constants } from "../../../util/constants";
 
-const TTS_PROXY_LOCALSTORAGE_KEY = "TTS_PROXY_KEY";
-
 const ENDPOINT_SPEECH = "speech.php";
 const ENDPOINT_VOICES = "voices.php";
 
 const PROXY_BASE_URL = "https://api.asterics-foundation.org/tts/";
 // const PROXY_BASE_URL = "http://localhost/php-api/public/tts/";
-const PROXY_KEY = urlParamService.getAndRemoveParam(urlParamService.params.PARAM_TTS_PROXY_KEY) || localStorageService.getJSON(TTS_PROXY_LOCALSTORAGE_KEY);
+const PROXY_KEY_URL_PARAM = urlParamService.getAndRemoveParam(urlParamService.params.PARAM_TTS_PROXY_KEY);
 
 /**
  * Speech provider using the azure_voices.php proxy endpoint (methods "speech" and "voices").
+ * The API key is the voice server API key from the app settings.
  */
 class SpeechProviderPhpProxy extends BaseSpeechProvider {
     constructor() {
@@ -27,8 +26,14 @@ class SpeechProviderPhpProxy extends BaseSpeechProvider {
 
     init() {
         this._url = PROXY_BASE_URL;
-        this._key = PROXY_KEY;
-        localStorageService.saveJSON(TTS_PROXY_LOCALSTORAGE_KEY, PROXY_KEY);
+        if (PROXY_KEY_URL_PARAM) {
+            localStorageService.saveAppSettings({ voiceServerApiKey: PROXY_KEY_URL_PARAM });
+        }
+        this._key = localStorageService.getAppSettings().voiceServerApiKey;
+    }
+
+    setKey(key) {
+        this._key = key;
     }
 
     async speak(text, voice) {

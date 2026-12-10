@@ -7,6 +7,7 @@ class SettingsApp {
      * @param settings.unlockPasscode
      * @param settings.syncNavigation
      * @param settings.externalSpeechServiceUrl
+     * @param settings.voiceServerApiKey
      */
     constructor(settings) {
         settings = settings || {};
@@ -15,6 +16,7 @@ class SettingsApp {
         this.unlockPasscode = settings.unlockPasscode;
         this.syncNavigation = settings.syncNavigation;
         this.externalSpeechServiceUrl = settings.externalSpeechServiceUrl;
+        this.voiceServerApiKey = settings.voiceServerApiKey;
 
         convertServiceLocal.updateDataModel(this);
     }
