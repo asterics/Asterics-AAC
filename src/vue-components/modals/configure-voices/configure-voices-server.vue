@@ -10,6 +10,10 @@
             <span v-if="voiceCount === undefined"><i class="fas fa-spinner fa-spin"></i> {{ $t('loading') }} ...</span>
             <span v-else-if="voiceCount === 0" style="color: red"><i class="fas fa-times"></i> {{ $t('voiceServerNoVoices') }}</span>
             <span v-else style="color: green"><i class="fas fa-check"></i> {{ $t('voiceServerKeyInfo', { voices: voiceCount, languages: languageCount }) }}</span>
+            <div v-if="quotaPercent !== null" class="mt-2">
+                <span>{{ $t('voiceServerQuotaUsed', { percent: quotaPercent }) }}</span>
+                <div class="quota-bar"><div :style="{ width: Math.min(quotaPercent, 100) + '%', backgroundColor: quotaPercent >= 90 ? 'red' : '#266697' }"></div></div>
+            </div>
         </div>
     </div>
 </template>
@@ -19,6 +23,7 @@
     import { i18nService } from '../../../js/service/i18nService';
     import { settingsSaveMixin } from '../../views/settings/settingsSaveMixin';
     import { SpeechProviderPhpProxy } from '../../../js/service/speech/provider/SpeechProviderPhpProxy';
+import { util } from '../../../js/util/util';
 
     export default {
         props: ['appSettings'],
@@ -26,7 +31,8 @@
         data() {
             return {
                 voiceCount: undefined,
-                languageCount: 0
+                languageCount: 0,
+                quotaPercent: null
             }
         },
         methods: {
@@ -38,6 +44,8 @@
                 let voices = speechService.getVoices().filter(v => v._provider === provider);
                 this.voiceCount = voices.length;
                 this.languageCount = new Set(voices.map(v => i18nService.getBaseLang(v.lang))).size;
+                let percent = provider.getQuotaUsedPercent();
+                this.quotaPercent = percent === null ? null : util.roundTo(percent, 0);
             },
             async onApiKeyInput() {
                 this.voiceCount = undefined;
@@ -58,6 +66,19 @@
 </script>
 
 <style scoped>
+.quota-bar {
+    width: 100%;
+    max-width: 20em;
+    height: 0.75em;
+    background-color: #eaeaea;
+    border-radius: 0.4em;
+    overflow: hidden;
+}
+
+.quota-bar > div {
+    height: 100%;
+}
+
 .row {
     margin-bottom: 1em;
 }

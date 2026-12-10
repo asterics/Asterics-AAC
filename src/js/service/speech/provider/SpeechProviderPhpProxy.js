@@ -22,6 +22,7 @@ class SpeechProviderPhpProxy extends BaseSpeechProvider {
         this._playing = false;
         this._url = null;
         this._key = null;
+        this._quota = null;
     }
 
     init() {
@@ -34,6 +35,21 @@ class SpeechProviderPhpProxy extends BaseSpeechProvider {
 
     setKey(key) {
         this._key = key;
+    }
+
+    _updateQuota(response) {
+        let limit = parseFloat(response.headers.get("X-Quota-Limit"));
+        let used = parseFloat(response.headers.get("X-Quota-Used"));
+        if (limit > 0 && !isNaN(used)) {
+            this._quota = { limit, used };
+        }
+    }
+
+    /**
+     * @return {number|null} percentage of the quota used (as of the last response), null if unknown
+     */
+    getQuotaUsedPercent() {
+        return this._quota ? Math.min((this._quota.used / this._quota.limit) * 100, 100) : null;
     }
 
     async speak(text, voice) {
@@ -53,6 +69,7 @@ class SpeechProviderPhpProxy extends BaseSpeechProvider {
                     providerId: voice?.ref?.providerId
                 })
             });
+            this._updateQuota(response);
 
             if (!response.ok) {
                 log.error("Failed to get speech from PHP proxy", response.status);
@@ -85,6 +102,7 @@ class SpeechProviderPhpProxy extends BaseSpeechProvider {
     }
 
     async getVoicesInternal() {
+        this._quota = null;
         if (!this._url || !this._key) return [];
 
         try {
@@ -93,6 +111,7 @@ class SpeechProviderPhpProxy extends BaseSpeechProvider {
                 headers: { "Content-Type": "application/x-www-form-urlencoded" },
                 body: new URLSearchParams({ key: this._key, method: "voices" })
             });
+            this._updateQuota(res);
             if (!res.ok) return [];
             const objects = await res.json();
             return objects.map(proxyVoice => new Voice({

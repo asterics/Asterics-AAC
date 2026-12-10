@@ -1353,5 +1353,6 @@
   "TAB_CUSTOM_SPEECH": "Custom speech service",
   "voiceServerApiKey": "Voice server API key",
   "voiceServerKeyInfo": "{voices} voices available in {languages} languages with this key.",
-  "voiceServerNoVoices": "No voices available. Please check the API key."
+  "voiceServerNoVoices": "No voices available. Please check the API key.",
+  "voiceServerQuotaUsed": "Quota used: {percent}%"
 }
