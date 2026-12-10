@@ -11,8 +11,8 @@ class Voice {
      * @param {*} [properties.ref] - original reference object (e.g. native SpeechSynthesisVoice, or provider-specific data)
      */
     constructor(properties = {}) {
-        if (!properties.id || !properties.name || !properties.lang || !properties.type) {
-            throw new Error(`Voice requires id, name, lang, and type. Got: ${JSON.stringify(properties)}`);
+        if (!properties.id || !properties.name || !properties.lang) {
+            throw new Error(`Voice requires id, name and lang. Got: ${JSON.stringify(properties)}`);
         }
         this.id = properties.id;
         this.name = properties.name;

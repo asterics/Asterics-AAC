@@ -8,6 +8,7 @@ import { i18nService } from '../i18nService.js';
 import { SpeechProviderWebSpeech } from './provider/SpeechProviderWebSpeech.js';
 import { SpeechProviderResponsiveVoice } from './provider/SpeechProviderResponsiveVoice.js';
 import { SpeechProviderCustom } from "./provider/SpeechProviderCustom";
+import { SpeechProviderPhpProxy } from './provider/SpeechProviderPhpProxy.js';
 
 let speechService = {};
 
@@ -34,6 +35,7 @@ let _speakArrayRunId = undefined;
 async function init() {
     _providers = [
         new SpeechProviderWebSpeech(),
+        new SpeechProviderPhpProxy(),
         new SpeechProviderResponsiveVoice(),
         new SpeechProviderCustom()
     ];
@@ -311,8 +313,12 @@ speechService.voiceSortFn = function (a, b) {
         return lang1.localeCompare(lang2);
     }
     if (a.type !== b.type) {
-        if (a.type === constants.VOICE_TYPE_NATIVE) return -1;
-        if (b.type === constants.VOICE_TYPE_NATIVE) return 1;
+        if (a.type === constants.VOICE_TYPE_NATIVE && a.local) return -1;
+        if (b.type === constants.VOICE_TYPE_NATIVE && b.local) return 1;
+        if (a.type === constants.VOICE_TYPE_RESPONSIVEVOICE) return 1;
+        if (b.type === constants.VOICE_TYPE_RESPONSIVEVOICE) return -1;
+        if (a.type === constants.VOICE_TYPE_TTS_PROXY) return -1;
+        if (b.type === constants.VOICE_TYPE_TTS_PROXY) return 1;
     }
     if (a.local !== b.local) {
         if (a.local) return -1;
