@@ -1,5 +1,5 @@
 <template>
-    <div class="overflow-content">
+    <div class="overflow-content help-view">
         <header-icon full-header="true"></header-icon>
         <div class="container px-3 px-md-5 ms-0 col-12 col-md-10 col-xl-9 pt-4 pt-lg-5">
             <div class="row">
