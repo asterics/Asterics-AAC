@@ -135,7 +135,7 @@ loginService.loginStoredUser = function (user, dontRoute) {
     });
     promise.then(() => {
         if (!dontRoute) {
-            Router.toMain();
+            Router.toManageGrids();
         }
     });
     promise.finally(() => {
