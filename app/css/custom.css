@@ -338,3 +338,24 @@ nav #helpButton:focus {
     }
     @page { size: landscape; }
 }
+
+/* additional rule for horizontal navigation to be sticky */
+.all-grids-view > header.srow.header {
+    position: sticky;
+    top: 0;
+    z-index: 102;
+    background-color: white;
+
+}
+
+/* additional rule for keeping other tabs in account, settings, help and about view sticky */
+.account-view > .container-fluid,
+.settings-view > .container-fluid,
+.help-view > header,
+.about-view > header {
+    position: sticky;
+    top: 0;
+    z-index: 102;
+    background-color: white;
+}
+

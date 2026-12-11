@@ -1,5 +1,5 @@
 <template>
-    <div class="overflow-content">
+    <div class="overflow-content about-view">
         <header-icon full-header="true"></header-icon>
         <div class="srow content spaced" style="max-width: 900px">
             <h2 class="twelve columns">{{ $t('aboutAstericsGrid') }}</h2>
