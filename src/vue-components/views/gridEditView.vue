@@ -2,9 +2,12 @@
     <div class="box">
         <header class="srow header" role="toolbar" v-show="!propTransferObject">
             <header-icon class="left"></header-icon>
-            <button tabindex="30" @click="back" :aria-label="$t('editingOff')" class="spaced small left">
-                <i class="fas fa-eye"></i>
-                <span class="hide-mobile">{{ $t('editingOff') }}</span>
+            <button tabindex="30" @click="back" :aria-label="$t('editingOff')" class="spaced small left editing-switch" role="switch" aria-checked="true">
+                <span class="editing-switch-label">
+                    <i class="fas fa-eye"></i>
+                    <span class="hide-mobile">{{ $t('editing') }}</span>
+                </span>
+                <span class="editing-switch-track" aria-hidden="true"><span class="editing-switch-thumb"></span></span>
             </button>
             <button tabindex="33" id="moreButton" :aria-label="$t('more')" class="spaced"><i class="fas fa-ellipsis-v"></i> <span class="hide-mobile">{{ $t('more') }}</span></button>
             <div class="spaced btn-group">
@@ -742,6 +745,11 @@
 
             thiz.showGrid = true;
             thiz.highlightElement();
+            MainVue.setTooltip('editingModeInfo', {
+                translate: true,
+                msgType: 'info',
+                timeout: 10000
+            });
             this.$nextTick(() => {
                 let container = document.getElementById('grid-container');
                 container.addEventListener('click', this.onClick);
@@ -1102,6 +1110,48 @@
 </script>
 
 <style scoped>
+    .editing-switch {
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6em;
+    }
+
+    .editing-switch-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4em;
+    }
+
+    .editing-switch-track {
+        position: relative;
+        display: inline-block;
+        width: 2em;
+        height: 1em;
+        border-radius: 1em;
+        background-color: #bdbdbd;
+        transition: background-color 0.15s ease;
+    }
+
+    .editing-switch-thumb {
+        position: absolute;
+        top: 0.1em;
+        left: 0.1em;
+        width: 0.8em;
+        height: 0.8em;
+        border-radius: 50%;
+        background-color: #fff;
+        transition: transform 0.15s ease;
+    }
+
+    .editing-switch[aria-checked="true"] .editing-switch-track {
+        background-color: #266697;
+    }
+
+    .editing-switch[aria-checked="true"] .editing-switch-thumb {
+        transform: translateX(1em);
+    }
+
 header {
     border: 0;
 }

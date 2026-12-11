@@ -3,7 +3,10 @@
         <header class="srow header" role="toolbar" v-if="metadata" v-show="!metadata.fullscreen && !metadata.locked">
             <header-icon class="left" v-show="!metadata.locked"></header-icon>
             <div class="btn-group left">
-                <button tabindex="30" v-show="!metadata.locked" @click="toEditGrid()" class="spaced small" :aria-label="$t('editingOn')"><i class="fas fa-pencil-alt"/> <span class="hide-mobile">{{ $t('editingOn') }}</span></button>
+                <button tabindex="30" v-show="!metadata.locked" @click="toEditGrid()" class="spaced small editing-switch" role="switch" aria-checked="false" :aria-label="$t('editingOn')">
+                    <span class="editing-switch-label"><i class="fas fa-pencil-alt"/> <span class="hide-mobile">{{ $t('editing') }}</span></span>
+                    <span class="editing-switch-track" aria-hidden="true"><span class="editing-switch-thumb"></span></span>
+                </button>
                 <button tabindex="31" id="inputConfigButton" v-show="!metadata.locked" class="small" :aria-label="$t('inputOptions')"><i class="fas fa-cog"></i> <span class="hide-mobile">{{ $t('inputOptions') }}</span></button>
             </div>
             <button tabindex="32" v-show="!metadata.locked" @click="lock()" class="small" :aria-label="$t('lock')"><i class="fas fa-lock"></i><span class="hide-mobile">{{ $t('lock') }}</span></button>
@@ -636,6 +639,48 @@
 </script>
 
 <style scoped>
+    .editing-switch {
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6em;
+    }
+
+    .editing-switch-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4em;
+    }
+
+    .editing-switch-track {
+        position: relative;
+        display: inline-block;
+        width: 2em;
+        height: 1em;
+        border-radius: 1em;
+        background-color: #bdbdbd;
+        transition: background-color 0.15s ease;
+    }
+
+    .editing-switch-thumb {
+        position: absolute;
+        top: 0.1em;
+        left: 0.1em;
+        width: 0.8em;
+        height: 0.8em;
+        border-radius: 50%;
+        background-color: #fff;
+        transition: transform 0.15s ease;
+    }
+
+    .editing-switch[aria-checked="true"] .editing-switch-track {
+        background-color: #266697;
+    }
+
+    .editing-switch[aria-checked="true"] .editing-switch-thumb {
+        transform: translateX(1em);
+    }
+
     .floating-controls {
         position: fixed;
         top: 0.2em;
