@@ -280,7 +280,6 @@ export default {
                     features: [
                         'useGridsOnMultipleDevices',
                         'automaticSynchronization',
-                        'availableOnlineAndOffline',
                         'encryptedDataStorage'
                     ],
                     hint: 'requiresUsernameAndPassword',
