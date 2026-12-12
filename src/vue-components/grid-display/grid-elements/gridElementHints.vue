@@ -3,7 +3,7 @@
         <i v-if="gridElement.hidden" class="fas fa-eye-slash element-hint"></i>
         <span v-if="hasNavigation" class="element-hint d-inline-block" :style="navIndicatorStyle">
             <span v-if="hasNavIndicatorFill" :style="navIndicatorShapeStyle"></span>
-            <span v-if="navIndicatorIconClass" :style="navIndicatorIconBoxStyle"><i :class="navIndicatorIconClass" :style="navIndicatorIconStyle"></i></span>
+            <span v-if="navIndicatorIconClass" :style="navIndicatorIconBoxStyle"><i :class="navIndicatorIconClass"></i></span>
         </span>
         <span v-if="gridElement.vocabularyLevel && isOnEdit" class="element-hint d-inline-block"
               :style="`outline: 1px solid; padding-left: 0.25em; padding-right: 0.25em; border-radius: 2px; font-weight: ${elementLevelShown ? 'bold' : 'normal'}`">{{ gridElement.vocabularyLevel }}</span>
@@ -30,7 +30,7 @@ export default {
             return !!this.gridElement.actions.find((a) => a.modelName === GridActionNavigate.getModelName());
         },
         navIndicatorSize() {
-            return Math.min(this.containerSize.width, this.containerSize.height) * this.metadata.colorConfig.navigationIndicatorSize / 100;
+            return (Math.min(this.containerSize.width, this.containerSize.height) + 2 * fontUtil.pctToPx(this.metadata.colorConfig.borderWidth)) * this.metadata.colorConfig.navigationIndicatorSize / 100;
         },
         navIndicatorStyle() {
             return `width: ${this.navIndicatorSize}px; height: ${this.navIndicatorSize}px; vertical-align: ${this.bottomPx === 0 ? 'bottom' : 'top'}; position: relative;`;
@@ -52,26 +52,23 @@ export default {
                 width = height = Math.SQRT2 * size;
                 borderRadius = atBottom ? 'border-top-left-radius: 100%;' : 'border-bottom-left-radius: 100%;';
             }
-            return `position: absolute; right: 0; ${atBottom ? 'bottom' : 'top'}: 0; width: ${width}px; height: ${height}px; background-color: ${this.metadata.colorConfig.navigationIndicatorFillColor}; opacity: ${this.metadata.colorConfig.navigationIndicatorFillOpacity / 100}; clip-path: ${clipPath}; ${borderRadius}`;
-        },
-        navIndicatorIconPadding() {
-            return this.navIndicatorSize * this.metadata.colorConfig.navigationIndicatorIconPadding / 100;
+            return `position: absolute; right: -1px; ${atBottom ? 'bottom' : 'top'}: -1px; width: ${width + 1}px; height: ${height + 1}px; background-color: ${this.metadata.colorConfig.navigationIndicatorFillColor}; opacity: ${this.metadata.colorConfig.navigationIndicatorFillOpacity / 100}; clip-path: ${clipPath}; ${borderRadius}`;
         },
         navIndicatorIconClass() {
             return ColorConfig.NAV_INDICATOR_ICONS[this.metadata.colorConfig.navigationIndicatorIcon] || '';
         },
-        navIndicatorIconStyle() {
-            return `font-size: ${this.navIndicatorSize - 2 * this.navIndicatorIconPadding}px; color: ${this.metadata.colorConfig.navigationIndicatorIconColor};`;
-        },
         navIndicatorIconBoxStyle() {
-            let padding = this.navIndicatorIconPadding;
-            let t = padding > 0 ? Math.min(1, Math.max(0, this.innerRadius || 0) * (1 - Math.SQRT1_2) / 2 / padding) : 0;
-            let shift = padding * t * t;
+            let spacing = this.metadata.colorConfig.navigationIndicatorIconPadding / 100;
+            let paddingWithoutCurve = this.navIndicatorSize * spacing / (1 + 2 * spacing);
+            let curveInset = Math.max(0, (this.innerRadius || 0) - paddingWithoutCurve) * (1 - Math.SQRT1_2);
+            let iconSize = Math.max(0, this.navIndicatorSize - curveInset) / (1 + 2 * spacing);
+            let padding = iconSize * spacing;
+            let cornerPadding = Math.max(padding, this.navIndicatorSize - iconSize - padding);
             let cornerVertical = this.bottomPx === 0 ? 'bottom' : 'top';
             let innerVertical = this.bottomPx === 0 ? 'top' : 'bottom';
             return `position: absolute; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box; ` +
-                `padding-right: ${padding + shift}px; padding-${cornerVertical}: ${padding + shift}px; padding-left: ${padding - shift}px; padding-${innerVertical}: ${padding - shift}px; ` +
-                `display: flex; align-items: center; justify-content: center;`;
+                `padding-right: ${cornerPadding}px; padding-${cornerVertical}: ${cornerPadding}px; padding-left: ${padding}px; padding-${innerVertical}: ${padding}px; ` +
+                `display: flex; align-items: center; justify-content: center; font-size: ${iconSize}px; color: ${this.metadata.colorConfig.navigationIndicatorIconColor};`;
         },
         topPx() {
             return this.metadata.textConfig.textPosition === TextConfig.TEXT_POS_BELOW ? 0 : "unset";
