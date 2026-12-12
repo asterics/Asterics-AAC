@@ -213,6 +213,39 @@ gridUtil.generateGlobalGrid = function (locale, options) {
 };
 
 /**
+ * checks if two grids have the same content, ignoring properties which differ for every grid instance
+ * (IDs, database revisions, model versions, update times and thumbnails).
+ * Any other difference counts as different content.
+ * @param grid1
+ * @param grid2
+ * @return {boolean} true if both grids have the same content
+ */
+gridUtil.hasSameContent = function (grid1, grid2) {
+    if (!grid1 || !grid2) {
+        return false;
+    }
+    let ignoredKeys = ['id', '_id', '_rev', 'modelVersion', 'lastUpdateTime', 'thumbnail', 'isShortVersion'];
+    let normalize = (value) => {
+        if (Array.isArray(value)) {
+            return value.map(normalize);
+        }
+        if (value && typeof value === 'object') {
+            let result = {};
+            for (let key of Object.keys(value).sort()) {
+                if (!ignoredKeys.includes(key)) {
+                    result[key] = normalize(value[key]);
+                }
+            }
+            return result;
+        }
+        return value;
+    };
+    let plain1 = JSON.parse(JSON.stringify(grid1));
+    let plain2 = JSON.parse(JSON.stringify(grid2));
+    return JSON.stringify(normalize(plain1)) === JSON.stringify(normalize(plain2));
+};
+
+/**
  * calculates the x/y offset that is needed for another grid to not interfere with the given global grid
  * @param globalGrid
  * @return {{x: *, y: *}}

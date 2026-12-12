@@ -191,3 +191,62 @@ function getGrid(id, navigateToList) {
         gridElements: elements
     }
 }
+test('gridUtil.hasSameContent - ignores IDs, revisions, model versions and thumbnails', () => {
+    let grid1 = getContentGrid();
+    let grid2 = getContentGrid();
+    grid2.id = 'other-grid-id';
+    grid2._id = 'other-grid-id';
+    grid2._rev = '3-abc';
+    grid2.modelVersion = '{"major": 99}';
+    grid2.lastUpdateTime = 123;
+    grid2.thumbnail = { data: 'base64', shouldUpdate: false };
+    grid2.gridElements[0].id = 'other-element-id';
+    grid2.gridElements[0].actions[0].id = 'other-action-id';
+    expect(gridUtil.hasSameContent(grid1, grid2)).toEqual(true);
+});
+
+test('gridUtil.hasSameContent - ignores order of properties', () => {
+    let grid1 = getContentGrid();
+    let grid2 = { gridElements: grid1.gridElements, label: grid1.label, rowCount: grid1.rowCount, id: 'x' };
+    expect(gridUtil.hasSameContent(grid1, grid2)).toEqual(true);
+});
+
+test('gridUtil.hasSameContent - detects changed content', () => {
+    let changedLabel = getContentGrid();
+    changedLabel.gridElements[0].label = { en: 'changed' };
+    let changedPosition = getContentGrid();
+    changedPosition.gridElements[0].x = 3;
+    let changedAction = getContentGrid();
+    changedAction.gridElements[0].actions[0].navType = 'TO_LAST';
+    let addedElement = getContentGrid();
+    addedElement.gridElements.push({ id: 'new', x: 4, y: 0, label: {}, actions: [] });
+    let changedGridLabel = getContentGrid();
+    changedGridLabel.label = { de: 'Globales Grid' };
+    for (let changed of [changedLabel, changedPosition, changedAction, addedElement, changedGridLabel]) {
+        expect(gridUtil.hasSameContent(getContentGrid(), changed)).toEqual(false);
+    }
+});
+
+test('gridUtil.hasSameContent - missing grid is not the same', () => {
+    expect(gridUtil.hasSameContent(null, getContentGrid())).toEqual(false);
+    expect(gridUtil.hasSameContent(getContentGrid(), undefined)).toEqual(false);
+});
+
+function getContentGrid() {
+    return {
+        id: 'grid-id',
+        modelVersion: '{"major": 5}',
+        label: { en: 'Global grid' },
+        rowCount: 6,
+        gridElements: [
+            {
+                id: 'element-id',
+                x: 0,
+                y: 0,
+                label: {},
+                image: { url: 'https://example.org/home.png' },
+                actions: [{ id: 'action-id', modelName: 'GridActionNavigate', navType: 'TO_HOME' }]
+            }
+        ]
+    };
+}

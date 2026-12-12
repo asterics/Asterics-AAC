@@ -403,31 +403,32 @@
 
                 }
             },
-            resetGlobalGrid(options) {
+            async resetGlobalGrid(options) {
                 options = options || {};
-                if (options.confirm) {
-                    if (!confirm(i18nService.t('doYouReallyWantResetGlobalGrid'))) {
+                let globalGrid = gridUtil.generateGlobalGrid(null, {
+                    convertToLowercase: options.convertToLowercase
+                });
+                let defaultHeight = new MetaData().globalGridHeightPercentage;
+                let existingGlobal = await dataService.getGlobalGrid(true);
+                if (options.confirm && existingGlobal) {
+                    // only ask if the user would lose changes made to the global grid
+                    let isDefault = gridUtil.hasSameContent(existingGlobal, globalGrid) &&
+                        this.metadata.globalGridHeightPercentage === defaultHeight;
+                    if (!isDefault && !confirm(i18nService.t('doYouReallyWantResetGlobalGrid'))) {
                         return;
                     }
                 }
-                return dataService.getGlobalGrid(true).then(existingGlobal => {
-                    return existingGlobal ? dataService.deleteGrid(existingGlobal.id) : Promise.resolve();
-                }).then(() => {
-                    let globalGrid = gridUtil.generateGlobalGrid(null, {
-                        convertToLowercase: options.convertToLowercase
-                    });
-                    this.metadata.globalGridId = globalGrid.id;
-                    this.metadata.globalGridActive = true;
-                    this.metadata.globalGridHeightPercentage = new MetaData().globalGridHeightPercentage;
-                    return dataService.saveGrid(globalGrid);
-                }).then(() => {
-                    return dataService.saveMetadata(this.metadata);
-                }).then(() => {
-                    if (options.reload) {
-                        this.reload();
-                    }
-                    return Promise.resolve();
-                });
+                if (existingGlobal) {
+                    await dataService.deleteGrid(existingGlobal.id);
+                }
+                this.metadata.globalGridId = globalGrid.id;
+                this.metadata.globalGridActive = true;
+                this.metadata.globalGridHeightPercentage = defaultHeight;
+                await dataService.saveGrid(globalGrid);
+                await dataService.saveMetadata(this.metadata);
+                if (options.reload) {
+                    this.reload();
+                }
             },
             resetFileInput(event) {
                 var $el = $(event.target); //reset file input
