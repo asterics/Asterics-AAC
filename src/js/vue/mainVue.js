@@ -192,11 +192,6 @@ MainVue.init = function () {
                 openHelp() {
                     helpService.openHelp();
                 },
-                moreNavigation() {
-                    $.contextMenu('destroy');
-                    setupContextMenu();
-                    $('#moreNavigation').contextMenu();
-                },
                 toMain() {
                     Router.toMain();
                 }
@@ -280,39 +275,5 @@ MainVue.init = function () {
         return Promise.resolve();
     });
 };
-
-function setupContextMenu() {
-    let CONTEXT_ADD_ONLINE = 'CONTEXT_ADD_ONLINE';
-    let CONTEXT_ADD_OFFLINE = 'CONTEXT_ADD_OFFLINE';
-    let CONTEXT_ABOUT = 'CONTEXT_ABOUT';
-    let menuItems = {
-        CONTEXT_ADD_ONLINE: { name: i18nService.t('addOnlineUser'), icon: 'fas fa-user-plus' },
-        CONTEXT_ADD_OFFLINE: { name: i18nService.t('addOfflineUser'), icon: 'fas fa-user-plus' },
-        CONTEXT_ABOUT: { name: i18nService.t('aboutAstericsGrid'), icon: 'fas fa-info-circle' }
-    };
-    $.contextMenu({
-        selector: '#moreNavigation',
-        callback: function (key, options) {
-            handleContextMenu(key);
-        },
-        items: menuItems,
-        trigger: 'left',
-        zIndex: 10
-    });
-
-    function handleContextMenu(key) {
-        switch (key) {
-            case CONTEXT_ADD_ONLINE:
-                Router.toCreateUser('online');
-                break;
-            case CONTEXT_ADD_OFFLINE:
-                Router.toCreateUser('offline');
-                break;
-            case CONTEXT_ABOUT:
-                Router.toAbout();
-                break;
-        }
-    }
-}
 
 export { MainVue };

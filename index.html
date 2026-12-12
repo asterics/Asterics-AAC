@@ -50,27 +50,22 @@
             </div>
 
             <nav role="navigation" class="srow content" style="flex: 1 1 auto" accesskey="1">
-                <div v-if="currentUser">
-                    <h2 class="hide-mobile" style="margin-top: 1.5em;">{{ $t('navigation') }}</h2>
-                    <br class="show-mobile" aria-hidden="true"/>
-                    <ul>
+                <h2 class="hide-mobile" style="margin-top: 1.5em;">{{ $t('navigation') }}</h2>
+                <br v-if="currentUser" class="show-mobile" aria-hidden="true"/>
+                <ul>
+                    <template v-if="currentUser">
                         <li><a tabindex="2" href="javascript:void(0)" @click="toMain" :aria-label="$t('mainView')"><button tabindex="-1"><i class="fas fa-2x fa-home"></i><span class="hide-mobile">{{ $t('mainView') }}</span></button></a></li>
                         <li><a tabindex="3" href="#grids" :aria-label="$t('manageGrids')"><button tabindex="-1"><i class="fas fa-2x fa-list-ul"></i><span class="hide-mobile">{{ $t('manageGrids') }}</span></button></a></li>
                         <li><a tabindex="4" href="#dictionaries" :aria-label="$t('manageDictionaries')"><button tabindex="-1"><i class="fas fa-2x fa-book"></i><span class="hide-mobile">{{ $t('manageDictionaries') }}</span></button></a></li>
-                    </ul>
-                </div>
-
-                <h2 class="hide-mobile">{{ $t('users') }}</h2>
-                <ul>
+                    </template>
                     <li><a tabindex="5" href="#account" :aria-label="$t('manageUserAccount')"><button tabindex="-1"><i class="fas fa-2x fa-users"></i><span class="hide-mobile">{{ $t('manageUserAccount') }}</span></button></a></li>
                 </ul>
 
                 <br class="hide-mobile" aria-hidden="true"/>
                 <ul style="margin-bottom: 0;">
                     <li v-show="currentUser"><a tabindex="8" href="#settings" :aria-label="$t('settings')"><button tabindex="-1"><i class="fas fa-2x fa-cog"></i><span class="hide-mobile">{{ $t('settings') }}</span></button></a></li>
-                    <li class="hide-mobile"><a tabindex="9" href="#about" :aria-label="$t('aboutAstericsGrid')"><button tabindex="-1"><i class="fas fa-2x fa-info-circle"></i><span class="hide-mobile">{{ $t('aboutAstericsGrid') }}</span></button></a></li>
+                    <li><a tabindex="9" href="#about" :aria-label="$t('aboutAstericsGrid')"><button tabindex="-1"><i class="fas fa-2x fa-info-circle"></i><span class="hide-mobile">{{ $t('aboutAstericsGrid') }}</span></button></a></li>
                     <li><a tabindex="10" href="#help" :aria-label="$t('help')"><button tabindex="-1" id="helpButton"><i class="fas fa-2x fa-question-circle"></i><span class="hide-mobile">{{ $t('help') }}</span></button></a></li>
-                    <li class="show-mobile"><a tabindex="11" href="javascript:;" :aria-label="$t('more')" @click="moreNavigation()" id="moreNavigation"><button tabindex="-1"><i class="fas fa-2x fa-ellipsis-v"></i></button></a></li>
                 </ul>
             </nav>
             <div style="flex: 0 0 auto;" id="syncVisualizationWrapper">

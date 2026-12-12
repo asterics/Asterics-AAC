@@ -134,6 +134,11 @@ nav li button span {
     margin-left: 0.5em;
 }
 
+.hg-sidebar nav li button i {
+    width: 1.25em;
+    text-align: center;
+}
+
 nav li {
     margin: 0;
 }
