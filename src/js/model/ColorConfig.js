@@ -20,7 +20,8 @@ class ColorConfig extends Model({
     navigationIndicatorFillOpacity: [Number],
     navigationIndicatorIcon: [String],
     navigationIndicatorIconColor: [String],
-    navigationIndicatorIconPadding: [Number]
+    navigationIndicatorIconPadding: [Number],
+    navigationIndicatorHideNonGridNav: [Boolean]
 }) {
     constructor(properties) {
         super(properties);
@@ -80,7 +81,8 @@ ColorConfig.defaults({
     navigationIndicatorFillOpacity: 20,
     navigationIndicatorIcon: ColorConfig.NAV_INDICATOR_ICON_STICKY_NOTE,
     navigationIndicatorIconColor: ColorConfig.DEFAULT_NAV_INDICATOR_ICON_COLOR,
-    navigationIndicatorIconPadding: 10
+    navigationIndicatorIconPadding: 10,
+    navigationIndicatorHideNonGridNav: false
 });
 
 export { ColorConfig };

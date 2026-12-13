@@ -136,6 +136,10 @@
                     <slider-input label="indicatorSize" unit="%" id="navigationIndicatorSize" min="10" max="50" step="1" v-model.number="metadata.colorConfig.navigationIndicatorSize" @change="saveMetadata(metadata)"/>
                 </div>
                 <div class="srow">
+                    <input id="navigationIndicatorHideNonGridNav" type="checkbox" v-model="metadata.colorConfig.navigationIndicatorHideNonGridNav" @change="saveMetadata(metadata)"/>
+                    <label for="navigationIndicatorHideNonGridNav" class="normal-text">{{ $t('navigationIndicatorHideNonGridNav') }}</label>
+                </div>
+                <div class="srow">
                     <accordion :acc-label="$t('advancedOptions')" class="eleven columns">
                         <div class="srow">
                             <label class="three columns" for="navigationIndicatorShape">{{ $t('shape') }}</label>

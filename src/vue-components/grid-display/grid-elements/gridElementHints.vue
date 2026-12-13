@@ -28,7 +28,7 @@ export default {
     computed: {
         showNavIndicator() {
             let navAction = this.gridElement.actions.find((a) => a.modelName === GridActionNavigate.getModelName());
-            return !!navAction && !navAction.hideNavIndicator;
+            return !!navAction && !navAction.hideNavIndicator && !(this.metadata.colorConfig.navigationIndicatorHideNonGridNav && navAction.navType !== GridActionNavigate.NAV_TYPES.TO_GRID);
         },
         navIndicatorSize() {
             return (Math.min(this.containerSize.width, this.containerSize.height) + 2 * fontUtil.pctToPx(this.metadata.colorConfig.borderWidth)) * this.metadata.colorConfig.navigationIndicatorSize / 100;
