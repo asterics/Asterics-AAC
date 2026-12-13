@@ -124,6 +124,9 @@ speechService.speak = async function (textOrOject, options = {}) {
         msg.addEventListener('end', () => {
             isSpeakingNative = false;
         })
+        msg.addEventListener('error', () => {
+            isSpeakingNative = false;
+        });
     } else if (responsiveVoices.length > 0) {
         let isSelectedVoice = responsiveVoices[0].id === preferredVoiceId;
         responsiveVoice.speak(text, responsiveVoices[0].name, {
