@@ -62,6 +62,12 @@
     padding: 45px 8rem 24px 8rem;
 }
 
+@media (max-width: 549px) {
+    .ui-page {
+        padding: 24px 16px;
+    }
+}
+
 .ui-gutter-8 {
     --bs-gutter-x: 8px;
     --bs-gutter-y: 8px;
@@ -164,27 +170,27 @@
 .ui-btn-danger,
 .ui-btn-danger:focus {
     color: white;
-    background-color: #a10000;
-    border-color: #a10000;
+    background-color: #c9302c;
+    border-color: #c9302c;
 }
 
 .ui-btn-danger:hover:not(:disabled),
 .ui-btn-danger:focus-visible:not(:disabled) {
     color: white;
-    background-color: #c30000;
-    border-color: #c30000;
+    background-color: #ac2925;
+    border-color: #ac2925;
 }
 
 .ui-btn-danger:active:not(:disabled) {
-    background-color: #820000;
-    border-color: #820000;
+    background-color: #8b211e;
+    border-color: #8b211e;
 }
 
 .ui-btn-danger:disabled,
 .ui-btn-danger[disabled]:hover {
     color: white;
-    background-color: #d9a3a3;
-    border-color: #d9a3a3;
+    background-color: #e8a8a6;
+    border-color: #e8a8a6;
 }
 
 .ui-btn-secondary,
@@ -313,6 +319,23 @@ input.ui-input.invalid {
     border-color: #337ab7;
 }
 
+.ui-card-selectable {
+    cursor: pointer;
+}
+
+.ui-card-selectable:hover {
+    border-color: #8fb4d9;
+}
+
+.ui-card-selectable.selected:hover {
+    border-color: #337ab7;
+}
+
+.ui-card-selectable:focus-visible {
+    outline: 2px solid #337ab7;
+    outline-offset: 2px;
+}
+
 .ui-card-header {
     margin-bottom: 16px;
 }
@@ -329,9 +352,26 @@ input.ui-input.invalid {
     transition: background-color 0.2s, color 0.2s;
 }
 
-.ui-card.selected .ui-card-icon {
+.ui-card.selected .ui-card-icon,
+.ui-card-icon-primary {
     background-color: #337ab7;
     color: white;
+}
+
+.ui-card-icon-light {
+    position: relative;
+    background-color: #e7f1fb;
+    color: #337ab7;
+}
+
+/* small plus on top of an icon, in the circle's background color */
+.ui-card-icon-plus {
+    position: absolute;
+    top: 52%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 8px;
+    color: #e7f1fb;
 }
 
 .ui-card-title {
@@ -495,6 +535,28 @@ input.ui-input.invalid {
     background-color: #337ab7;
 }
 
+/* ---- tag (ui-tag.vue) ---- */
+.ui-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 16px;
+    white-space: nowrap;
+    border-radius: 10px;
+}
+
+.ui-tag-success {
+    color: #1e6b41;
+    background-color: #e3f4ea;
+}
+
+.ui-tag-neutral {
+    color: #555;
+    background-color: #ececec;
+}
+
 /* ---- modal ---- */
 .ui-modal-backdrop {
     position: fixed;
@@ -543,7 +605,7 @@ input.ui-input.invalid {
 }
 
 .ui-modal-icon-danger {
-    color: #a10000;
+    color: #c9302c;
     background-color: #fbebeb;
 }
 

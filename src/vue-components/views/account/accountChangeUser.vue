@@ -1,50 +1,54 @@
 <template>
     <div>
         <div class="container-fluid ui-page" @keyup.enter="loginPlain(user, password)">
-            <h2 class="ui-title"><span class="show-mobile">Asterics AAC - </span><span>{{ $t('login') }}</span></h2>
-            <div class="mt-4">
+            <h2 class="ui-title account-content"><span class="show-mobile">Asterics AAC - </span><span>{{ allUsersList.length > 0 ? $t('availableUsers') : $t('login') }}</span></h2>
+            <div class="mt-4 account-content">
                 <div v-show="allUsersList.length > 0">
                     <div class="srow">
-                        <div class="eleven columns">
+                        <div class="twelve columns" :class="{ 'saved-user-list': groupedUserList }">
                             <div class="srow ui-card saved-user" v-for="username in allUsersList">
-                                <div :class="username === activeUser ? 'loggedIn' : ''">
-                                    <div class="four columns saved-user-name d-flex align-items-center">
+                                <div class="saved-user-row" :class="username === activeUser ? 'loggedIn' : ''">
+                                    <div class="six columns saved-user-name d-flex align-items-center">
                                     <span style="margin-right: 0.6em">
-                                        <span class="fa-stack" v-if="savedLocalUsers.includes(username)" :title="'LABEL_USER_LOCAL' | translate">
-                                            <i class="fas fa-user fa-2x" ></i>
+                                        <span class="saved-user-icon" v-if="savedLocalUsers.includes(username)" :title="'LABEL_USER_LOCAL' | translate">
+                                            <i class="fas fa-user"></i>
                                         </span>
-                                        <span class="fa-stack" v-if="savedOnlineUsers.includes(username)" :title="'LABEL_USER_CLOUD' | translate">
-                                            <i class="fas fa-user fa-stack-2x"></i>
-                                            <i class="fas fa-cloud fa-1x" style="position: absolute; top: 20px; left: 20px; color: dodgerblue"></i>
+                                        <span class="saved-user-icon" v-if="savedOnlineUsers.includes(username)" :title="'LABEL_USER_CLOUD' | translate">
+                                            <i class="fas fa-user"></i>
                                         </span>
-                                        <span class="fa-stack" v-if="!savedOnlineUsers.includes(username) && !savedLocalUsers.includes(username)" :title="'LABEL_USER_ONLINE' | translate">
-                                            <i class="fas fa-user fa-stack-2x"></i>
-                                            <i class="fas fa-globe fa-1x" style="position: absolute; top: 20px; left: 20px; color: dodgerblue"></i>
+                                        <span class="saved-user-icon" v-if="!savedOnlineUsers.includes(username) && !savedLocalUsers.includes(username)" :title="'LABEL_USER_ONLINE' | translate">
+                                            <i class="fas fa-user"></i>
                                         </span>
                                     </span>
-                                        <span class="ui-card-title">{{username}}</span>
-                                        <span class="ui-hint saved-user-active ms-2" v-show="username === activeUser">{{ $t('activeBracket') }}</span>
+                                        <span class="saved-user-label">
+                                            <span class="ui-card-title">{{username}}</span>
+                                            <ui-tag variant="success" class="ms-2" v-show="username === activeUser">{{ $t('active') }}</ui-tag>
+                                        </span>
+                                        <span class="saved-user-type ms-2">
+                                            <i class="me-1" :class="savedLocalUsers.includes(username) ? 'fas fa-desktop' : 'fas fa-cloud saved-user-cloud'" aria-hidden="true"></i>
+                                            {{ savedLocalUsers.includes(username) ? $t('userTypeLocal') : $t('userTypeCloud') }}
+                                        </span>
                                     </div>
-                                    <div class="eight columns d-flex align-items-center justify-content-end saved-user-actions" v-show="hasValidMajorModelVersion(username)">
-                                    <ui-button small @click="loginStored(username)">
-                                        <span>{{ $t('changeUser') }}</span>
-                                        <i class="fas fa-sign-in-alt ms-2" v-show="loginTryUser !== username"></i>
-                                        <i class="fas fa-spinner fa-spin ms-2" v-show="loginSuccess == undefined && loginTryUser === username"></i>
-                                        <i class="fas fa-times ms-2" v-show="loginSuccess == false && loginTryUser === username"/>
-                                        <i class="fas fa-check ms-2" v-show="loginSuccess == true && loginTryUser === username"/>
+                                    <div class="six columns d-flex align-items-center justify-content-end saved-user-actions" v-show="hasValidMajorModelVersion(username)">
+                                    <ui-button v-if="username !== activeUser" small class="saved-user-switch" @click="userToSwitch = username" :title="$t('changeUser')" :aria-label="$t('changeUser') + ': ' + username">
+                                        <i class="fas fa-sign-in-alt" v-show="loginTryUser !== username"></i>
+                                        <i class="fas fa-spinner fa-spin" v-show="loginSuccess == undefined && loginTryUser === username"></i>
+                                        <i class="fas fa-times" v-show="loginSuccess == false && loginTryUser === username"/>
+                                        <i class="fas fa-check" v-show="loginSuccess == true && loginTryUser === username"/>
+                                        <span class="hide-mobile ms-2">{{ $t('changeUser') }}</span>
                                     </ui-button>
                                     <ui-button
-                                        variant="secondary"
+                                        variant="danger"
                                         small
                                         icon-only
                                         @click="removeStoredUser(username)"
                                         :title="savedLocalUsers.includes(username) ? $t('delete') : $t('logout')"
                                         :aria-label="(savedLocalUsers.includes(username) ? $t('delete') : $t('logout')) + ': ' + username"
                                     >
-                                        <i :class="savedLocalUsers.includes(username) ? 'fas fa-trash-alt' : 'fas fa-sign-out-alt'" aria-hidden="true"></i>
+                                        <i :class="savedLocalUsers.includes(username) ? 'fas fa-trash-alt' : 'fas fa-unlink'" aria-hidden="true"></i>
                                     </ui-button>
                                     </div>
-                                    <div class="eight columns ui-text" v-show="!hasValidMajorModelVersion(username)">
+                                    <div class="six columns ui-text" v-show="!hasValidMajorModelVersion(username)">
                                         <div>
                                             <i class="fas fa-exclamation-triangle"></i> <span>{{ $t('incompatibleDataModelVersion') }}</span>
                                         </div>
@@ -60,41 +64,42 @@
                             </div>
                         </div>
                     </div>
-                    <div class="srow">
-                        <form autocomplete="on" class="eleven columns ui-card ui-form saved-user" onsubmit="event.preventDefault()">
-                            <div class="srow">
-                                <strong class="ui-card-title">{{ $t('loginWithOtherUser') }}</strong>
-                            </div>
-                            <div class="srow">
-                                <label for="inputUser" class="two columns ui-label"><span>{{ $t('username') }}</span></label>
-                                <ui-input type="text" name="username" v-model="user" id="inputUser" class="four columns" autocomplete="username"/>
-                                <div class="four columns" v-if="savedUsers.includes(user) && hasValidMajorModelVersion(user)">
-                                    <ui-button small @click="loginStored(user)">
-                                        <span>{{ $t('changeUser') }}</span> <i class="fas fa-sign-in-alt ms-2"></i>
-                                    </ui-button>
-                                </div>
-                            </div>
-                            <div class="srow" v-show="!savedUsers.includes(user)">
-                                <label for="inputPassword" class="two columns ui-label"><span>{{ $t('password') }}</span></label>
-                                <ui-input type="password" v-model="password" id="inputPassword" class="four columns" autocomplete="current-password"/>
-                            </div>
-                            <div class="srow" v-show="!savedUsers.includes(user)">
-                                <div class="four columns offset-by-two d-flex align-items-center ui-checkbox">
-                                    <input type="checkbox" checked v-model="remember" id="inputRemember"/>
-                                    <label for="inputRemember"><span>{{ $t('rememberThisUserAndMakeItAvailableForOfflineUse') }}</span></label>
-                                </div>
-                                <div class="five columns offset-by-one">
-                                <ui-button small @click="loginPlain(user, password)" :disabled="!user || !password">
-                                    <span>{{ $t('login') }}</span>
-                                    <span>
-                                        <i class="fas fa-spinner fa-spin ms-2" v-show="loginSuccess === undefined && loginTryUser === user"/>
-                                        <i class="fas fa-times ms-2" v-show="loginSuccess == false && loginTryUser === user"/>
-                                        <i class="fas fa-check ms-2" v-show="loginSuccess == true && loginTryUser === user"/>
-                                    </span>
-                                </ui-button>
-                                </div>
-                            </div>
-                        </form>
+                    <div class="row ui-gutter-16 account-actions" ref="accountActions">
+                        <div class="col-12 col-xl-4 d-flex" v-for="action in userActions" :key="action.id">
+                            <ui-card
+                                class="flex-fill"
+                                :icon="action.icon"
+                                :icon-variant="action.iconVariant"
+                                :icon-badge="action.iconBadge"
+                                :title="$t(action.title)"
+                                actions-align="center"
+                            >
+                                <p class="ui-text mb-3">{{ $t(action.text) }}</p>
+                                <template #actions>
+                                    <ui-button ref="cardButtons" @click="action.run">{{ $t(action.label) }}</ui-button>
+                                </template>
+                            </ui-card>
+                        </div>
+                    </div>
+                    <!-- compact version of the cards while they are out of view (many users) -->
+                    <div class="quick-actions-anchor">
+                        <div class="ui-card quick-actions" :class="{ visible: showQuickActions }">
+                            <ui-button
+                                v-for="action in userActions"
+                                :key="action.id"
+                                small
+                                :variant="action.primary ? 'primary' : 'secondary'"
+                                :title="$t(action.label)"
+                                @click="action.run"
+                            >
+                                <i :class="action.barIcon" aria-hidden="true"></i>
+                                <span class="ms-2" :class="{ 'hide-mobile': action.shortLabel }">{{ $t(action.label) }}</span>
+                                <span v-if="action.shortLabel" class="ms-2 show-mobile">{{ $t(action.shortLabel) }}</span>
+                            </ui-button>
+                            <ui-button small icon-only variant="secondary" class="quick-actions-jump" :title="$t('goToAllOptions')" :aria-label="$t('goToAllOptions')" @click="scrollToActions">
+                                <i class="fas fa-arrow-down" aria-hidden="true"></i>
+                            </ui-button>
+                        </div>
                     </div>
                 </div>
                 <div v-show="allUsersList.length == 0">
@@ -139,22 +144,6 @@
                         </div>
                     </div>
                 </div>
-                <div class="srow">
-                    <div class="twelve columns ui-text">
-                        <span v-show="allUsersList.length === 0">{{ $t('noAccount') }}</span>
-                        <span v-show="allUsersList.length > 0">{{ $t('addNewAccount') }}</span>
-                        <a class="ui-link" href="#account/online">{{ $t('registernow') }}</a>
-                        <div v-show="allUsersList.length === 0">
-                            <span>{{ $t('astericsGridIsFreeAndAllYouNeedToRegister') }}</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="srow">
-                    <div class="twelve columns ui-text">
-                        <span>{{ $t('wantToCreateAnOfflineonlyUser') }}</span>
-                        <a class="ui-link" href="#account/offline">{{ $t('addOfflineUser') }}</a>
-                    </div>
-                </div>
             </div>
         </div>
         <ui-modal
@@ -168,6 +157,49 @@
                 <ui-button variant="secondary" @click="userToRemove = null">{{ $t('cancel') }}</ui-button>
                 <ui-button @click="confirmRemoveStoredUser">
                     <i :class="isLocalUser(userToRemove) ? 'fas fa-trash-alt' : 'fas fa-sign-out-alt'" class="me-2"></i>{{ isLocalUser(userToRemove) ? $t('delete') : $t('logout') }}
+                </ui-button>
+            </template>
+        </ui-modal>
+        <ui-modal v-if="userToSwitch" :title="$t('changeUser')" @close="userToSwitch = null">
+            <p>{{ $t('confirmSwitchUser') }}</p>
+            <div class="switch-user-preview d-flex align-items-center">
+                <span class="saved-user-icon"><i class="fas fa-user"></i></span>
+                <span class="ui-card-title ms-2">{{ userToSwitch }}</span>
+                <span class="saved-user-type ms-3">
+                    <i class="me-1" :class="isLocalUser(userToSwitch) ? 'fas fa-desktop' : 'fas fa-cloud saved-user-cloud'" aria-hidden="true"></i>
+                    {{ isLocalUser(userToSwitch) ? $t('userTypeLocal') : $t('userTypeCloud') }}
+                </span>
+            </div>
+            <template #footer>
+                <ui-button variant="secondary" @click="userToSwitch = null">{{ $t('cancel') }}</ui-button>
+                <ui-button @click="confirmSwitchUser">
+                    <i class="fas fa-sign-in-alt me-2" aria-hidden="true"></i>{{ $t('changeUser') }}
+                </ui-button>
+            </template>
+        </ui-modal>
+        <ui-modal v-if="showSignInModal" :title="$t('loginWithOtherUser')" @close="showSignInModal = false">
+            <form class="ui-form" autocomplete="on" @submit.prevent @keydown.enter.prevent="loginPlain(user, password)">
+                <label for="modalInputUser" class="ui-label">{{ $t('username') }}</label>
+                <ui-input id="modalInputUser" type="text" name="username" class="sign-in-field" autocomplete="username" v-model="user"/>
+                <div class="sign-in-collapse" :class="{ collapsed: savedUsers.includes(user) }">
+                    <div>
+                        <label for="modalInputPassword" class="ui-label">{{ $t('password') }}</label>
+                        <ui-input id="modalInputPassword" type="password" class="sign-in-field" autocomplete="current-password" v-model="password"/>
+                        <div class="d-flex align-items-center ui-checkbox">
+                            <input type="checkbox" v-model="remember" id="modalInputRemember"/>
+                            <label for="modalInputRemember"><span>{{ $t('rememberThisUserAndMakeItAvailableForOfflineUse') }}</span></label>
+                        </div>
+                    </div>
+                </div>
+                <p v-show="loginSuccess === false && loginTryUser === user" class="ui-error">
+                    <i class="fas fa-times me-1"></i>{{ loginErrorCode | translate }}
+                </p>
+            </form>
+            <template #footer>
+                <ui-button variant="secondary" @click="showSignInModal = false">{{ $t('cancel') }}</ui-button>
+                <ui-button :disabled="!user || (!savedUsers.includes(user) && !password)" @click="loginPlain(user, password)">
+                    {{ savedUsers.includes(user) ? $t('changeUser') : $t('connectUser') }}
+                    <i class="fas fa-spinner fa-spin ms-2" v-show="loginSuccess === undefined && loginTryUser === user"></i>
                 </ui-button>
             </template>
         </ui-modal>
@@ -186,13 +218,60 @@
     import UiModal from '../../components/ui-modal.vue';
     import UiButton from '../../components/ui-button.vue';
     import UiInput from '../../components/ui-input.vue';
+    import UiTag from '../../components/ui-tag.vue';
+    import UiCard from '../../components/ui-card.vue';
     import { MainVue } from '../../../js/vue/mainVue';
 
+    // false = previous look with one card per user
+    const GROUPED_USER_LIST = true;
+
     export default {
-        components: { UiModal, UiButton, UiInput },
+        components: { UiModal, UiButton, UiInput, UiTag, UiCard },
         props: [],
         data() {
             return {
+                groupedUserList: GROUPED_USER_LIST,
+                showSignInModal: false,
+                // used for the cards and the compact bar
+                userActions: [
+                    {
+                        id: 'signIn',
+                        icon: 'fas fa-cloud',
+                        iconVariant: 'primary',
+                        title: 'connectExistingCloudUser',
+                        text: 'connectExistingCloudUserText',
+                        label: 'connectUser',
+                        barIcon: 'fas fa-sign-in-alt',
+                        primary: true,
+                        run: () => {
+                            this.showSignInModal = true;
+                        }
+                    },
+                    {
+                        id: 'createCloud',
+                        icon: 'fas fa-cloud',
+                        iconVariant: 'light',
+                        iconBadge: 'fas fa-plus',
+                        title: 'createNewCloudUser',
+                        text: 'createNewCloudUserText',
+                        label: 'createOnlineUser',
+                        shortLabel: 'userTypeCloud',
+                        barIcon: 'fas fa-plus',
+                        run: () => this.toCreateUser(constants.USER_TYPES.ONLINE)
+                    },
+                    {
+                        id: 'createLocal',
+                        icon: 'fas fa-desktop',
+                        title: 'createNewLocalUser',
+                        text: 'createNewLocalUserText',
+                        label: 'createLocalUser',
+                        shortLabel: 'userTypeLocal',
+                        barIcon: 'fas fa-plus',
+                        run: () => this.toCreateUser(constants.USER_TYPES.OFFLINE)
+                    }
+                ],
+                showQuickActions: false,
+                cardsObserver: null,
                 user: null,
                 password: null,
                 remember: true,
@@ -204,7 +283,8 @@
                 savedLocalUsers: [],
                 allUsersList: [],
                 activeUser: null,
-                userToRemove: null
+                userToRemove: null,
+                userToSwitch: null
             }
         },
         computed: {
@@ -216,9 +296,24 @@
                 return i18nService.t(key, this.userToRemove);
             }
         },
+        watch: {
+            loginSuccess(success) {
+                if (success === true) {
+                    this.showSignInModal = false;
+                }
+            }
+        },
         methods: {
             toMain() {
                 Router.toMain();
+            },
+            toCreateUser(type) {
+                // handled by accountView: switches to the create tab without a new url
+                this.$emit('create-user', type);
+            },
+            scrollToActions() {
+                let reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                this.$refs.accountActions.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
             },
             loginPlain(user, password) {
                 let thiz = this;
@@ -270,6 +365,11 @@
                 }
                 this.userToRemove = user;
             },
+            confirmSwitchUser() {
+                let user = this.userToSwitch;
+                this.userToSwitch = null;
+                this.loginStored(user);
+            },
             confirmRemoveStoredUser() {
                 let user = this.userToRemove;
                 this.userToRemove = null;
@@ -308,6 +408,20 @@
             if (this.user) {
                 document.getElementById('inputPassword2').focus();
             }
+            // bar only while no card button is on screen, so it never covers one
+            let visibleButtons = new Set();
+            this.cardsObserver = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    entry.isIntersecting ? visibleButtons.add(entry.target) : visibleButtons.delete(entry.target);
+                });
+                this.showQuickActions = visibleButtons.size === 0;
+            });
+            this.$refs.cardButtons.forEach((button) => this.cardsObserver.observe(button.$el));
+        },
+        beforeDestroy() {
+            if (this.cardsObserver) {
+                this.cardsObserver.disconnect();
+            }
         }
     }
 </script>
@@ -316,16 +430,149 @@
     .srow {
         margin-bottom: 1.0em;
     }
+    /* centered with a max width so name, tag and buttons stay together on wide screens */
+    .account-content {
+        max-width: 1100px;
+        margin-left: auto;
+        margin-right: auto;
+    }
     .saved-user {
-        padding: 1.0em;
+        padding: 12px 24px;
         margin-bottom: 8px;
     }
+    .saved-user-list {
+        margin-bottom: 8px;
+        border: 1px solid #d0d0d0;
+        border-radius: 6px;
+        background-color: white;
+    }
+    .saved-user-list > .saved-user {
+        padding: 8px 24px;
+        margin-bottom: 0;
+        border: 0;
+        border-radius: 0;
+        background-color: transparent;
+    }
+    .saved-user-list > .saved-user + .saved-user {
+        border-top: 1px solid #e5e5e5;
+    }
+    .switch-user-preview {
+        flex-wrap: wrap;
+        padding: 12px 16px;
+        border: 1px solid #d0d0d0;
+        border-radius: 6px;
+    }
+    .switch-user-preview .ui-card-title {
+        white-space: nowrap;
+    }
+    .sign-in-field {
+        margin-bottom: 16px;
+    }
+    /* password part folds in/out smoothly instead of jumping */
+    .sign-in-collapse {
+        display: grid;
+        grid-template-rows: 1fr;
+        transition: grid-template-rows 0.2s ease, opacity 0.2s ease, visibility 0.2s;
+    }
+    .sign-in-collapse > div {
+        min-height: 0;
+        overflow: hidden;
+    }
+    .sign-in-collapse.collapsed {
+        grid-template-rows: 0fr;
+        opacity: 0;
+        visibility: hidden;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .sign-in-collapse {
+            transition: none;
+        }
+    }
+    /* sticky without taking space, the bar hangs above the bottom edge */
+    .quick-actions-anchor {
+        position: sticky;
+        bottom: 0;
+        height: 0;
+        z-index: 2;
+    }
+    .quick-actions {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 16px;
+        /* only as wide as the buttons, centered */
+        width: fit-content;
+        max-width: 100%;
+        margin: 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 16px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(8px);
+    }
+    /* fade in only, hiding is instant so the bar never lies over a card button */
+    .quick-actions.visible {
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .quick-actions > .ui-btn:not(.ui-btn-icon) {
+        width: auto;
+        white-space: nowrap;
+    }
+    /* set apart from the actions */
+    .quick-actions > .quick-actions-jump {
+        margin-left: 16px;
+    }
+    /* phones: keep all buttons on one line */
+    @media (max-width: 549px) {
+        .quick-actions {
+            gap: 4px;
+            padding: 6px;
+        }
+        .quick-actions > .ui-btn:not(.ui-btn-icon) {
+            padding: 0 6px;
+        }
+        .quick-actions > .ui-btn .ms-2 {
+            margin-left: 4px !important;
+        }
+        .quick-actions > .quick-actions-jump {
+            margin-left: 4px;
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .quick-actions.visible {
+            transition: none;
+        }
+    }
+    .account-actions {
+        margin-top: 16px;
+        margin-bottom: 24px;
+    }
     .saved-user-name {
-        margin-bottom: 0.5em;
         min-height: 36px;
     }
-    .saved-user-active {
-        margin-bottom: 0;
+    .saved-user-icon {
+        display: inline-block;
+        width: 26px;
+        font-size: 24px;
+        text-align: center;
+    }
+    /* name and buttons on one vertically centered line */
+    @media (min-width: 550px) {
+        .saved-user-row {
+            display: flex;
+            align-items: center;
+        }
+        .saved-user-row > .columns {
+            float: none;
+        }
     }
     .columns > .ui-btn:not(.ui-btn-icon) {
         width: 75%;
@@ -335,7 +582,42 @@
         min-height: 36px;
     }
     .saved-user-actions > .ui-btn:not(.ui-btn-icon) {
-        width: 35%;
+        width: auto;
+        white-space: nowrap;
+    }
+    /* with label (above 850px, see hide-mobile) */
+    @media (min-width: 851px) {
+        .saved-user-actions > .ui-btn:not(.ui-btn-icon) {
+            min-width: 170px;
+        }
+    }
+    /* fixed width so the Cloud/Local tags line up */
+    .saved-user-label {
+        flex: 0 1 160px;
+        min-width: 0;
+        overflow-wrap: break-word;
+    }
+    /* narrow screens: tag goes below the name */
+    @media (max-width: 549px) {
+        .saved-user-name {
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+        .saved-user-label {
+            flex: 1 1 0;
+        }
+        .saved-user-type {
+            flex-basis: 100%;
+            margin: 4px 0 0 0 !important;
+        }
+    }
+    .saved-user-type {
+        color: #555;
+        font-size: 14px;
+        white-space: nowrap;
+    }
+    .saved-user-cloud {
+        color: #337ab7;
     }
     .ui-label.columns {
         line-height: 42px;

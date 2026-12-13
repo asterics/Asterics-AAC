@@ -1,9 +1,9 @@
 <template>
     <div class="overflow-content account-view">
         <header-icon full-header="true"></header-icon>
-        <nav-tabs v-model="currentTab" :tab-labels="Object.keys(TABS)" />
-        <account-change-user v-if="currentTab === TABS.TAB_CHANGE_USER" />
-        <account-create-user v-if="currentTab === TABS.TAB_CREATE_USER" :initial-type="createType" />
+        <nav-tabs :value="currentTab" :tab-labels="Object.keys(TABS)" @input="openTab" />
+        <account-change-user v-if="currentTab === TABS.TAB_CHANGE_USER" @create-user="openTab(TABS.TAB_CREATE_USER, $event)" />
+        <account-create-user v-if="currentTab === TABS.TAB_CREATE_USER" :initial-type="selectedCreateType" />
         <div class="bottom-spacer"></div>
     </div>
 </template>
@@ -30,8 +30,17 @@ export default {
         let defaultTab = loginService.getLoggedInUsername() ? TABS.TAB_CHANGE_USER : TABS.TAB_CREATE_USER;
         return {
             TABS: TABS,
-            currentTab: TABS[this.tab] ? this.tab : defaultTab
+            currentTab: TABS[this.tab] ? this.tab : defaultTab,
+            selectedCreateType: this.createType
         };
+    },
+    methods: {
+        // a tab click always starts the wizard at step 1, only the create buttons skip it
+        openTab(tab, createType = null) {
+            this.currentTab = tab;
+            this.selectedCreateType = createType;
+            this.$el.scrollTop = 0;
+        }
     }
 };
 </script>

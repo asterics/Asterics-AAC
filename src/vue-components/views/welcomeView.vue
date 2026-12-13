@@ -87,7 +87,7 @@
                 Router.toMain();
             },
             toRegister() {
-                Router.toCreateUser('online');
+                Router.toCreateUser(constants.USER_TYPES.ONLINE);
             },
             useDefaultUser() {
                 this.loading = true;

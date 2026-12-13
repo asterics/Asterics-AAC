@@ -122,6 +122,7 @@
 
 <script>
     import {Router} from "../../js/router";
+    import {constants} from "../../js/util/constants";
     import HeaderIcon from '../../vue-components/components/headerIcon.vue'
     import ProjectAcknowledgement from '../components/projectAcknowledgement.vue';
 
@@ -137,7 +138,7 @@
                 Router.toMain();
             },
             toRegister() {
-                Router.toCreateUser('online');
+                Router.toCreateUser(constants.USER_TYPES.ONLINE);
             }
         },
         mounted() {

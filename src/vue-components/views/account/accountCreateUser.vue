@@ -28,33 +28,28 @@
 
                 <div class="row ui-gutter-16">
                     <div class="col-12 col-md-6 d-flex" v-for="type in accountTypes" :key="type.id">
-                        <div
-                            class="ui-card d-flex flex-column flex-fill"
-                            :class="{ selected: selectedType === type.id }"
-                            @click="selectedType = type.id"
+                        <ui-card
+                            class="flex-fill"
+                            selectable
+                            :selected="selectedType === type.id"
+                            :icon="type.icon"
+                            :title="$t(type.title)"
+                            @select="selectedType = type.id"
                         >
-                            <div class="d-flex align-items-center ui-card-header">
-                                <span
-                                    class="ui-card-icon d-inline-flex align-items-center justify-content-center"
-                                >
-                                    <i :class="type.icon"></i>
-                                </span>
-                                <h3 class="ui-card-title">{{ $t(type.title) }}</h3>
-                            </div>
                             <p class="ui-card-subtitle">{{ $t(type.subtitle) }}</p>
                             <ul class="ui-dot-list">
                                 <li v-for="feature in type.features" :key="feature">{{ $t(feature) }}</li>
                             </ul>
                             <p class="ui-hint">{{ $t(type.hint) }}</p>
-                            <div class="d-flex justify-content-end mt-auto">
+                            <template #actions>
                                 <ui-button
                                     :aria-pressed="(selectedType === type.id).toString()"
                                     @click.stop="selectAndContinue(type.id)"
                                 >
                                     {{ $t(type.selectLabel) }}
                                 </ui-button>
-                            </div>
-                        </div>
+                            </template>
+                        </ui-card>
                     </div>
                 </div>
 
@@ -95,7 +90,7 @@
 
                     <div class="d-flex justify-content-end ui-actions">
                         <ui-button type="submit" :disabled="loading">
-                            {{ selectedType === TYPE_OFFLINE ? $t('createUser') : $t('next')
+                            {{ selectedType === USER_TYPES.OFFLINE ? $t('createUser') : $t('next')
                             }}<i v-if="loading" class="fas fa-spinner fa-spin ms-2"></i>
                         </ui-button>
                     </div>
@@ -105,7 +100,7 @@
             </div>
 
             <!-- Step 3 (online only): set password -->
-            <div v-if="currentStep === 3 && selectedType === TYPE_ONLINE">
+            <div v-if="currentStep === 3 && selectedType === USER_TYPES.ONLINE">
                 <h2 class="ui-title">{{ $t('setPassword') }}</h2>
                 <p class="ui-subtitle">{{ $t('createPasswordForOnlineUser') }}</p>
 
@@ -239,22 +234,24 @@ import { util } from '../../../js/util/util.js';
 import { MainVue } from '../../../js/vue/mainVue';
 import UiButton from '../../components/ui-button.vue';
 import UiInput from '../../components/ui-input.vue';
+import UiCard from '../../components/ui-card.vue';
 
-const TYPE_ONLINE = 'online';
-const TYPE_OFFLINE = 'offline';
 const SPAM_TIME = 10000; // spambot protection
 
 export default {
-    components: { UiButton, UiInput },
+    components: { UiButton, UiInput, UiCard },
     props: {
-        initialType: { type: String, default: null }
+        initialType: {
+            type: String,
+            default: null,
+            validator: (value) => Object.values(constants.USER_TYPES).includes(value)
+        }
     },
     data() {
         return {
-            TYPE_ONLINE: TYPE_ONLINE,
-            TYPE_OFFLINE: TYPE_OFFLINE,
-            currentStep: 1,
-            selectedType: this.initialType === TYPE_OFFLINE ? TYPE_OFFLINE : TYPE_ONLINE,
+            USER_TYPES: constants.USER_TYPES,
+            currentStep: this.initialType ? 2 : 1,
+            selectedType: this.initialType === constants.USER_TYPES.OFFLINE ? constants.USER_TYPES.OFFLINE : constants.USER_TYPES.ONLINE,
             loading: false,
             creationTime: new Date().getTime(),
 
@@ -273,7 +270,7 @@ export default {
 
             accountTypes: [
                 {
-                    id: TYPE_ONLINE,
+                    id: constants.USER_TYPES.ONLINE,
                     icon: 'fas fa-cloud',
                     title: 'onlineUserAccount',
                     subtitle: 'forMultipleDevices',
@@ -286,8 +283,8 @@ export default {
                     selectLabel: 'selectOnlineUser'
                 },
                 {
-                    id: TYPE_OFFLINE,
-                    icon: 'fas fa-laptop',
+                    id: constants.USER_TYPES.OFFLINE,
+                    icon: 'fas fa-desktop',
                     title: 'offlineUserAccount',
                     subtitle: 'forOneDevice',
                     features: ['allGridsStoredLocally', 'fullFunctionality', 'noSynchronizationBetweenDevices'],
@@ -299,7 +296,7 @@ export default {
     },
     computed: {
         totalSteps() {
-            return this.selectedType === TYPE_ONLINE ? 3 : 2;
+            return this.selectedType === constants.USER_TYPES.ONLINE ? 3 : 2;
         },
         showUsernameError() {
             return !!this.usernameError && (!!this.username || this.usernameSubmitted);
@@ -345,7 +342,7 @@ export default {
                 this.usernameError = constants.VALIDATION_ERROR_REGEX;
                 return;
             }
-            if (this.selectedType === TYPE_OFFLINE) {
+            if (this.selectedType === constants.USER_TYPES.OFFLINE) {
                 let existing =
                     localStorageService.getSavedUsers().includes(this.username) ||
                     loginService.getLoggedInUsername() === this.username;
@@ -369,7 +366,7 @@ export default {
                 return;
             }
             this.usernameSubmitted = true;
-            if (this.selectedType === TYPE_OFFLINE) {
+            if (this.selectedType === constants.USER_TYPES.OFFLINE) {
                 this.addOfflineUser();
                 return;
             }
@@ -451,9 +448,5 @@ export default {
     color: #222;
     font-size: 15px;
     line-height: 1.45;
-}
-
-.ui-card {
-    cursor: pointer;
 }
 </style>

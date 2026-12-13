@@ -40,7 +40,9 @@ The used Vue components can be found in the folder [src/vue-components](https://
     * **searchBar.vue**: generic search bar, used in various places
     * **ui-button.vue**: button in the style of `app/css/ui.css`, e.g. `<ui-button variant="secondary" small>`. Props: `variant` (`primary` default, `secondary`, `danger`), `small`, `icon-only`, `type` (default `button`)
     * **ui-input.vue**: text/password input in the style of `app/css/ui.css`, supports `v-model` (incl. `.trim`); all other attributes and events are passed to the `<input>`
+    * **ui-tag.vue**: small rounded label in the style of `app/css/ui.css`, e.g. `<ui-tag variant="success">Active</ui-tag>`. Prop: `variant` (`neutral` default, `success`)
     * **ui-modal.vue**: generic dialog in the style of `app/css/ui.css`
+    * **ui-card.vue**: card with round icon, title, content (default slot) and buttons at the bottom (slot `actions`). Props: `title`, `icon`, `icon-variant` (`neutral` default, `primary`, `light`), `icon-badge` (small second icon, e.g. `fas fa-plus`), `actions-align` (`start`, `center`, `end` default), `selectable` (whole card clickable and keyboard accessible, emits `select`), `selected`
 * **grid-display**: components that use components of library `vue-css-grid-layout` for the context of Asterics AAC:
   * **appGridDisplay.vue**: component representing a whole grid containing several elements
   * **appGridElement.vue**: component representing a generic single grid element

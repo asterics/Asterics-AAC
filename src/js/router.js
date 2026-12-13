@@ -98,9 +98,9 @@ Router.init = function (injectIdParam, initialHash) {
             loadVueView(AccountView);
         },
         'account/:type': function (params) {
-            let offline = params.type === 'offline';
+            let offline = params.type === constants.USER_TYPES.OFFLINE;
             helpService.setHelpLocation('06_users', offline ? '#offline-users' : '#online-users');
-            loadVueView(AccountView, { tab: 'TAB_CREATE_USER', createType: offline ? 'offline' : 'online' }, '#account');
+            loadVueView(AccountView, { tab: 'TAB_CREATE_USER', createType: offline ? constants.USER_TYPES.OFFLINE : constants.USER_TYPES.ONLINE }, '#account');
         },
         welcome: function () {
             helpService.setHelpLocationIndex();
@@ -198,9 +198,9 @@ Router.toMain = function () {
     Router.to('#main' + '?date=' + new Date().getTime());
 };
 
-// type: 'online' | 'offline'
-Router.toCreateUser = function (type = 'online') {
-    Router.to('#account/' + (type === 'offline' ? 'offline' : 'online'));
+// type: one of constants.USER_TYPES
+Router.toCreateUser = function (type = constants.USER_TYPES.ONLINE) {
+    Router.to('#account/' + (type === constants.USER_TYPES.OFFLINE ? constants.USER_TYPES.OFFLINE : constants.USER_TYPES.ONLINE));
 };
 
 Router.toAccountWizard = function () {
