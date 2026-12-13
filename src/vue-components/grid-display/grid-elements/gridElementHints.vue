@@ -1,7 +1,7 @@
 <template>
     <div :style="`position: absolute; right: 0; color: ${hintsColor}; top: ${topPx}; bottom: ${bottomPx}; line-height: 1`">
         <i v-if="gridElement.hidden" class="fas fa-eye-slash element-hint"></i>
-        <span v-if="hasNavigation" class="element-hint d-inline-block" :style="navIndicatorStyle">
+        <span v-if="showNavIndicator" class="element-hint d-inline-block" :style="navIndicatorStyle">
             <span v-if="hasNavIndicatorFill" :style="navIndicatorShapeStyle"></span>
             <span v-if="navIndicatorIconClass" :style="navIndicatorIconBoxStyle"><i :class="navIndicatorIconClass"></i></span>
         </span>
@@ -26,8 +26,9 @@ export default {
         }
     },
     computed: {
-        hasNavigation() {
-            return !!this.gridElement.actions.find((a) => a.modelName === GridActionNavigate.getModelName());
+        showNavIndicator() {
+            let navAction = this.gridElement.actions.find((a) => a.modelName === GridActionNavigate.getModelName());
+            return !!navAction && !navAction.hideNavIndicator;
         },
         navIndicatorSize() {
             return (Math.min(this.containerSize.width, this.containerSize.height) + 2 * fontUtil.pctToPx(this.metadata.colorConfig.borderWidth)) * this.metadata.colorConfig.navigationIndicatorSize / 100;

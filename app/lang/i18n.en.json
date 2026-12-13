@@ -831,6 +831,7 @@
   "displayTextUpsideDown": "Display text upside down",
   "speak": "Speak",
   "addThisElementToCollectionElementsDespiteNav": "Add this element to collection elements despite navigating",
+  "showNavigationIndicator": "Show navigation indicator",
   "sortGridsBy": "Sort grids by",
   "labelAlphabetically": "Label (alphabetically)",
   "numberOfConnections": "Number of connections",

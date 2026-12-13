@@ -74,6 +74,10 @@
             <input id="addToCollectChk" type="checkbox" v-model="action.addToCollectElem"/>
             <label for="addToCollectChk" class="normal-text">{{ $t('addThisElementToCollectionElementsDespiteNav') }}</label>
         </div>
+        <div class="srow">
+            <input id="hideNavIndicatorChk" type="checkbox" :checked="!action.hideNavIndicator" @change="action.hideNavIndicator = !$event.target.checked"/>
+            <label for="hideNavIndicatorChk" class="normal-text">{{ $t('showNavigationIndicator') }}</label>
+        </div>
     </div>
     <div v-if="action.modelName === 'GridActionARE'">
         <edit-are-action :action="action" :grid-data="gridData"/>
