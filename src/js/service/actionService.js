@@ -290,6 +290,11 @@ async function doAction(gridElement, action, options = {}) {
             $(document).trigger(constants.EVENT_GRID_RERENDER);
             break;
         case 'GridActionOpenWebpage':
+            let webpageProtocol = new URL(action.openURL, window.location.href).protocol;
+            if (webpageProtocol === 'javascript:') {
+                log.warn('not opening url with javascript protocol: ', action.openURL);
+                break;
+            }
             let tab = window.open(action.openURL, '_blank');
             if (action.timeoutSeconds > 0) {
                 setTimeout(() => {
