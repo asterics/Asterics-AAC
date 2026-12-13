@@ -1,224 +1,226 @@
 <template>
     <div class="account-wizard">
         <div class="container-fluid ui-page">
-            <div class="d-flex align-items-center ui-step-header">
-                <ui-button v-if="currentStep > 1" variant="secondary" @click="back">
-                    <i class="fas fa-arrow-left me-2"></i>{{ $t('back') }}
-                </ui-button>
-                <span class="ms-auto ui-step-label">{{
-                    $t('wizardStepXOfY', { current: currentStep, total: totalSteps })
-                }}</span>
-            </div>
-            <div
-                class="row ui-progress"
-                role="progressbar"
-                :aria-valuenow="currentStep"
-                aria-valuemin="1"
-                :aria-valuemax="totalSteps"
-            >
-                <div class="col" v-for="step in totalSteps" :key="step">
-                    <div class="ui-progress-segment" :class="{ active: step <= currentStep }"></div>
+            <div class="ui-content ui-content-narrow">
+                <div class="d-flex align-items-center ui-step-header">
+                    <ui-button v-if="currentStep > 1" variant="secondary" @click="back">
+                        <i class="fas fa-arrow-left me-2"></i>{{ $t('back') }}
+                    </ui-button>
+                    <span class="ms-auto ui-step-label">{{
+                        $t('wizardStepXOfY', { current: currentStep, total: totalSteps })
+                    }}</span>
                 </div>
-            </div>
-
-            <!-- Step 1: choose account type -->
-            <div v-if="currentStep === 1">
-                <h2 class="ui-title">{{ $t('howDoYouWantToUseAstericsGrid') }}</h2>
-                <p class="ui-subtitle">{{ $t('chooseTheMatchingAccountType') }}</p>
-
-                <div class="row ui-gutter-16">
-                    <div class="col-12 col-md-6 d-flex" v-for="type in accountTypes" :key="type.id">
-                        <ui-card
-                            class="flex-fill"
-                            selectable
-                            :selected="selectedType === type.id"
-                            :icon="type.icon"
-                            :title="$t(type.title)"
-                            @select="selectedType = type.id"
-                        >
-                            <p class="ui-card-subtitle">{{ $t(type.subtitle) }}</p>
-                            <ul class="ui-dot-list">
-                                <li v-for="feature in type.features" :key="feature">{{ $t(feature) }}</li>
-                            </ul>
-                            <p class="ui-hint">{{ $t(type.hint) }}</p>
-                            <template #actions>
-                                <ui-button
-                                    :aria-pressed="(selectedType === type.id).toString()"
-                                    @click.stop="selectAndContinue(type.id)"
-                                >
-                                    {{ $t(type.selectLabel) }}
-                                </ui-button>
-                            </template>
-                        </ui-card>
+                <div
+                    class="row ui-progress"
+                    role="progressbar"
+                    :aria-valuenow="currentStep"
+                    aria-valuemin="1"
+                    :aria-valuemax="totalSteps"
+                >
+                    <div class="col" v-for="step in totalSteps" :key="step">
+                        <div class="ui-progress-segment" :class="{ active: step <= currentStep }"></div>
                     </div>
                 </div>
 
-                <div class="d-flex justify-content-end ui-actions">
-                    <ui-button :disabled="!selectedType" @click="next">
-                        {{ $t('next') }}
-                    </ui-button>
-                </div>
+                <!-- Step 1: choose account type -->
+                <div v-if="currentStep === 1">
+                    <h2 class="ui-title">{{ $t('howDoYouWantToUseAstericsGrid') }}</h2>
+                    <p class="ui-subtitle">{{ $t('chooseTheMatchingAccountType') }}</p>
 
-                <p class="ui-text">{{ $t('youCanCancelAtAnyTime') }}</p>
-            </div>
-
-            <!-- Step 2 (online + offline): choose username -->
-            <div v-if="currentStep === 2">
-                <h2 class="ui-title">{{ $t('createNewUser') }}</h2>
-                <p class="ui-subtitle">{{ $t('enterUsernameFirst') }}</p>
-
-                <form class="ui-form" autocomplete="off" @submit.prevent="submitUsername">
-                    <label for="wizardUsername" class="ui-label">{{ $t('accountUsername') }}</label>
-                    <ui-input
-                        id="wizardUsername"
-                        type="text"
-                        :class="{ invalid: showUsernameError }"
-                        name="username"
-                        autocapitalize="none"
-                        maxlength="16"
-                        v-model.trim="username"
-                        :placeholder="$t('enterUsernamePlaceholder')"
-                        :aria-invalid="showUsernameError.toString()"
-                        aria-describedby="wizardUsernameHelp"
-                        @input="validateUsername"
-                        v-focus=""
-                    />
-                    <p v-if="showUsernameError" class="ui-error">
-                        <i class="fas fa-times me-1"></i>{{ usernameError | translate }}
-                    </p>
-                    <p id="wizardUsernameHelp" class="ui-text">{{ $t('usernameIdentifiesAccount') }}</p>
+                    <div class="row ui-gutter-16">
+                        <div class="col-12 col-md-6 d-flex" v-for="type in accountTypes" :key="type.id">
+                            <ui-card
+                                class="flex-fill"
+                                selectable
+                                :selected="selectedType === type.id"
+                                :icon="type.icon"
+                                :title="$t(type.title)"
+                                @select="selectedType = type.id"
+                            >
+                                <p class="ui-card-subtitle">{{ $t(type.subtitle) }}</p>
+                                <ul class="ui-dot-list">
+                                    <li v-for="feature in type.features" :key="feature">{{ $t(feature) }}</li>
+                                </ul>
+                                <p class="ui-hint">{{ $t(type.hint) }}</p>
+                                <template #actions>
+                                    <ui-button
+                                        :aria-pressed="(selectedType === type.id).toString()"
+                                        @click.stop="selectAndContinue(type.id)"
+                                    >
+                                        {{ $t(type.selectLabel) }}
+                                    </ui-button>
+                                </template>
+                            </ui-card>
+                        </div>
+                    </div>
 
                     <div class="d-flex justify-content-end ui-actions">
-                        <ui-button type="submit" :disabled="loading">
-                            {{ selectedType === USER_TYPES.OFFLINE ? $t('createUser') : $t('next')
-                            }}<i v-if="loading" class="fas fa-spinner fa-spin ms-2"></i>
+                        <ui-button :disabled="!selectedType" @click="next">
+                            {{ $t('next') }}
                         </ui-button>
                     </div>
-                </form>
 
-                <p class="ui-text">{{ $t('youCanCancelAtAnyTime') }}</p>
-            </div>
-
-            <!-- Step 3 (online only): set password -->
-            <div v-if="currentStep === 3 && selectedType === USER_TYPES.ONLINE">
-                <h2 class="ui-title">{{ $t('setPassword') }}</h2>
-                <p class="ui-subtitle">{{ $t('createPasswordForOnlineUser') }}</p>
-
-                <div class="ui-info-box">
-                    <i class="fas fa-exclamation-triangle ui-info-icon" aria-hidden="true"></i>
-                    <div>
-                        <p class="ui-info-title">{{ $t('importantPasswordNotice') }}</p>
-                        <p class="ui-info-text">
-                            {{ $t('passwordCannotBeChangedOrRecovered') }}<br />
-                            {{ $t('usersDeletedAfterInactivity') }}
-                        </p>
-                    </div>
+                    <p class="ui-text">{{ $t('youCanCancelAtAnyTime') }}</p>
                 </div>
 
-                <form class="ui-form" autocomplete="off" @submit.prevent="registerOnlineUser">
-                    <div class="row ui-gutter-16">
-                        <div class="col-12 col-md-6">
-                            <label for="wizardPassword" class="ui-label">{{ $t('password') }}</label>
-                            <div class="ui-input-group">
-                                <ui-input
-                                    id="wizardPassword"
-                                    :type="showPassword ? 'text' : 'password'"
-                                    :class="{ invalid: showPasswordEmptyError }"
-                                    autocomplete="new-password"
-                                    v-model="password"
-                                    :placeholder="$t('enterPasswordPlaceholder')"
-                                    v-focus=""
-                                />
-                                <button
-                                    type="button"
-                                    class="ui-input-icon-btn"
-                                    :aria-label="showPassword ? $t('hidePassword') : $t('showPassword')"
-                                    :aria-pressed="showPassword.toString()"
-                                    @click="showPassword = !showPassword"
-                                >
-                                    <i :class="showPassword ? 'far fa-eye-slash' : 'far fa-eye'"></i>
-                                </button>
-                            </div>
+                <!-- Step 2 (online + offline): choose username -->
+                <div v-if="currentStep === 2">
+                    <h2 class="ui-title">{{ $t('createNewUser') }}</h2>
+                    <p class="ui-subtitle">{{ $t('enterUsernameFirst') }}</p>
+
+                    <form class="ui-form" autocomplete="off" @submit.prevent="submitUsername">
+                        <label for="wizardUsername" class="ui-label">{{ $t('accountUsername') }}</label>
+                        <ui-input
+                            id="wizardUsername"
+                            type="text"
+                            :class="{ invalid: showUsernameError }"
+                            name="username"
+                            autocapitalize="none"
+                            maxlength="16"
+                            v-model.trim="username"
+                            :placeholder="$t('enterUsernamePlaceholder')"
+                            :aria-invalid="showUsernameError.toString()"
+                            aria-describedby="wizardUsernameHelp"
+                            @input="validateUsername"
+                            v-focus=""
+                        />
+                        <p v-if="showUsernameError" class="ui-error">
+                            <i class="fas fa-times me-1"></i>{{ usernameError | translate }}
+                        </p>
+                        <p id="wizardUsernameHelp" class="ui-text">{{ $t('usernameIdentifiesAccount') }}</p>
+
+                        <div class="d-flex justify-content-end ui-actions">
+                            <ui-button type="submit" :disabled="loading">
+                                {{ selectedType === USER_TYPES.OFFLINE ? $t('createUser') : $t('next')
+                                }}<i v-if="loading" class="fas fa-spinner fa-spin ms-2"></i>
+                            </ui-button>
                         </div>
-                        <div class="col-12 col-md-6">
-                            <label for="wizardPasswordRepeat" class="ui-label">{{ $t('confirmPassword') }}</label>
-                            <div class="ui-input-group">
-                                <ui-input
-                                    id="wizardPasswordRepeat"
-                                    :type="showPasswordRepeat ? 'text' : 'password'"
-                                    :class="{ invalid: showPasswordMismatchError }"
-                                    autocomplete="new-password"
-                                    v-model="passwordRepeat"
-                                    :placeholder="$t('repeatPasswordPlaceholder')"
-                                />
-                                <button
-                                    type="button"
-                                    class="ui-input-icon-btn"
-                                    :aria-label="showPasswordRepeat ? $t('hidePassword') : $t('showPassword')"
-                                    :aria-pressed="showPasswordRepeat.toString()"
-                                    @click="showPasswordRepeat = !showPasswordRepeat"
-                                >
-                                    <i :class="showPasswordRepeat ? 'far fa-eye-slash' : 'far fa-eye'"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                    <p v-if="showPasswordEmptyError" class="ui-error mt-2">
-                        <i class="fas fa-times me-1"></i>{{ $t('pleaseEnterAPassword') }}
-                    </p>
-                    <p v-if="showPasswordMismatchError" class="ui-error mt-2">
-                        <i class="fas fa-times me-1"></i>{{ $t('passwordsDoNotMatch') }}
-                    </p>
-                    <p class="ui-tip">{{ $t('passwordTip') }}</p>
+                    </form>
+
+                    <p class="ui-text">{{ $t('youCanCancelAtAnyTime') }}</p>
+                </div>
+
+                <!-- Step 3 (online only): set password -->
+                <div v-if="currentStep === 3 && selectedType === USER_TYPES.ONLINE">
+                    <h2 class="ui-title">{{ $t('setPassword') }}</h2>
+                    <p class="ui-subtitle">{{ $t('createPasswordForOnlineUser') }}</p>
 
                     <div class="ui-info-box">
-                        <i class="fas fa-shield-alt ui-info-icon ui-info-icon-success" aria-hidden="true"></i>
+                        <i class="fas fa-exclamation-triangle ui-info-icon" aria-hidden="true"></i>
                         <div>
-                            <p class="ui-info-title">{{ $t('privacyAndSecurity') }}</p>
-                            <p class="ui-info-text">{{ $t('usernameStoredUnencrypted') }}</p>
+                            <p class="ui-info-title">{{ $t('importantPasswordNotice') }}</p>
                             <p class="ui-info-text">
-                                {{ $t('revokeConsentByMail', { email: 'office@asterics-foundation.org' }) }}
+                                {{ $t('passwordCannotBeChangedOrRecovered') }}<br />
+                                {{ $t('usersDeletedAfterInactivity') }}
                             </p>
-                            <a :href="privacyUrl" class="ui-link">{{
-                                $t('moreAboutPrivacy')
-                            }}</a>
                         </div>
                     </div>
 
-                    <div class="d-flex align-items-center ui-checkbox">
-                        <input type="checkbox" id="wizardPrivacyConsent" v-model="privacyConsent" />
-                        <label for="wizardPrivacyConsent">
-                            <i18n path="iAcceptPrivacyPolicy" tag="span">
-                                <template v-slot:link>
-                                    <a href="app/privacy_en.html?back=account" class="ui-link">{{
-                                        $t('privacyPolicy')
-                                    }}</a>
-                                </template>
-                                <template v-slot:linkDe>
-                                    <a href="app/privacy_de.html?back=account" class="ui-link">{{
-                                        $t('privacyPolicy')
-                                    }}</a>
-                                </template>
-                            </i18n>
-                        </label>
-                    </div>
-                    <p v-if="passwordSubmitted && !privacyConsent" class="ui-error">
-                        <i class="fas fa-times me-1"></i>{{ $t('pleaseAcceptPrivacyPolicy') }}
-                    </p>
-                    <div v-if="registerFailed" class="ui-error">
-                        <i class="fas fa-times me-1"></i>{{ $t('registeringFailed') }}
-                        <ul class="ui-error-list" v-if="registerErrors.length">
-                            <li v-for="error in registerErrors" :key="error">{{ error }}</li>
-                        </ul>
-                    </div>
+                    <form class="ui-form" autocomplete="off" @submit.prevent="registerOnlineUser">
+                        <div class="row ui-gutter-16">
+                            <div class="col-12 col-md-6">
+                                <label for="wizardPassword" class="ui-label">{{ $t('password') }}</label>
+                                <div class="ui-input-group">
+                                    <ui-input
+                                        id="wizardPassword"
+                                        :type="showPassword ? 'text' : 'password'"
+                                        :class="{ invalid: showPasswordEmptyError }"
+                                        autocomplete="new-password"
+                                        v-model="password"
+                                        :placeholder="$t('enterPasswordPlaceholder')"
+                                        v-focus=""
+                                    />
+                                    <button
+                                        type="button"
+                                        class="ui-input-icon-btn"
+                                        :aria-label="showPassword ? $t('hidePassword') : $t('showPassword')"
+                                        :aria-pressed="showPassword.toString()"
+                                        @click="showPassword = !showPassword"
+                                    >
+                                        <i :class="showPassword ? 'far fa-eye-slash' : 'far fa-eye'"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label for="wizardPasswordRepeat" class="ui-label">{{ $t('confirmPassword') }}</label>
+                                <div class="ui-input-group">
+                                    <ui-input
+                                        id="wizardPasswordRepeat"
+                                        :type="showPasswordRepeat ? 'text' : 'password'"
+                                        :class="{ invalid: showPasswordMismatchError }"
+                                        autocomplete="new-password"
+                                        v-model="passwordRepeat"
+                                        :placeholder="$t('repeatPasswordPlaceholder')"
+                                    />
+                                    <button
+                                        type="button"
+                                        class="ui-input-icon-btn"
+                                        :aria-label="showPasswordRepeat ? $t('hidePassword') : $t('showPassword')"
+                                        :aria-pressed="showPasswordRepeat.toString()"
+                                        @click="showPasswordRepeat = !showPasswordRepeat"
+                                    >
+                                        <i :class="showPasswordRepeat ? 'far fa-eye-slash' : 'far fa-eye'"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <p v-if="showPasswordEmptyError" class="ui-error mt-2">
+                            <i class="fas fa-times me-1"></i>{{ $t('pleaseEnterAPassword') }}
+                        </p>
+                        <p v-if="showPasswordMismatchError" class="ui-error mt-2">
+                            <i class="fas fa-times me-1"></i>{{ $t('passwordsDoNotMatch') }}
+                        </p>
+                        <p class="ui-tip">{{ $t('passwordTip') }}</p>
 
-                    <div class="d-flex justify-content-between align-items-center ui-actions">
-                        <p class="ui-text me-3">{{ $t('youCanCancelAtAnyTime') }}</p>
-                        <ui-button type="submit" class="flex-shrink-0" :disabled="loading">
-                            {{ $t('createOnlineUser') }}<i v-if="loading" class="fas fa-spinner fa-spin ms-2"></i>
-                        </ui-button>
-                    </div>
-                </form>
+                        <div class="ui-info-box">
+                            <i class="fas fa-shield-alt ui-info-icon ui-info-icon-success" aria-hidden="true"></i>
+                            <div>
+                                <p class="ui-info-title">{{ $t('privacyAndSecurity') }}</p>
+                                <p class="ui-info-text">{{ $t('usernameStoredUnencrypted') }}</p>
+                                <p class="ui-info-text">
+                                    {{ $t('revokeConsentByMail', { email: 'office@asterics-foundation.org' }) }}
+                                </p>
+                                <a :href="privacyUrl" class="ui-link">{{
+                                    $t('moreAboutPrivacy')
+                                }}</a>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center ui-checkbox">
+                            <input type="checkbox" id="wizardPrivacyConsent" v-model="privacyConsent" />
+                            <label for="wizardPrivacyConsent">
+                                <i18n path="iAcceptPrivacyPolicy" tag="span">
+                                    <template v-slot:link>
+                                        <a href="app/privacy_en.html?back=account" class="ui-link">{{
+                                            $t('privacyPolicy')
+                                        }}</a>
+                                    </template>
+                                    <template v-slot:linkDe>
+                                        <a href="app/privacy_de.html?back=account" class="ui-link">{{
+                                            $t('privacyPolicy')
+                                        }}</a>
+                                    </template>
+                                </i18n>
+                            </label>
+                        </div>
+                        <p v-if="passwordSubmitted && !privacyConsent" class="ui-error">
+                            <i class="fas fa-times me-1"></i>{{ $t('pleaseAcceptPrivacyPolicy') }}
+                        </p>
+                        <div v-if="registerFailed" class="ui-error">
+                            <i class="fas fa-times me-1"></i>{{ $t('registeringFailed') }}
+                            <ul class="ui-error-list" v-if="registerErrors.length">
+                                <li v-for="error in registerErrors" :key="error">{{ error }}</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center ui-actions">
+                            <p class="ui-text me-3">{{ $t('youCanCancelAtAnyTime') }}</p>
+                            <ui-button type="submit" class="flex-shrink-0" :disabled="loading">
+                                {{ $t('createOnlineUser') }}<i v-if="loading" class="fas fa-spinner fa-spin ms-2"></i>
+                            </ui-button>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
     </div>

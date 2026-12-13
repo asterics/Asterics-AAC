@@ -1,8 +1,8 @@
 <template>
     <div>
         <div class="container-fluid ui-page" @keyup.enter="loginPlain(user, password)">
-            <h2 class="ui-title account-content"><span class="show-mobile">Asterics AAC - </span><span>{{ allUsersList.length > 0 ? $t('availableUsers') : $t('login') }}</span></h2>
-            <div class="mt-4 account-content">
+            <h2 class="ui-title ui-content"><span class="show-mobile">Asterics AAC - </span><span>{{ allUsersList.length > 0 ? $t('availableUsers') : $t('login') }}</span></h2>
+            <div class="mt-4 ui-content">
                 <div v-show="allUsersList.length > 0">
                     <div class="srow">
                         <div class="twelve columns" :class="{ 'saved-user-list': groupedUserList }">
@@ -429,12 +429,6 @@
 <style scoped>
     .srow {
         margin-bottom: 1.0em;
-    }
-    /* centered with a max width so name, tag and buttons stay together on wide screens */
-    .account-content {
-        max-width: 1100px;
-        margin-left: auto;
-        margin-right: auto;
     }
     .saved-user {
         padding: 12px 24px;

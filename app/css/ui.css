@@ -68,6 +68,18 @@
     }
 }
 
+/* max content width, centered, so content does not stretch on large screens */
+.ui-content {
+    max-width: 1100px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* forms and wizards */
+.ui-content-narrow {
+    max-width: 800px;
+}
+
 .ui-gutter-8 {
     --bs-gutter-x: 8px;
     --bs-gutter-y: 8px;
