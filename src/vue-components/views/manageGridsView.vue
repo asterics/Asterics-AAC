@@ -8,8 +8,8 @@
                 <i class="fas fa-4x fa-spinner fa-spin" style="position: relative;"/>
             </div>
         </div>
+        <nav-tabs v-model="currentTab" :tab-labels="Object.values(TABS)"/>
         <div class="srow content text-content" v-if="graphList && graphList.length > 0  && !showLoading">
-            <nav-tabs v-model="currentTab" :tab-labels="Object.keys(TABS)"/>
             <div v-if="currentTab === TABS.TAB_ALLGRIDS">
                 <div v-if="selectedGraphElement">
                     <h1>{{headerDetails}}</h1>
@@ -169,10 +169,10 @@
     import NavTabs from '../components/nav-tabs.vue';
 
     const TABS = {
-        TAB_ALLGRIDS: 'TAB_ALLGRIDS',
-        TAB_GLOBALGRID: 'TAB_GLOBALGRID',
-        TAB_HOMEGRID: 'TAB_HOMEGRID',
-        TAB_BACKUPRESTORE: 'TAB_BACKUPRESTORE'
+        TAB_ALLGRIDS: 'allGrids',
+        TAB_GLOBALGRID: 'globalGrid',
+        TAB_HOMEGRID: 'homeGrid',
+        TAB_BACKUPRESTORE: 'backupRestore'
     };
 
     let ORDER_MODE_KEY = "AG_ALLGRIDS_ORDER_MODE_KEY";
