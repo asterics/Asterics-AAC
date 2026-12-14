@@ -115,7 +115,8 @@
         },
         computed: {
             isOnlineUser() {
-                return !!this.currentUser && localStorageService.getSavedOnlineUsers().includes(this.currentUser);
+                // also true for one-time logins, they are not saved
+                return !!this.currentUser && !localStorageService.getSavedLocalUsers().includes(this.currentUser);
             },
             deleteText() {
                 return i18nService.t('CONFIRM_DELETE_USER_ONLINE', this.currentUser);
