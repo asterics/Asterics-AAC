@@ -59,14 +59,10 @@
 /* ---- layout helpers ---- */
 .ui-page {
     box-sizing: border-box;
-    /* side padding shrinks with the screen: 80px on desktop, about 24px on tablets, 8px on phones */
-    padding: 45px clamp(8px, 7vw - 30px, 80px) 24px clamp(8px, 7vw - 30px, 80px);
-}
-
-@media (max-width: 549px) {
-    .ui-page {
-        padding-top: 24px;
-    }
+    /* vertical space shrinks on narrow or low screens */
+    --ui-page-space: clamp(16px, min(7vw - 30px, 10vh - 55px), 45px);
+    /* side padding shrinks with the screen */
+    padding: var(--ui-page-space) clamp(8px, 7vw - 30px, 80px) 24px clamp(8px, 7vw - 30px, 80px);
 }
 
 /* max content width, centered, so content does not stretch on large screens */

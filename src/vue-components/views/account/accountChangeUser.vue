@@ -5,7 +5,7 @@
                 <h2 class="ui-title"><span class="show-mobile">Asterics AAC - </span><span>{{ allUsersList.length > 0 ? $t('availableUsers') : $t('login') }}</span></h2>
                 <ui-tag v-if="allUsersList.length > 0 && !hasActiveUser" variant="danger" icon="fas fa-user-slash" role="status">{{ $t('youAreNotLoggedIn') }}</ui-tag>
             </div>
-            <div class="mt-4 ui-content">
+            <div class="ui-content account-content">
                 <div v-show="allUsersList.length > 0">
                     <div class="srow">
                         <div class="twelve columns saved-users" :class="{ 'saved-user-list': groupedUserList }">
@@ -414,8 +414,12 @@
     margin: 0;
 }
 
+.account-content {
+    margin-top: calc(var(--ui-page-space) / 3);
+}
+
     .srow {
-        margin-bottom: 1.0em;
+        margin-bottom: calc(var(--ui-page-space) / 3);
     }
     .saved-user {
         padding: 12px 24px;
@@ -532,7 +536,7 @@
         }
     }
     .account-actions {
-        margin-top: 16px;
+        margin-top: calc(var(--ui-page-space) / 3);
         margin-bottom: 24px;
     }
     .account-actions-container {
