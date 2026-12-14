@@ -229,7 +229,8 @@ localStorageService.getSavedOnlineUsers = function () {
     transferAllUsersNewToOld();
     let object = localStorageService.getJSON(USER_SETTINGS) || {};
     let allUsers = Object.keys(object) || [];
-    return allUsers.filter((username) => object[username].password !== '').sort();
+    // one-time logins also have settings, but no password
+    return allUsers.filter((username) => !!object[username].password).sort();
 };
 
 /**
