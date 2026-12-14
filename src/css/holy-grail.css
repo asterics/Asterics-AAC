@@ -95,7 +95,7 @@ nav li:focus {
         flex: 0 0 12vh;
     }
 
-    .hg-sidebar button, #syncVisualization {
+    .hg-sidebar button {
         font-size: 3vh;
         line-height: 0;
     }

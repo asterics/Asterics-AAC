@@ -68,22 +68,7 @@
                     <li><a tabindex="10" href="#help" :aria-label="$t('help')"><button tabindex="-1" id="helpButton"><i class="fas fa-2x fa-question-circle"></i><span class="hide-mobile">{{ $t('help') }}</span></button></a></li>
                 </ul>
             </nav>
-            <div style="flex: 0 0 auto;" id="syncVisualizationWrapper">
-                <span v-show="currentUser && !isLocalUser" class="hide-mobile"><span>{{ $t('loggedInAs') }}</span> <i>{{currentUser}}</i></span>
-                <span v-show="currentUser && isLocalUser" class="hide-mobile"><span>{{ $t('usingOfflineUser') }}</span> <i>{{currentUser}}</i></span>
-                <span v-show="!currentUser" class="hide-mobile">{{ $t('notLoggedIn') }}</span>
-                <span id="syncVisualization" v-if="currentUser && !isLocalUser" class="fa-stack fa-1x right" :title="syncState | translate">
-                    <i class="fas fa-cloud fa-stack-2x" style="color: lightblue"></i>
-                    <i v-show="syncState === constants.DB_SYNC_STATE_SYNCINC" class="fas fa-sync-alt fa-stack-1x fa-spin"></i>
-                    <i v-show="syncState === constants.DB_SYNC_STATE_SYNCED" class="fas fa-check fa-stack-1x"></i>
-                    <i v-show="syncState === constants.DB_SYNC_STATE_STOPPED" class="fas fa-pause fa-stack-1x"></i>
-                    <i v-show="syncState === constants.DB_SYNC_STATE_ONLINEONLY" class="fas fa-globe fa-stack-1x"></i>
-                    <i v-show="!syncState || syncState === constants.DB_SYNC_STATE_FAIL" class="fas fa-times fa-stack-1x"></i>
-                </span>
-                <span id="syncVisualization2" v-if="currentUser && isLocalUser && syncState === constants.DB_SYNC_STATE_SYNCINC" class="fa-stack fa-1x right" :title="$t('cachingImages')">
-                    <i class="fas fa-sync-alt fa-stack-1x fa-spin"></i>
-                </span>
-            </div>
+            <user-status :current-user="currentUser" :is-local-user="isLocalUser" :sync-state="syncState"></user-status>
         </div>
         <main role="main" class="holy-grail-content" accesskey="2">
             <!-- Main page content -->

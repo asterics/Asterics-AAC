@@ -37,9 +37,11 @@ The used Vue components can be found in the folder [src/vue-components](https://
     * **media-list.vue**: a generic list of media elements, used for web-radios and podcasts
     * **nav-tabs.vue**: a generic component for navigation tabs, used in modal for editing elements, in settings, in the Matrix messenger modal and in "User-Konto verwalten" (styles: `.ui-tabs` in `app/css/ui.css`)
     * **notificationBar.vue**: notification bubble at the bottom right, used for app notifications
+    * **userStatus.vue**: current user and sync state at the bottom of the sidebar (in `index.html`). Props: `current-user`, `is-local-user`, `sync-state`
     * **searchBar.vue**: generic search bar, used in various places
     * **ui-button.vue**: button in the style of `app/css/ui.css`, e.g. `<ui-button variant="secondary" small>`. Props: `variant` (`primary` default, `secondary`, `danger`), `small`, `icon-only`, `type` (default `button`)
     * **ui-input.vue**: text/password input in the style of `app/css/ui.css`, supports `v-model` (incl. `.trim`); all other attributes and events are passed to the `<input>`
+    * **ui-separator.vue**: thin horizontal line to separate sections, e.g. above the user status in the sidebar. Spacing is set by the parent
     * **ui-tag.vue**: small rounded label in the style of `app/css/ui.css`, e.g. `<ui-tag variant="success">Active</ui-tag>`. Prop: `variant` (`neutral` default, `success`)
     * **ui-modal.vue**: generic dialog in the style of `app/css/ui.css`
     * **ui-card.vue**: card with round icon, title, content (default slot) and buttons at the bottom (slot `actions`). Props: `title`, `icon`, `icon-variant` (`neutral` default, `primary`, `light`), `icon-badge` (small second icon, e.g. `fas fa-plus`), `actions-align` (`start`, `center`, `end` default), `selectable` (whole card clickable and keyboard accessible, emits `select`), `selected`

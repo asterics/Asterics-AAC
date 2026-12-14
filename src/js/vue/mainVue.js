@@ -14,6 +14,7 @@ import NotificationBar from '../../vue-components/components/notificationBar.vue
 import ProgressBarModal from '../../vue-components/modals/progressBarModal.vue';
 import SearchModal from "../../vue-components/modals/searchModal.vue";
 import MessageBox from "../../vue-components/modals/messageBox.vue";
+import UserStatus from '../../vue-components/components/userStatus.vue';
 import { systemActionService } from '../service/systemActionService';
 import { stateService } from '../service/stateService';
 
@@ -155,7 +156,7 @@ MainVue.init = function () {
         app = new Vue({
             i18n: i18n,
             el: '#app',
-            components: { NotificationBar, ProgressBarModal, SearchModal, MessageBox },
+            components: { NotificationBar, ProgressBarModal, SearchModal, MessageBox, UserStatus },
             data() {
                 return {
                     component: null,
