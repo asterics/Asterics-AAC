@@ -1,12 +1,12 @@
 <template>
     <div>
-        <div class="container-fluid ui-page" @keyup.enter="loginPlain(user, password)">
+        <div class="container-fluid ui-page">
             <h2 class="ui-title ui-content"><span class="show-mobile">Asterics AAC - </span><span>{{ allUsersList.length > 0 ? $t('availableUsers') : $t('login') }}</span></h2>
             <div class="mt-4 ui-content">
                 <div v-show="allUsersList.length > 0">
                     <div class="srow">
                         <div class="twelve columns saved-users" :class="{ 'saved-user-list': groupedUserList }">
-                            <div class="srow ui-card saved-user" v-for="username in allUsersList" :key="username">
+                            <div class="srow ui-card saved-user" v-for="username in sortedUsers" :key="username">
                                 <div class="saved-user-row d-flex align-items-center" :class="username === activeUser ? 'loggedIn' : ''">
                                     <div class="saved-user-name d-flex align-items-center">
                                     <span style="margin-right: 0.6em">
@@ -64,86 +64,44 @@
                             </div>
                         </div>
                     </div>
-                    <div class="account-actions-container">
-                        <div class="row ui-gutter-16 account-actions" ref="accountActions">
-                            <div class="col-12 account-action-col d-flex" v-for="action in userActions" :key="action.id">
-                                <ui-card
-                                    class="flex-fill"
-                                    :icon="action.icon"
-                                    :icon-variant="action.iconVariant"
-                                    :icon-badge="action.iconBadge"
-                                    :title="$t(action.title)"
-                                    actions-align="center"
-                                >
-                                    <p class="ui-text mb-3">{{ $t(action.text) }}</p>
-                                    <template #actions>
-                                        <ui-button ref="cardButtons" @click="action.run">{{ $t(action.label) }}</ui-button>
-                                    </template>
-                                </ui-card>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- compact version of the cards while they are out of view (many users) -->
-                    <div class="quick-actions-anchor">
-                        <div class="ui-card quick-actions" :class="{ visible: showQuickActions }">
-                            <ui-button
-                                v-for="action in userActions"
-                                :key="action.id"
-                                small
-                                :variant="action.primary ? 'primary' : 'secondary'"
-                                :title="$t(action.label)"
-                                @click="action.run"
+                </div>
+                <div class="account-actions-container">
+                    <div class="row ui-gutter-16 account-actions" ref="accountActions">
+                        <div class="col-12 account-action-col d-flex" v-for="action in userActions" :key="action.id">
+                            <ui-card
+                                class="flex-fill"
+                                :icon="action.icon"
+                                :icon-variant="action.iconVariant"
+                                :icon-badge="action.iconBadge"
+                                :title="$t(action.title)"
+                                actions-align="center"
                             >
-                                <i :class="action.barIcon" aria-hidden="true"></i>
-                                <span class="ms-2" :class="{ 'hide-mobile': action.shortLabel }">{{ $t(action.label) }}</span>
-                                <span v-if="action.shortLabel" class="ms-2 show-mobile">{{ $t(action.shortLabel) }}</span>
-                            </ui-button>
-                            <ui-button small icon-only variant="secondary" class="quick-actions-jump" :title="$t('goToAllOptions')" :aria-label="$t('goToAllOptions')" @click="scrollToActions">
-                                <i class="fas fa-arrow-down" aria-hidden="true"></i>
-                            </ui-button>
+                                <p class="ui-text mb-3">{{ $t(action.text) }}</p>
+                                <template #actions>
+                                    <ui-button ref="cardButtons" @click="action.run">{{ $t(action.label) }}</ui-button>
+                                </template>
+                            </ui-card>
                         </div>
                     </div>
                 </div>
-                <div v-show="allUsersList.length == 0">
-                    <form class="ui-form" autocomplete="on" onsubmit="event.preventDefault()">
-                        <div class="srow">
-                            <label for="inputUser2" class="two columns ui-label"><span class="desktop-right">{{ $t('username') }}</span></label>
-                            <ui-input type="text" name="username" v-model="user" id="inputUser2" class="four columns" autocomplete="username"/>
-                        </div>
-                        <div class="srow">
-                            <label for="inputPassword2" class="two columns ui-label"><span class="desktop-right">{{ $t('password') }}</span></label>
-                            <ui-input type="password" v-model="password" id="inputPassword2" class="four columns" autocomplete="current-password"/>
-                        </div>
-                        <div class="srow">
-                            <div class="four columns offset-by-two">
-                                <div class="d-flex align-items-center ui-checkbox">
-                                    <input type="checkbox" checked v-model="remember" id="inputRemember2"/>
-                                    <label for="inputRemember2"><span>{{ $t('rememberThisUserAndMakeItAvailableForOfflineUse') }}</span></label>
-                                </div>
-                                <p class="ui-tip mb-0">
-                                    <i class="fas fa-info-circle me-1"></i>{{ $t('doNotCheckForAOnetimeLoginOnForeign') }}
-                                </p>
-                            </div>
-                        </div>
-                    </form>
-                    <div class="srow">
-                        <div class="four columns offset-by-two">
-                            <ui-button small @click="loginPlain(user, password)" :disabled="!user || !password">{{ $t('login') }}</ui-button>
-                        </div>
-                    </div>
-                    <div class="srow">
-                        <div class="four columns offset-by-two">
-                            <p v-show="loginSuccess === undefined" class="ui-text">
-                                <span>{{ $t('loggingIn') }}</span> <i class="fas fa-spinner fa-spin"/>
-                            </p>
-                            <p v-show="loginSuccess === false" class="ui-error">
-                                <i class="fas fa-times me-1"/>
-                                <span>{{loginErrorCode | translate}}</span>
-                            </p>
-                            <p v-show="loginSuccess === true" class="ui-text">
-                                <span>{{ $t('loginSuccessful') }}</span> <i style="color: green" class="fas fa-check"/>
-                            </p>
-                        </div>
+                <!-- compact version of the cards while they are out of view (many users) -->
+                <div class="quick-actions-anchor">
+                    <div class="ui-card quick-actions" :class="{ visible: showQuickActions }">
+                        <ui-button
+                            v-for="action in userActions"
+                            :key="action.id"
+                            small
+                            :variant="action.primary ? 'primary' : 'secondary'"
+                            :title="$t(action.label)"
+                            @click="action.run"
+                        >
+                            <i :class="action.barIcon" aria-hidden="true"></i>
+                            <span class="ms-2" :class="{ 'hide-mobile': action.shortLabel }">{{ $t(action.label) }}</span>
+                            <span v-if="action.shortLabel" class="ms-2 show-mobile">{{ $t(action.shortLabel) }}</span>
+                        </ui-button>
+                        <ui-button small icon-only variant="secondary" class="quick-actions-jump" :title="$t('goToAllOptions')" :aria-label="$t('goToAllOptions')" @click="scrollToActions">
+                            <i class="fas fa-arrow-down" aria-hidden="true"></i>
+                        </ui-button>
                     </div>
                 </div>
             </div>
@@ -290,6 +248,12 @@
             }
         },
         computed: {
+            sortedUsers() {
+                if (!this.allUsersList.includes(this.activeUser)) {
+                    return this.allUsersList;
+                }
+                return [this.activeUser, ...this.allUsersList.filter((user) => user !== this.activeUser)];
+            },
             removeUserText() {
                 if (!this.userToRemove) {
                     return '';
@@ -413,10 +377,6 @@
                 this.allUsersList.unshift(currentlyLoggedInUser);
             }
             this.user = this.allUsersList && this.allUsersList.length > 0 ? null : localStorageService.getLastActiveUser();
-            if (this.user) {
-                document.getElementById('inputPassword2').focus();
-            }
-            // bar only while no card button is on screen, so it never covers one
             let visibleButtons = new Set();
             this.cardsObserver = new IntersectionObserver((entries) => {
                 entries.forEach((entry) => {
@@ -502,7 +462,6 @@
         left: 0;
         right: 0;
         bottom: 16px;
-        /* only as wide as the buttons, centered */
         width: fit-content;
         max-width: 100%;
         margin: 0 auto;
@@ -594,9 +553,6 @@
         font-size: 24px;
         text-align: center;
     }
-    .columns > .ui-btn:not(.ui-btn-icon) {
-        width: 75%;
-    }
     .saved-user-actions {
         flex: 0 0 auto;
         gap: 8px;
@@ -665,18 +621,10 @@
     .saved-user-cloud {
         color: #337ab7;
     }
-    .ui-label.columns {
-        line-height: 42px;
-        margin-bottom: 0;
-    }
     .loggedIn .fa-user {
         color: black;
     }
     .fa-user {
         color: gray;
-    }
-    .fa-info-circle {
-        color: blue;
-        margin-left: 3px;
     }
 </style>
