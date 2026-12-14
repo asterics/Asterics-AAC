@@ -13,7 +13,6 @@ import HeaderIcon from '../../vue-components/components/headerIcon.vue';
 import NavTabs from '../components/nav-tabs.vue';
 import AccountChangeUser from './account/accountChangeUser.vue';
 import AccountCreateUser from './account/accountCreateUser.vue';
-import { loginService } from '../../js/service/loginService';
 
 const TABS = {
     TAB_CHANGE_USER: 'TAB_CHANGE_USER',
@@ -27,10 +26,9 @@ export default {
         createType: { type: String, default: null }
     },
     data() {
-        let defaultTab = loginService.getLoggedInUsername() ? TABS.TAB_CHANGE_USER : TABS.TAB_CREATE_USER;
         return {
             TABS: TABS,
-            currentTab: TABS[this.tab] ? this.tab : defaultTab,
+            currentTab: TABS[this.tab] ? this.tab : TABS.TAB_CHANGE_USER,
             selectedCreateType: this.createType
         };
     },
