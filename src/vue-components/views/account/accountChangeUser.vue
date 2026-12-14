@@ -10,7 +10,7 @@
                     <div class="srow">
                         <div class="twelve columns saved-users" :class="{ 'saved-user-list': groupedUserList }">
                             <div class="srow ui-card saved-user" v-for="username in sortedUsers" :key="username">
-                                <div class="saved-user-row d-flex align-items-center" :class="username === activeUser ? 'loggedIn' : ''">
+                                <div class="saved-user-row" :class="username === activeUser ? 'loggedIn' : ''">
                                     <div class="saved-user-name d-flex align-items-center">
                                     <span style="margin-right: 0.6em">
                                         <span class="saved-user-icon" v-if="savedLocalUsers.includes(username)" :title="'LABEL_USER_LOCAL' | translate">
@@ -568,6 +568,8 @@
         }
     }
     .saved-user-row {
+        display: flex;
+        align-items: center;
         gap: 16px;
     }
     .saved-user-name {
@@ -630,20 +632,32 @@
         .saved-user-list > .saved-user {
             padding: 8px 16px;
         }
+        /* type as a second line under the name, buttons on the right of both */
         .saved-user-row {
-            flex-wrap: wrap;
-            row-gap: 4px;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            grid-template-areas: "name actions" "type actions";
+            gap: 0 12px;
         }
-        .saved-user-name,
-        .saved-user-incompatible {
-            flex-basis: 100%;
+        .saved-user-row > .saved-user-name {
+            grid-area: name;
+            min-height: 0;
         }
-        .saved-user-type {
-            flex-basis: auto;
+        .saved-user-icon {
+            line-height: 1;
         }
-        .saved-user-actions {
+        .saved-user-row > .saved-user-type {
+            grid-area: type;
+            padding-left: 3.5rem; /* below the username, past the user icon */
+            font-size: 1.3rem;
+            line-height: 1.4;
+        }
+        .saved-user-row > .saved-user-actions {
+            grid-area: actions;
             width: auto;
-            margin-left: auto;
+        }
+        .saved-user-row > .saved-user-incompatible {
+            grid-column: 1 / -1;
         }
     }
     .saved-user-cloud {
