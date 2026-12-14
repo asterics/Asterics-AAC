@@ -51,6 +51,12 @@
     flex-flow: column;
 }
 
+/* additional rule to keep logo and hamburger sticky while sidebar is open*/
+.holy-grail-sidebar-1 > nav {
+    min-height: 0;
+    overflow-y: auto;
+}
+
 /**
  * Sidebars have a basic 260 width
  * and are not really flexible anymore

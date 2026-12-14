@@ -303,10 +303,10 @@ function setupContextMenu() {
     function handleContextMenu(key) {
         switch (key) {
             case CONTEXT_ADD_ONLINE:
-                Router.toRegister();
+                Router.toCreateUser('online');
                 break;
             case CONTEXT_ADD_OFFLINE:
-                Router.toAddOffline();
+                Router.toCreateUser('offline');
                 break;
             case CONTEXT_ABOUT:
                 Router.toAbout();
