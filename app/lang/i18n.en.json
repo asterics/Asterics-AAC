@@ -521,6 +521,7 @@
   "createNewLocalUserText": "Create a user for this device only. All your data stays on this device and is not synchronized.",
   "createLocalUser": "Create local user",
   "availableUsers": "Available users",
+  "youAreNotLoggedIn": "You are not logged in",
   "goToAllOptions": "Go to all options",
   "confirmSwitchUser": "Do you want to switch to this user?",
   "aboutAstericsGrid": "About Asterics AAC",

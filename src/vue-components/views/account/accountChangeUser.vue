@@ -1,7 +1,10 @@
 <template>
     <div>
         <div class="container-fluid ui-page">
-            <h2 class="ui-title ui-content"><span class="show-mobile">Asterics AAC - </span><span>{{ allUsersList.length > 0 ? $t('availableUsers') : $t('login') }}</span></h2>
+            <div class="ui-content account-title">
+                <h2 class="ui-title"><span class="show-mobile">Asterics AAC - </span><span>{{ allUsersList.length > 0 ? $t('availableUsers') : $t('login') }}</span></h2>
+                <ui-tag v-if="allUsersList.length > 0 && !hasActiveUser" variant="danger" icon="fas fa-user-slash" role="status">{{ $t('youAreNotLoggedIn') }}</ui-tag>
+            </div>
             <div class="mt-4 ui-content">
                 <div v-show="allUsersList.length > 0">
                     <div class="srow">
@@ -248,8 +251,11 @@
             }
         },
         computed: {
+            hasActiveUser() {
+                return this.allUsersList.includes(this.activeUser);
+            },
             sortedUsers() {
-                if (!this.allUsersList.includes(this.activeUser)) {
+                if (!this.hasActiveUser) {
                     return this.allUsersList;
                 }
                 return [this.activeUser, ...this.allUsersList.filter((user) => user !== this.activeUser)];
@@ -395,6 +401,19 @@
 </script>
 
 <style scoped>
+
+.account-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    margin-bottom: 10px;
+}
+
+.account-title .ui-title {
+    margin: 0;
+}
+
     .srow {
         margin-bottom: 1.0em;
     }

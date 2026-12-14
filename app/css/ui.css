@@ -567,6 +567,18 @@ input.ui-input.invalid {
     border-radius: 10px;
 }
 
+/* icon in the round end: 12px icon in a 28px tag, so 8px gap to the left, top and bottom edge */
+.ui-tag-has-icon {
+    padding: 6px 12px 6px 8px;
+    border-radius: 14px;
+}
+
+.ui-tag-icon {
+    margin-right: 7px;
+    font-size: 12px;
+    line-height: 1;
+}
+
 .ui-tag-success {
     color: #1e6b41;
     background-color: #e3f4ea;
@@ -575,6 +587,11 @@ input.ui-input.invalid {
 .ui-tag-neutral {
     color: #555;
     background-color: #ececec;
+}
+
+.ui-tag-danger {
+    color: #c9302c;
+    background-color: #fbeaea;
 }
 
 /* ---- modal ---- */
