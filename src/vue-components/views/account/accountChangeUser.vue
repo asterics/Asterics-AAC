@@ -332,7 +332,11 @@
                 loginService.loginPlainPassword(user, password, this.remember).then(() => {
                     thiz.loginSuccess = true;
                     MainVue.setTooltip(i18nService.t('notificationLoggedIn', user), { msgType: 'success', closeOnNavigate: false, timeout: 6000 });
-                    Router.toManageGrids();
+                    thiz.activeUser = user;
+                    thiz.updateUserLists();
+                    if (!thiz.allUsersList.includes(user)) {
+                        thiz.allUsersList.unshift(user);
+                    }
                 }).catch((reason) => {
                     thiz.loginSuccess = false;
                     thiz.loginErrorCode = reason;
@@ -346,8 +350,10 @@
                 thiz.loginSuccess = undefined;
                 thiz.loginTryUser = user;
                 thiz.loginErrorCode = '';
-                loginService.loginStoredUser(user).then(() => {
+                loginService.loginStoredUser(user, true).then(() => {
                     thiz.loginSuccess = true;
+                    thiz.activeUser = user;
+                    thiz.updateUserLists();
                     MainVue.setTooltip(i18nService.t('notificationLoggedIn', user), { msgType: 'success', closeOnNavigate: false, timeout: 6000 });
                 }).catch(reason => {
                     thiz.loginSuccess = false;
