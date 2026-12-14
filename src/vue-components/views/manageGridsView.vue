@@ -8,7 +8,9 @@
                 <i class="fas fa-4x fa-spinner fa-spin" style="position: relative;"/>
             </div>
         </div>
-        <nav-tabs v-model="currentTab" :tab-labels="Object.values(TABS)"/>
+        <div v-if="graphList && graphList.length > 0  && !showLoading">
+            <nav-tabs v-model="currentTab" :tab-labels="Object.values(TABS)"/>
+        </div>
         <div class="srow content text-content" v-if="graphList && graphList.length > 0  && !showLoading">
             <div v-if="currentTab === TABS.TAB_ALLGRIDS">
                 <div v-if="selectedGraphElement">
