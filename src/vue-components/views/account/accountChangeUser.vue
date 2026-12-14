@@ -5,10 +5,10 @@
             <div class="mt-4 ui-content">
                 <div v-show="allUsersList.length > 0">
                     <div class="srow">
-                        <div class="twelve columns" :class="{ 'saved-user-list': groupedUserList }">
-                            <div class="srow ui-card saved-user" v-for="username in allUsersList">
-                                <div class="saved-user-row" :class="username === activeUser ? 'loggedIn' : ''">
-                                    <div class="six columns saved-user-name d-flex align-items-center">
+                        <div class="twelve columns saved-users" :class="{ 'saved-user-list': groupedUserList }">
+                            <div class="srow ui-card saved-user" v-for="username in allUsersList" :key="username">
+                                <div class="saved-user-row d-flex align-items-center" :class="username === activeUser ? 'loggedIn' : ''">
+                                    <div class="saved-user-name d-flex align-items-center">
                                     <span style="margin-right: 0.6em">
                                         <span class="saved-user-icon" v-if="savedLocalUsers.includes(username)" :title="'LABEL_USER_LOCAL' | translate">
                                             <i class="fas fa-user"></i>
@@ -20,22 +20,22 @@
                                             <i class="fas fa-user"></i>
                                         </span>
                                     </span>
-                                        <span class="saved-user-label">
-                                            <span class="ui-card-title">{{username}}</span>
-                                            <ui-tag variant="success" class="ms-2" v-show="username === activeUser">{{ $t('active') }}</ui-tag>
-                                        </span>
-                                        <span class="saved-user-type ms-2">
-                                            <i class="me-1" :class="savedLocalUsers.includes(username) ? 'fas fa-desktop' : 'fas fa-cloud saved-user-cloud'" aria-hidden="true"></i>
-                                            {{ savedLocalUsers.includes(username) ? $t('userTypeLocal') : $t('userTypeCloud') }}
+                                        <span class="saved-user-label d-flex flex-wrap align-items-center">
+                                            <span class="ui-card-title saved-user-username">{{username}}</span>
+                                            <ui-tag variant="success" v-show="username === activeUser">{{ $t('active') }}</ui-tag>
                                         </span>
                                     </div>
-                                    <div class="six columns d-flex align-items-center justify-content-end saved-user-actions" v-show="hasValidMajorModelVersion(username)">
+                                    <span class="saved-user-type">
+                                        <i class="me-1" :class="savedLocalUsers.includes(username) ? 'fas fa-desktop' : 'fas fa-cloud saved-user-cloud'" aria-hidden="true"></i>
+                                        {{ savedLocalUsers.includes(username) ? $t('userTypeLocal') : $t('userTypeCloud') }}
+                                    </span>
+                                    <div class="d-flex align-items-center justify-content-end saved-user-actions" v-show="hasValidMajorModelVersion(username)">
                                     <ui-button v-if="username !== activeUser" small class="saved-user-switch" @click="userToSwitch = username" :title="$t('changeUser')" :aria-label="$t('changeUser') + ': ' + username">
                                         <i class="fas fa-sign-in-alt" v-show="loginTryUser !== username"></i>
                                         <i class="fas fa-spinner fa-spin" v-show="loginSuccess == undefined && loginTryUser === username"></i>
                                         <i class="fas fa-times" v-show="loginSuccess == false && loginTryUser === username"/>
                                         <i class="fas fa-check" v-show="loginSuccess == true && loginTryUser === username"/>
-                                        <span class="hide-mobile ms-2">{{ $t('changeUser') }}</span>
+                                        <span class="saved-user-switch-label ms-2">{{ $t('changeUser') }}</span>
                                     </ui-button>
                                     <ui-button
                                         variant="danger"
@@ -48,7 +48,7 @@
                                         <i :class="savedLocalUsers.includes(username) ? 'fas fa-trash-alt' : 'fas fa-unlink'" aria-hidden="true"></i>
                                     </ui-button>
                                     </div>
-                                    <div class="six columns ui-text" v-show="!hasValidMajorModelVersion(username)">
+                                    <div class="ui-text saved-user-incompatible" v-show="!hasValidMajorModelVersion(username)">
                                         <div>
                                             <i class="fas fa-exclamation-triangle"></i> <span>{{ $t('incompatibleDataModelVersion') }}</span>
                                         </div>
@@ -549,7 +549,12 @@
         margin-top: 16px;
         margin-bottom: 24px;
     }
+    .saved-user-row {
+        gap: 16px;
+    }
     .saved-user-name {
+        flex: 1 1 auto;
+        min-width: 0;
         min-height: 36px;
     }
     .saved-user-icon {
@@ -558,57 +563,73 @@
         font-size: 24px;
         text-align: center;
     }
-    /* name and buttons on one vertically centered line */
-    @media (min-width: 550px) {
-        .saved-user-row {
-            display: flex;
-            align-items: center;
-        }
-        .saved-user-row > .columns {
-            float: none;
-        }
-    }
     .columns > .ui-btn:not(.ui-btn-icon) {
         width: 75%;
     }
     .saved-user-actions {
+        flex: 0 0 auto;
         gap: 8px;
+        width: 88px;
         min-height: 36px;
     }
-    .saved-user-actions > .ui-btn:not(.ui-btn-icon) {
-        width: auto;
+    .saved-user-incompatible {
+        flex: 0 1 50%;
+    }
+    .saved-users {
+        container-type: inline-size;
+    }
+    .saved-user-actions > .ui-btn.saved-user-switch {
+        width: 44px;
+        padding: 0;
         white-space: nowrap;
     }
-    /* with label (above 850px, see hide-mobile) */
-    @media (min-width: 851px) {
-        .saved-user-actions > .ui-btn:not(.ui-btn-icon) {
-            min-width: 170px;
+    .saved-user-switch-label {
+        display: none;
+    }
+    @container (min-width: 680px) {
+        .saved-user-actions {
+            width: 214px;
+        }
+        .saved-user-actions > .ui-btn.saved-user-switch {
+            width: 170px;
+        }
+        .saved-user-switch-label {
+            display: inline;
         }
     }
-    /* fixed width so the Cloud/Local tags line up */
     .saved-user-label {
-        flex: 0 1 160px;
         min-width: 0;
-        overflow-wrap: break-word;
+        gap: 4px 8px;
     }
-    /* narrow screens: tag goes below the name */
-    @media (max-width: 549px) {
-        .saved-user-name {
-            flex-wrap: wrap;
-            margin-bottom: 8px;
-        }
-        .saved-user-label {
-            flex: 1 1 0;
-        }
-        .saved-user-type {
-            flex-basis: 100%;
-            margin: 4px 0 0 0 !important;
-        }
+    .saved-user-username {
+        min-width: 0;
+        overflow-wrap: anywhere;
     }
     .saved-user-type {
+        flex: 0 0 80px;
         color: #555;
         font-size: 14px;
         white-space: nowrap;
+    }
+    @container (max-width: 539px) {
+        .saved-user-list > .saved-user {
+            padding: 8px 16px;
+        }
+        .saved-user-row {
+            flex-wrap: wrap;
+            row-gap: 4px;
+        }
+        .saved-user-name,
+        .saved-user-incompatible {
+            flex-basis: 100%;
+        }
+        .saved-user-type {
+            flex-basis: auto;
+        }
+        .saved-user-actions {
+            width: auto;
+            margin-left: auto;
+        }
     }
     .saved-user-cloud {
         color: #337ab7;
