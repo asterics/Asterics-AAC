@@ -1,8 +1,7 @@
-/* sizes in px: skeleton.css sets 1rem = 10px */
 
 /* ---- text ---- */
 .ui-title {
-    font-size: 28px;
+    font-size: 22.5px;
     font-weight: bold;
     line-height: 1.25;
     letter-spacing: 0;
