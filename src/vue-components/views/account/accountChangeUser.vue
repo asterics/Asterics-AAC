@@ -419,14 +419,14 @@
 }
 
     .srow {
-        margin-bottom: calc(var(--ui-page-space) / 3);
+        margin-bottom: 0;
     }
     .saved-user {
         padding: 12px 24px;
         margin-bottom: 8px;
     }
     .saved-user-list {
-        margin-bottom: 8px;
+        margin-bottom: 0;
         border: 1px solid #d0d0d0;
         border-radius: 6px;
         background-color: white;
@@ -536,7 +536,8 @@
         }
     }
     .account-actions {
-        margin-top: calc(var(--ui-page-space) / 3);
+        /* visible gap below the user list incl. the row gutter: 55px on desktop, 16px (like between the cards) on small screens */
+        margin-top: calc(1.35 * var(--ui-page-space) - 6px - var(--bs-gutter-y));
         margin-bottom: 24px;
     }
     .account-actions-container {
