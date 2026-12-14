@@ -75,8 +75,8 @@
             <label for="addToCollectChk" class="normal-text">{{ $t('addThisElementToCollectionElementsDespiteNav') }}</label>
         </div>
         <div class="srow">
-            <input id="hideNavIndicatorChk" type="checkbox" :checked="!action.hideNavIndicator" @change="action.hideNavIndicator = !$event.target.checked"/>
-            <label for="hideNavIndicatorChk" class="normal-text">{{ $t('showNavigationIndicator') }}</label>
+            <input id="hideNavIndicatorChk" type="checkbox" v-model="action.hideNavIndicator"/>
+            <label for="hideNavIndicatorChk" class="normal-text">{{ $t('hideNavigationIndicator') }}</label>
         </div>
     </div>
     <div v-if="action.modelName === 'GridActionARE'">

@@ -831,7 +831,7 @@
   "displayTextUpsideDown": "Display text upside down",
   "speak": "Speak",
   "addThisElementToCollectionElementsDespiteNav": "Add this element to collection elements despite navigating",
-  "showNavigationIndicator": "Show navigation indicator",
+  "hideNavigationIndicator": "Hide navigation indicator",
   "navigationIndicatorHideNonGridNav": "Hide in home, back and search buttons",
   "sortGridsBy": "Sort grids by",
   "labelAlphabetically": "Label (alphabetically)",
