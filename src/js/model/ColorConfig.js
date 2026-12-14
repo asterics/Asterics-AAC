@@ -75,13 +75,13 @@ ColorConfig.defaults({
     elementMargin: 0.15,
     borderRadius: 0.4,
     colorMode: ColorConfig.COLOR_MODE_BACKGROUND,
-    navigationIndicatorSize: 20,
-    navigationIndicatorShape: ColorConfig.NAV_INDICATOR_SHAPE_NONE,
+    navigationIndicatorSize: 25,
+    navigationIndicatorShape: ColorConfig.NAV_INDICATOR_SHAPE_SQUARE,
     navigationIndicatorFillColor: ColorConfig.DEFAULT_NAV_INDICATOR_FILL_COLOR,
-    navigationIndicatorFillOpacity: 20,
+    navigationIndicatorFillOpacity: 33,
     navigationIndicatorIcon: ColorConfig.NAV_INDICATOR_ICON_STICKY_NOTE,
     navigationIndicatorIconColor: ColorConfig.DEFAULT_NAV_INDICATOR_ICON_COLOR,
-    navigationIndicatorIconPadding: 10,
+    navigationIndicatorIconPadding: 15,
     navigationIndicatorHideNonGridNav: false
 });
 
