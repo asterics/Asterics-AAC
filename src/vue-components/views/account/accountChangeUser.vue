@@ -542,6 +542,14 @@
     .account-actions-container {
         container-type: inline-size;
     }
+    .account-actions .ui-btn {
+        height: auto;
+        min-height: 4.2rem;
+        padding-top: 8px;
+        padding-bottom: 8px;
+        line-height: 1.3;
+        white-space: normal;
+    }
     @container (min-width: 480px) {
         .account-action-col {
             width: 33.3333%;
@@ -555,11 +563,8 @@
             padding: 16px 12px;
         }
         .account-actions .ui-btn {
-            height: auto;
-            min-height: 42px;
-            padding: 8px 12px;
-            line-height: 1.3;
-            white-space: normal;
+            padding-left: 12px;
+            padding-right: 12px;
         }
     }
     .saved-user-row {
@@ -568,19 +573,19 @@
     .saved-user-name {
         flex: 1 1 auto;
         min-width: 0;
-        min-height: 36px;
+        min-height: 3.6rem;
     }
     .saved-user-icon {
         display: inline-block;
-        width: 26px;
-        font-size: 24px;
+        width: 2.6rem;
+        font-size: 2.4rem;
         text-align: center;
     }
     .saved-user-actions {
         flex: 0 0 auto;
-        gap: 8px;
-        width: 88px;
-        min-height: 36px;
+        gap: 0.8rem;
+        width: 8.8rem;
+        min-height: 3.6rem;
     }
     .saved-user-incompatible {
         flex: 0 1 50%;
@@ -589,7 +594,7 @@
         container-type: inline-size;
     }
     .saved-user-actions > .ui-btn.saved-user-switch {
-        width: 44px;
+        width: 4.4rem;
         padding: 0;
         white-space: nowrap;
     }
@@ -598,10 +603,10 @@
     }
     @container (min-width: 680px) {
         .saved-user-actions {
-            width: 214px;
+            width: 21.4rem;
         }
         .saved-user-actions > .ui-btn.saved-user-switch {
-            width: 170px;
+            width: 17rem;
         }
         .saved-user-switch-label {
             display: inline;
@@ -616,9 +621,9 @@
         overflow-wrap: anywhere;
     }
     .saved-user-type {
-        flex: 0 0 80px;
+        flex: 0 0 8rem;
         color: #555;
-        font-size: 14px;
+        font-size: 1.4rem;
         white-space: nowrap;
     }
     @container (max-width: 539px) {

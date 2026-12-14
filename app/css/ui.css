@@ -1,7 +1,6 @@
-
 /* ---- text ---- */
 .ui-title {
-    font-size: 22.5px;
+    font-size: 2.25rem;
     font-weight: bold;
     line-height: 1.25;
     letter-spacing: 0;
@@ -9,29 +8,29 @@
 }
 
 .ui-subtitle {
-    font-size: 17px;
+    font-size: 1.7rem;
     font-weight: bold;
     margin: 0 0 24px 0;
 }
 
 .ui-text {
-    font-size: 15px;
+    font-size: 1.5rem;
     margin: 0;
 }
 
 .ui-hint {
-    font-size: 13px;
+    font-size: 1.3rem;
     margin: 0 0 16px 0;
 }
 
 .ui-tip {
-    font-size: 13px;
+    font-size: 1.3rem;
     color: #666;
     margin: 10px 0 16px 0;
 }
 
 .ui-error {
-    font-size: 13px;
+    font-size: 1.3rem;
     color: #c30000;
     margin: 0 0 6px 0;
 }
@@ -98,11 +97,11 @@
 /* ---- buttons ---- */
 .ui-btn {
     box-sizing: border-box;
-    height: 42px;
+    height: 4.2rem;
     margin-bottom: 0; /* keep skeleton .columns margin-left */
-    padding: 0 21px;
-    line-height: 40px;
-    font-size: 15px;
+    padding: 0 2.1rem;
+    line-height: 4rem;
+    font-size: 1.5rem;
     font-weight: 400;
     text-transform: none;
     letter-spacing: 0;
@@ -132,21 +131,21 @@
 }
 
 .ui-btn-sm {
-    height: 36px;
-    padding: 0 14px;
-    line-height: 34px;
-    font-size: 14px;
+    height: 3.6rem;
+    padding: 0 1.4rem;
+    line-height: 3.4rem;
+    font-size: 1.4rem;
 }
 
 .ui-btn-icon {
-    width: 42px;
+    width: 4.2rem;
     padding: 0;
     text-align: center;
 }
 
 .ui-btn-icon.ui-btn-sm {
-    width: 36px;
-    font-size: 13px;
+    width: 3.6rem;
+    font-size: 1.3rem;
 }
 
 .ui-btn-primary,
@@ -230,7 +229,7 @@
 /* ---- form fields ---- */
 .ui-label {
     display: block;
-    font-size: 15px;
+    font-size: 1.5rem;
     font-weight: bold;
     margin: 0 0 8px 0;
 }
@@ -239,10 +238,10 @@ input.ui-input {
     box-sizing: border-box;
     display: block;
     width: 100%;
-    height: 42px;
-    padding: 0 12px;
-    margin-bottom: 10px; /* keep skeleton .columns margin-left */
-    font-size: 15px;
+    height: 4.2rem;
+    padding: 0 1.2rem;
+    margin-bottom: 10px;
+    font-size: 1.5rem;
     color: #222;
     background-color: white;
     border: 1px solid #d0d0d0;
@@ -269,18 +268,18 @@ input.ui-input.invalid {
 
 .ui-input-group input.ui-input {
     margin-bottom: 0;
-    padding-right: 44px;
+    padding-right: 4.4rem;
 }
 
 .ui-input-icon-btn {
     position: absolute;
     top: 0;
     right: 0;
-    width: 42px;
-    height: 42px;
+    width: 4.2rem;
+    height: 4.2rem;
     margin: 0;
     padding: 0;
-    line-height: 42px;
+    line-height: 4.2rem;
     color: #666;
     background-color: transparent;
     border: none;
@@ -303,8 +302,8 @@ input.ui-input.invalid {
 }
 
 .ui-checkbox input {
-    width: 16px;
-    height: 16px;
+    width: 1.6rem;
+    height: 1.6rem;
     margin: 0 10px 0 0;
 }
 
@@ -357,13 +356,13 @@ input.ui-input.invalid {
 
 .ui-card-icon {
     flex-shrink: 0;
-    width: 40px;
-    height: 40px;
-    margin-right: 12px;
+    width: 4rem;
+    height: 4rem;
+    margin-right: 1.2rem;
     border-radius: 50%;
     background-color: #d6d6d6;
     color: #222;
-    font-size: 16px;
+    font-size: 1.6rem;
     transition: background-color 0.2s, color 0.2s;
 }
 
@@ -385,12 +384,12 @@ input.ui-input.invalid {
     top: 52%;
     left: 50%;
     transform: translate(-50%, -50%);
-    font-size: 8px;
+    font-size: 0.8rem;
     color: #e7f1fb;
 }
 
 .ui-card-title {
-    font-size: 18px;
+    font-size: 1.8rem;
     font-weight: bold;
     line-height: 1.3;
     letter-spacing: 0;
@@ -442,8 +441,8 @@ input.ui-input.invalid {
 
 .ui-info-icon {
     flex-shrink: 0;
-    margin: 3px 14px 0 0;
-    font-size: 15px;
+    margin: 0.3rem 1.4rem 0 0;
+    font-size: 1.5rem;
     color: #337ab7;
 }
 
@@ -492,7 +491,7 @@ input.ui-input.invalid {
 .ui-tabs li a {
     display: block;
     padding: 14px 20px 11px 20px;
-    font-size: 16px;
+    font-size: 1.6rem;
     color: #333;
     text-decoration: none;
     white-space: nowrap;
@@ -524,12 +523,12 @@ input.ui-input.invalid {
 
 /* ---- step indicator ---- */
 .ui-step-header {
-    min-height: 42px;
+    min-height: 4.2rem;
     margin-bottom: 18px;
 }
 
 .ui-step-label {
-    font-size: 15px;
+    font-size: 1.5rem;
     font-weight: bold;
     letter-spacing: 0.02em;
     text-transform: uppercase;
@@ -554,23 +553,23 @@ input.ui-input.invalid {
 .ui-tag {
     display: inline-flex;
     align-items: center;
-    padding: 2px 8px;
-    font-size: 12px;
+    padding: 0.2rem 0.8rem;
+    font-size: 1.2rem;
     font-weight: bold;
-    line-height: 16px;
+    line-height: 1.6rem;
     white-space: nowrap;
-    border-radius: 10px;
+    border-radius: 1rem;
 }
 
 /* icon in the round end: 12px icon in a 28px tag, so 8px gap to the left, top and bottom edge */
 .ui-tag-has-icon {
-    padding: 6px 12px 6px 8px;
-    border-radius: 14px;
+    padding: 0.6rem 1.2rem 0.6rem 0.8rem;
+    border-radius: 1.4rem;
 }
 
 .ui-tag-icon {
-    margin-right: 7px;
-    font-size: 12px;
+    margin-right: 0.7rem;
+    font-size: 1.2rem;
     line-height: 1;
 }
 
@@ -609,7 +608,7 @@ input.ui-input.invalid {
     overflow-y: auto;
     padding: 24px;
     color: #222;
-    font-size: 15px;
+    font-size: 1.5rem;
     line-height: 1.45;
     background-color: white;
     border-radius: 6px;
@@ -627,11 +626,11 @@ input.ui-input.invalid {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
-    margin-right: 12px;
+    width: 4rem;
+    height: 4rem;
+    margin-right: 1.2rem;
     border-radius: 50%;
-    font-size: 16px;
+    font-size: 1.6rem;
     color: #337ab7;
     background-color: #e7f1fb;
 }
@@ -644,7 +643,7 @@ input.ui-input.invalid {
 .ui-modal-title {
     flex: 1;
     margin: 0;
-    font-size: 20px;
+    font-size: 2rem;
     font-weight: bold;
     line-height: 1.3;
     letter-spacing: 0;
@@ -652,11 +651,11 @@ input.ui-input.invalid {
 
 .ui-modal-close {
     flex-shrink: 0;
-    width: 36px;
-    height: 36px;
+    width: 3.6rem;
+    height: 3.6rem;
     margin: 0 -8px 0 8px;
     padding: 0;
-    line-height: 36px;
+    line-height: 3.6rem;
     color: #666;
     background-color: transparent;
     border: none;
@@ -702,7 +701,7 @@ input.ui-input.invalid {
     max-width: calc(100vw - 32px);
     padding: 14px 44px 14px 16px;
     color: #222;
-    font-size: 15px;
+    font-size: 1.5rem;
     line-height: 1.45;
     background-color: white;
     border: 1px solid #d0d0d0;
@@ -722,7 +721,7 @@ input.ui-input.invalid {
 .ui-notification-icon {
     flex-shrink: 0;
     margin: 1px 12px 0 0;
-    font-size: 20px;
+    font-size: 2rem;
     color: #337ab7;
 }
 
@@ -757,11 +756,11 @@ input.ui-input.invalid {
     position: absolute;
     top: 8px;
     right: 8px;
-    width: 28px;
-    height: 28px;
+    width: 2.8rem;
+    height: 2.8rem;
     margin: 0;
     padding: 0;
-    line-height: 28px;
+    line-height: 2.8rem;
     color: #666;
     background-color: transparent;
     border: none;

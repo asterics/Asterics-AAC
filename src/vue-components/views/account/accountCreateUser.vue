@@ -448,7 +448,7 @@ export default {
 
 .account-wizard {
     color: #222;
-    font-size: 15px;
+    font-size: 1.5rem;
     line-height: 1.45;
 }
 </style>

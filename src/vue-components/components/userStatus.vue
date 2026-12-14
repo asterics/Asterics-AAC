@@ -77,12 +77,12 @@ export default {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 34px;
-    height: 34px;
+    width: 3.4rem;
+    height: 3.4rem;
     border-radius: 50%;
     background-color: #ececec;
     color: #555;
-    font-size: 15px;
+    font-size: 1.5rem;
 }
 
 .user-status-icon-cloud {
@@ -93,7 +93,7 @@ export default {
 .user-status-icon-warning {
     background-color: #fbeaea;
     color: #c9302c;
-    font-size: 14px;
+    font-size: 1.4rem;
 }
 
 .user-status-badge {
@@ -103,13 +103,13 @@ export default {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 16px;
-    height: 16px;
+    width: 1.6rem;
+    height: 1.6rem;
     border: 2px solid white;
     border-radius: 50%;
     background-color: #337ab7;
     color: white;
-    font-size: 7px;
+    font-size: 0.7rem;
 }
 
 .user-status-badge-DB_SYNC_STATE_SYNCED {
@@ -134,7 +134,7 @@ export default {
 .user-status-name {
     overflow: hidden;
     color: #222;
-    font-size: 14px;
+    font-size: 1.4rem;
     font-weight: bold;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -142,7 +142,7 @@ export default {
 
 .user-status-hint {
     color: #666;
-    font-size: 12px;
+    font-size: 1.2rem;
 }
 
 .user-status-hint-warning {
