@@ -63,6 +63,13 @@
     padding: var(--ui-page-space) clamp(8px, 7vw - 30px, 80px) 24px clamp(8px, 7vw - 30px, 80px);
 }
 
+@media (max-width: 850px) {
+    .ui-page {
+        padding-left: clamp(8px, 20.6vw - 95px, 80px);
+        padding-right: clamp(8px, 20.6vw - 95px, 80px);
+    }
+}
+
 /* max content width, centered, so content does not stretch on large screens */
 .ui-content {
     max-width: 1100px;
