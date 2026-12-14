@@ -59,12 +59,13 @@
 /* ---- layout helpers ---- */
 .ui-page {
     box-sizing: border-box;
-    padding: 45px 8rem 24px 8rem;
+    /* side padding shrinks with the screen: 80px on desktop, about 24px on tablets, 8px on phones */
+    padding: 45px clamp(8px, 7vw - 30px, 80px) 24px clamp(8px, 7vw - 30px, 80px);
 }
 
 @media (max-width: 549px) {
     .ui-page {
-        padding: 24px 16px;
+        padding-top: 24px;
     }
 }
 
@@ -325,6 +326,13 @@ input.ui-input.invalid {
     border-radius: 6px;
     background-color: white;
     transition: border-color 0.2s;
+}
+
+/* phones: more room for the content */
+@media (max-width: 549px) {
+    .ui-card {
+        padding: 16px;
+    }
 }
 
 .ui-card.selected {

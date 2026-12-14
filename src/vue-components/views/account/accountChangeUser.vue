@@ -64,21 +64,23 @@
                             </div>
                         </div>
                     </div>
-                    <div class="row ui-gutter-16 account-actions" ref="accountActions">
-                        <div class="col-12 col-xl-4 d-flex" v-for="action in userActions" :key="action.id">
-                            <ui-card
-                                class="flex-fill"
-                                :icon="action.icon"
-                                :icon-variant="action.iconVariant"
-                                :icon-badge="action.iconBadge"
-                                :title="$t(action.title)"
-                                actions-align="center"
-                            >
-                                <p class="ui-text mb-3">{{ $t(action.text) }}</p>
-                                <template #actions>
-                                    <ui-button ref="cardButtons" @click="action.run">{{ $t(action.label) }}</ui-button>
-                                </template>
-                            </ui-card>
+                    <div class="account-actions-container">
+                        <div class="row ui-gutter-16 account-actions" ref="accountActions">
+                            <div class="col-12 account-action-col d-flex" v-for="action in userActions" :key="action.id">
+                                <ui-card
+                                    class="flex-fill"
+                                    :icon="action.icon"
+                                    :icon-variant="action.iconVariant"
+                                    :icon-badge="action.iconBadge"
+                                    :title="$t(action.title)"
+                                    actions-align="center"
+                                >
+                                    <p class="ui-text mb-3">{{ $t(action.text) }}</p>
+                                    <template #actions>
+                                        <ui-button ref="cardButtons" @click="action.run">{{ $t(action.label) }}</ui-button>
+                                    </template>
+                                </ui-card>
+                            </div>
                         </div>
                     </div>
                     <!-- compact version of the cards while they are out of view (many users) -->
@@ -548,6 +550,29 @@
     .account-actions {
         margin-top: 16px;
         margin-bottom: 24px;
+    }
+    .account-actions-container {
+        container-type: inline-size;
+    }
+    @container (min-width: 480px) {
+        .account-action-col {
+            width: 33.3333%;
+        }
+    }
+    @container (min-width: 480px) and (max-width: 679px) {
+        .account-actions {
+            --bs-gutter-x: 8px;
+        }
+        .account-actions .ui-card {
+            padding: 16px 12px;
+        }
+        .account-actions .ui-btn {
+            height: auto;
+            min-height: 42px;
+            padding: 8px 12px;
+            line-height: 1.3;
+            white-space: normal;
+        }
     }
     .saved-user-row {
         gap: 16px;
