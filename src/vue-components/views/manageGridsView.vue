@@ -79,7 +79,7 @@
                 </div>
             </div>
 
-            <div v-if="currentTab === TABS.TAB_GLOBALGRID">
+            <div v-if="currentTab === TABS.TAB_GRIDSETTINGS">
                 <h1>{{ $t('globalGrid') }}</h1>
                 <p>{{ $t('aGlobalGridIsShownWithinEachOtherGridAndCan') }}</p>
                 <div class="srow">
@@ -91,9 +91,7 @@
                         <button :disabled="!metadata.globalGridActive" @click="resetGlobalGrid({confirm: true, reload: true})"><i class="fas fa-undo"/> <span>{{ $t('resetGlobalGridToDefault') }}</span></button>
                     </div>
                 </div>
-            </div>
-
-            <div v-if="currentTab === TABS.TAB_HOMEGRID">
+                
                 <h1>{{ $t('homeGrid') }}</h1>
                 <div class="srow mb-4">
                     <label class="three columns" for="selectHomeGrid">{{ $t('selectHomeGrid') }}</label>
@@ -172,8 +170,7 @@
 
     const TABS = {
         TAB_ALLGRIDS: 'allGrids',
-        TAB_GLOBALGRID: 'globalGrid',
-        TAB_HOMEGRID: 'homeGrid',
+        TAB_GRIDSETTINGS: 'gridSettings',
         TAB_BACKUPRESTORE: 'backupRestore'
     };
 
