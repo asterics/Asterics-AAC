@@ -494,7 +494,7 @@
   "cancelEditName": "отменить редактирование имени",
   "resetToDefaultGridset": "Сброс к сетке по умолчанию",
   "doYouReallyWantToResetConfig": "Do you really want to reset the configuration of the current user? This operation cannot be undone!",
-  "doYouReallyWantResetGlobalGrid": "Вы действительно хотите сбросить глобальную сетку до значений по умолчанию?",
+  "doYouReallyWantResetGlobalGrid": "Do you really want to reset the global grid to default?\n\nThe default global grid only contains a top row with the buttons \"Home\", \"Back\", the collected sentence, \"Speak\", \"Delete word\" and \"Clear\", and the area below it where your other grids are shown.\n\nYour current global grid will be replaced. This cannot be undone.",
   "detailsForGridX": "Подробности для сетки {0}",
   "connectXWithThisGrid": "Соедините \"{0}\" с этой сеткой",
   "exportBackupToFile": "Сохранить резервную копию в файл",
