@@ -176,7 +176,7 @@ Router.init = function (injectIdParam, initialHash) {
  * is active the task can't be finished, which leaves the WebAPK splash screen stuck forever (issue #415).
  * If the app setting "preventExitOnBack" is on, a buffer of history entries is kept below the current one, so "back"
  * doesn't leave the app. Without the setting the PWA behaves as usual.
- * shortcut: the buffer is refilled by touch/key only, 40+ "back" presses without any touch would still exit.
+ * shortcut: the buffer is refilled by touch/key only, 49+ "back" presses without any touch would still exit.
  */
 function keepHistoryEntryInPwa() {
     if (!window.navigation || !window.matchMedia || !window.matchMedia('(display-mode: standalone)').matches) {
@@ -188,8 +188,8 @@ function keepHistoryEntryInPwa() {
     });
     // Chrome skips history entries created without user activation (e.g. in a popstate handler), so the buffer is
     // refilled on every touch/key press. pointerup, not pointerdown: touch input only grants activation on release.
-    // 40 stays below Chrome's limit of 50 history entries.
-    const MIN_ENTRIES_BELOW = 40;
+    // 49 is the maximum, Chrome keeps at most 50 history entries.
+    const MIN_ENTRIES_BELOW = 49;
     const ensureEntriesBelow = () => {
         if (!enabled) {
             return;
