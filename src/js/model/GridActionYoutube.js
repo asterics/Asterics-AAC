@@ -11,6 +11,7 @@ class GridActionYoutube extends Model({
     data: [String], // video link / playlist link / search query / channel link -> depending on "playType"
     stepSeconds: [Number],
     stepVolume: [Number],
+    fullscreenTimeoutSeconds: [Number],
     showCC: [Boolean],
     playMuted: [Boolean],
     performAfterNav: [Boolean]
