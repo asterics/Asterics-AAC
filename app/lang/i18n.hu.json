@@ -494,7 +494,7 @@
   "cancelEditName": "név szerkesztés megszakítása",
   "resetToDefaultGridset": "Alapértelmezett tábla visszaállítása",
   "doYouReallyWantToResetConfig": "Biztosan vissza szeretné állítani az aktuális felhasználó beállításait? Ez a művelet nem vonható vissza!",
-  "doYouReallyWantResetGlobalGrid": "Biztosan alaphelyzetbe állítod a rögzített kártyákat?",
+  "doYouReallyWantResetGlobalGrid": "Do you really want to reset the global grid to default?\n\nThe default global grid only contains a top row with the buttons \"Home\", \"Back\", the collected sentence, \"Speak\", \"Delete word\" and \"Clear\", and the area below it where your other grids are shown.\n\nYour current global grid will be replaced. This cannot be undone.",
   "detailsForGridX": "{0} tábla részletei",
   "connectXWithThisGrid": "\"{0}\" csatolása ehez a táblához",
   "exportBackupToFile": "Biztonsági mentés fileba",
