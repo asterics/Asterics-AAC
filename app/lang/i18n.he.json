@@ -494,7 +494,7 @@
   "cancelEditName": "בטל עריכת שם",
   "resetToDefaultGridset": "אפס לברירת המחדש של הלוח",
   "doYouReallyWantToResetConfig": "Do you really want to reset the configuration of the current user? This operation cannot be undone!",
-  "doYouReallyWantResetGlobalGrid": "האם באמת תרצו לאפס את הלוח הכללי לברירת המחדל?",
+  "doYouReallyWantResetGlobalGrid": "Do you really want to reset the global grid to default?\n\nThe default global grid only contains a top row with the buttons \"Home\", \"Back\", the collected sentence, \"Speak\", \"Delete word\" and \"Clear\", and the area below it where your other grids are shown.\n\nYour current global grid will be replaced. This cannot be undone.",
   "detailsForGridX": "פרטים ללוח {0}",
   "connectXWithThisGrid": "חבר \"{0}\" ללוח זה",
   "exportBackupToFile": "ייצא את הגיבוי לקובץ",
