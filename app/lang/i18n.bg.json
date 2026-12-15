@@ -494,7 +494,7 @@
   "cancelEditName": "Отказ на редактирането на име",
   "resetToDefaultGridset": "Нулиране към решетъчната мрежа по подразбиране",
   "doYouReallyWantToResetConfig": "Do you really want to reset the configuration of the current user? This operation cannot be undone!",
-  "doYouReallyWantResetGlobalGrid": "Наистина ли искате да нулирате глобалната решетка?",
+  "doYouReallyWantResetGlobalGrid": "Do you really want to reset the global grid to default?\n\nThe default global grid only contains a top row with the buttons \"Home\", \"Back\", the collected sentence, \"Speak\", \"Delete word\" and \"Clear\", and the area below it where your other grids are shown.\n\nYour current global grid will be replaced. This cannot be undone.",
   "detailsForGridX": "Детайли за решетка {0}",
   "connectXWithThisGrid": "Свързване на \"{0}\" с тази решетка",
   "exportBackupToFile": "Експортиране на резервно кипие във файл",
