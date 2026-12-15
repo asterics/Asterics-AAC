@@ -494,7 +494,7 @@
   "cancelEditName": "cancelar a edición do nome",
   "resetToDefaultGridset": "Restablecer taboleiros por defecto",
   "doYouReallyWantToResetConfig": "Quere restablecer a configuración do usuario actual? Esta operación non se pode desfacer!",
-  "doYouReallyWantResetGlobalGrid": "Realmente desexa restablecer o taboleiro global por defecto?",
+  "doYouReallyWantResetGlobalGrid": "Do you really want to reset the global grid to default?\n\nThe default global grid only contains a top row with the buttons \"Home\", \"Back\", the collected sentence, \"Speak\", \"Delete word\" and \"Clear\", and the area below it where your other grids are shown.\n\nYour current global grid will be replaced. This cannot be undone.",
   "detailsForGridX": "Detalles do taboleiro {0}",
   "connectXWithThisGrid": "Enlazar \"{0}\" con este taboleiro",
   "exportBackupToFile": "Exportar copia de seguridade",
