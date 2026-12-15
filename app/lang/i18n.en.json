@@ -222,6 +222,7 @@
   "saveGridsToPdfGrids": "Save grids to PDF",
   "selectGrid": "Select grid",
   "allGrids": "All grids",
+  "globalAndHomeGrid": "Global / Home Grid",
   "exportAllChildGrids": "Export all child grids",
   "grids": "grids",
   "insertLinksBetweenPages": "Insert links between pages",

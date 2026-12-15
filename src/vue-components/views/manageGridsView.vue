@@ -79,7 +79,7 @@
                 </div>
             </div>
 
-            <div v-if="currentTab === TABS.TAB_GRIDSETTINGS">
+            <div v-if="currentTab === TABS.TAB_GLOBALANDHOMEGRID">
                 <h1>{{ $t('globalGrid') }}</h1>
                 <p>{{ $t('aGlobalGridIsShownWithinEachOtherGridAndCan') }}</p>
                 <div class="srow">
@@ -170,7 +170,7 @@
 
     const TABS = {
         TAB_ALLGRIDS: 'allGrids',
-        TAB_GRIDSETTINGS: 'gridSettings',
+        TAB_GLOBALANDHOMEGRID: 'globalAndHomeGrid',
         TAB_BACKUPRESTORE: 'backupRestore'
     };
 
