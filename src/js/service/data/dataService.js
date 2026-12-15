@@ -707,11 +707,7 @@ dataService.importData = async function (data, options) {
 
     if (options.importUserSettings) {
         importData.metadata = Object.assign(await dataService.getMetadata(), importData.metadata);
-    } else if (
-        options.resetBeforeImport &&
-        importData.metadata &&
-        (importData.metadata.globalGridId || importData.metadata.lastOpenedGridId)
-    ) {
+    } else {
         let existingMetadata = await dataService.getMetadata();
         existingMetadata.globalGridId = importData.metadata.globalGridId;
         existingMetadata.lastOpenedGridId = importData.metadata.lastOpenedGridId;
