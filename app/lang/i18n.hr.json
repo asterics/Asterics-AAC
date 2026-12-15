@@ -494,7 +494,7 @@
   "cancelEditName": "otkaži uređivanje imena",
   "resetToDefaultGridset": "Vrati na zadanu ploču",
   "doYouReallyWantToResetConfig": "Do you really want to reset the configuration of the current user? This operation cannot be undone!",
-  "doYouReallyWantResetGlobalGrid": "Želite li stvarno vratiti globalnu ploču na zadano?",
+  "doYouReallyWantResetGlobalGrid": "Do you really want to reset the global grid to default?\n\nThe default global grid only contains a top row with the buttons \"Home\", \"Back\", the collected sentence, \"Speak\", \"Delete word\" and \"Clear\", and the area below it where your other grids are shown.\n\nYour current global grid will be replaced. This cannot be undone.",
   "detailsForGridX": "Pojedinosti za ploču {0}",
   "connectXWithThisGrid": "Povežite \"{0}\" s ovom pločom",
   "exportBackupToFile": "Spremi sigurnosnu kopiju u datoteku",

@@ -494,7 +494,7 @@
   "cancelEditName": "izenaren edizioa ezeztatu",
   "resetToDefaultGridset": "Lehenetsitako taulak berrezarri",
   "doYouReallyWantToResetConfig": "Do you really want to reset the configuration of the current user? This operation cannot be undone!",
-  "doYouReallyWantResetGlobalGrid": "Taula orokorra berrezarri nahi duzu benetan?",
+  "doYouReallyWantResetGlobalGrid": "Do you really want to reset the global grid to default?\n\nThe default global grid only contains a top row with the buttons \"Home\", \"Back\", the collected sentence, \"Speak\", \"Delete word\" and \"Clear\", and the area below it where your other grids are shown.\n\nYour current global grid will be replaced. This cannot be undone.",
   "detailsForGridX": "{0} taularen xehetasunak",
   "connectXWithThisGrid": "Lotu \"{0}\" taula honekin",
   "exportBackupToFile": "Segurtasun-kopia fitxategian gorde",

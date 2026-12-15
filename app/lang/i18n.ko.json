@@ -494,7 +494,7 @@
   "cancelEditName": "이름 편집 취소",
   "resetToDefaultGridset": "기본 그리드셋으로 재설정",
   "doYouReallyWantToResetConfig": "Do you really want to reset the configuration of the current user? This operation cannot be undone!",
-  "doYouReallyWantResetGlobalGrid": "Do you really want to reset the global grid to default?",
+  "doYouReallyWantResetGlobalGrid": "Do you really want to reset the global grid to default?\n\nThe default global grid only contains a top row with the buttons \"Home\", \"Back\", the collected sentence, \"Speak\", \"Delete word\" and \"Clear\", and the area below it where your other grids are shown.\n\nYour current global grid will be replaced. This cannot be undone.",
   "detailsForGridX": "그리드 {0} 에 대한 세부 정보",
   "connectXWithThisGrid": "이 그리드와 \"{0}\" 연결",
   "exportBackupToFile": "백업파일 저장하기",
