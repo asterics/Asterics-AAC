@@ -494,7 +494,7 @@
   "cancelEditName": "Name bearbeiten abbrechen",
   "resetToDefaultGridset": "Zurücksetzen auf Standard-Gridset",
   "doYouReallyWantToResetConfig": "Möchten Sie die Konfiguration des aktuellen Benutzers wirklich zurücksetzen? Dieser Vorgang kann nicht rückgängig gemacht werden!",
-  "doYouReallyWantResetGlobalGrid": "Möchten Sie das globale Grid wirklich zurücksetzen?",
+  "doYouReallyWantResetGlobalGrid": "Do you really want to reset the global grid to default?\n\nThe default global grid only contains a top row with the buttons \"Home\", \"Back\", the collected sentence, \"Speak\", \"Delete word\" and \"Clear\", and the area below it where your other grids are shown.\n\nYour current global grid will be replaced. This cannot be undone.",
   "detailsForGridX": "Details für Grid {0}",
   "connectXWithThisGrid": "Verbinde \"{0}\" mit diesem Grid",
   "exportBackupToFile": "Backup als Datei speichern",
