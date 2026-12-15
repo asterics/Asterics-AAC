@@ -3,81 +3,83 @@
         <div style="display: none">
             <input type="file" id="inputFileBackup" @change="importBackupFromFile" accept=".grd, .obf, .obz, .txt, .json, .zip, application/json, application/zip, application/octet-stream, application/x-zip-compressed, multipart/x-zip"/>
         </div>
-        <header-icon full-header="true" v-show="graphList && graphList.length === 0"></header-icon>
-        <header class="srow header" role="toolbar" v-show="graphList && graphList.length > 0">
-            <header-icon></header-icon>
-            <button tabindex="32" id="moreButton" :aria-label="$t('more')" class="small"><i class="fas fa-ellipsis-v"></i> <span class="hide-mobile">{{ $t('more') }}</span></button>
-            <button tabindex="31" @click="addGrid()" class="spaced hide-mobile small"><i class="fas fa-plus"/> <span>{{ $t('newGrid') }}</span></button>
-        </header>
         <div class="srow content text-content" v-if="showLoading || grids === null">
             <div class="grid-container grid-mask">
                 <i class="fas fa-4x fa-spinner fa-spin" style="position: relative;"/>
             </div>
         </div>
+        <div v-if="graphList && graphList.length > 0  && !showLoading">
+            <nav-tabs v-model="currentTab" :tab-labels="Object.values(TABS)"/>
+        </div>
         <div class="srow content text-content" v-if="graphList && graphList.length > 0  && !showLoading">
-            <div v-if="selectedGraphElement">
-                <h1>{{headerDetails}}</h1>
-                <div class="srow">
-                    <div class="five columns">
-                        <img :src="selectedGraphElement.grid.thumbnail ? selectedGraphElement.grid.thumbnail.data : imageUtil.getEmptyImage()" style="height: 150px; max-width: 100%; border: 1px solid lightgray"/>
+            <div v-if="currentTab === TABS.TAB_ALLGRIDS">
+                <div v-if="selectedGraphElement">
+                    <h1>{{headerDetails}}</h1>
+                    <div class="srow">
+                        <div class="five columns">
+                            <img :src="selectedGraphElement.grid.thumbnail ? selectedGraphElement.grid.thumbnail.data : imageUtil.getEmptyImage()" style="height: 150px; max-width: 100%; border: 1px solid lightgray"/>
+                        </div>
+                        <div class="five columns" style="margin-bottom: 1.5em">
+                            <label for="gridName" style="display: block">{{ $t('nameOfGrid') }}</label>
+                            <input id="gridName" type="text" v-model="newLabel[currentLanguage]" maxlength="25" style="width: 77%"/>
+                            <button @click="saveGridLabel" :disabled="isLabelDuplicate(newLabel[currentLanguage])" :title="$t('saveName')" style="width: 17%; padding: 0 1%"><i class="fas fa-check"/></button>
+                            <button @click="addGrid()" class="hide-mobile small"><i class="fas fa-plus"/> <span>{{ $t('newGrid') }}</span></button>
+                        </div>
                     </div>
-                    <div class="five columns" style="margin-bottom: 1.5em">
-                        <label for="gridName" style="display: block">{{ $t('nameOfGrid') }}</label>
-                        <input id="gridName" type="text" v-model="newLabel[currentLanguage]" maxlength="25" style="width: 77%"/>
-                        <button @click="saveGridLabel" :disabled="isLabelDuplicate(newLabel[currentLanguage])" :title="$t('saveName')" style="width: 17%; padding: 0 1%"><i class="fas fa-check"/></button>
+                    <div class="srow" style="margin-bottom: 0.5em">
+                        <label for="actionGroup">{{ $t('actions') }}</label>
+                    </div>
+                    <div id="actionGroup" class="action-buttons">
+                        <div style="display: flex">
+                            <button @click="show(selectedGraphElement.grid.id)" :aria-label="$t('show')"><i class="far fa-eye"/> <span class="hide-mobile">{{ $t('show') }}</span></button>
+                            <button @click="edit(selectedGraphElement.grid.id)" :aria-label="$t('edit')"><i class="far fa-edit"/> <span class="hide-mobile">{{ $t('edit') }}</span></button>
+                            <button @click="clone(selectedGraphElement.grid.id)" :aria-label="$t('clone')"><i class="far fa-clone"/> <span class="hide-mobile">{{ $t('clone') }}</span></button>
+                            <button @click="deleteGrid(selectedGraphElement.grid.id)" :aria-label="$t('delete')"><i class="far fa-trash-alt"/> <span class="hide-mobile">{{ $t('delete') }}</span></button>
+                            <button @click="exportCustom(selectedGraphElement.grid.id)" :aria-label="$t('export')"><i class="fas fa-file-export"/> <span class="hide-mobile">{{ $t('export') }}</span></button>
+                            <button @click="exportToPdf(selectedGraphElement.grid.id)" :aria-label="$t('saveAsPdf')"><i class="far fa-file-pdf"/> <span class="hide-mobile">{{ $t('saveAsPdf') }}</span></button>
+                        </div>
                     </div>
                 </div>
-                <div class="srow" style="margin-bottom: 0.5em">
-                    <label for="actionGroup">{{ $t('actions') }}</label>
-                </div>
-                <div id="actionGroup" class="action-buttons">
-                    <div style="display: flex">
-                        <button @click="show(selectedGraphElement.grid.id)" :aria-label="$t('show')"><i class="far fa-eye"/> <span class="hide-mobile">{{ $t('show') }}</span></button>
-                        <button @click="edit(selectedGraphElement.grid.id)" :aria-label="$t('edit')"><i class="far fa-edit"/> <span class="hide-mobile">{{ $t('edit') }}</span></button>
-                        <button @click="clone(selectedGraphElement.grid.id)" :aria-label="$t('clone')"><i class="far fa-clone"/> <span class="hide-mobile">{{ $t('clone') }}</span></button>
-                        <button @click="deleteGrid(selectedGraphElement.grid.id)" :aria-label="$t('delete')"><i class="far fa-trash-alt"/> <span class="hide-mobile">{{ $t('delete') }}</span></button>
-                        <button @click="exportCustom(selectedGraphElement.grid.id)" :aria-label="$t('export')"><i class="fas fa-file-export"/> <span class="hide-mobile">{{ $t('export') }}</span></button>
-                        <button @click="exportToPdf(selectedGraphElement.grid.id)" :aria-label="$t('saveAsPdf')"><i class="far fa-file-pdf"/> <span class="hide-mobile">{{ $t('saveAsPdf') }}</span></button>
+
+                <div>
+                    <h1>{{ $t('gridList') }}</h1>
+                    <div class="srow" v-show="graphList.length > 0" style="margin-bottom: 1em">
+                        <label for="selectMode" class="three columns">{{ $t('gridsToShow') }}</label>
+                        <select id="selectMode" class="four columns" v-model="selectValue" @change="reinitContextMenu">
+                            <option :value="SELECT_VALUES.ALL_GRIDS">{{ $t('allGrids') }}</option>
+                            <option :value="SELECT_VALUES.CONNECTED_GRIDS" v-if="selectedGraphElement">{{connectedGridsOptionLabel}}</option>
+                            <option :value="SELECT_VALUES.NOT_REACHABLE_GRIDS" >{{ $t('notReachableGrids') }}</option>
+                        </select>
+                    </div>
+                    <div class="srow" v-show="graphList.length > 0" style="margin-bottom: 1.5em">
+                        <label for="selectOrder" class="three columns">{{ $t('sortGridsBy') }}</label>
+                        <select id="selectOrder" class="four columns" v-model="orderValue" @change="orderChanged">
+                            <option :value="ORDER_VALUES.ALPHABET">{{ $t('labelAlphabetically') }}</option>
+                            <option :value="ORDER_VALUES.CONNECTION_COUNT" v-if="selectedGraphElement">{{ $t('numberOfConnections') }}</option>
+                        </select>
+                        <span class="three columns">{{graphElemsToShow.length}} <span>{{ $t('elements') }}</span></span>
+                    </div>
+                    <div class="srow" v-if="graphList && graphList.length > 0">
+                        <button @click="updateAllThumbnails"><span class="fas fa-images"></span> {{ $t('updateAllGridThumbnails') }}</button>
+                    </div>
+                    <div class="srow">
+                        <ul>
+                            <li v-for="elem in graphElemsToShow" style="display: inline-block; margin-right: 2em; margin-bottom: 1.5em; position: relative; max-width: 290px;">
+                                <a href="javascript:;" @click="setSelectedGraphElement(elem)" style="text-decoration: none;">
+                                    <div style="width: 100%; border: 1px solid lightgray" :title="i18nService.getTranslation(elem.grid.label)">
+                                        <div style="white-space: nowrap; text-overflow: ellipsis; overflow: hidden; padding-left: 0.25em;">{{elem.grid.label | extractTranslation}}</div>
+                                        <img :src="elem.grid.thumbnail ? elem.grid.thumbnail.data : imageUtil.getEmptyImage()" style="height: 150px; max-width: 100%;"/>
+                                    </div>
+                                </a>
+                                <button class="gridOptions" :data-grid-id="elem.grid.id" :title="$t('more')" style="position: absolute; bottom: 3px; right: 0; padding: 0 20px; margin: 0"><i class="fas fa-ellipsis-v"></i></button>
+                            </li>
+                            <li v-show="graphElemsToShow.length === 0"><span>{{ $t('noGrids') }}</span></li>
+                        </ul>
                     </div>
                 </div>
             </div>
 
-            <div>
-                <h1>{{ $t('gridList') }}</h1>
-                <div class="srow" v-show="graphList.length > 0" style="margin-bottom: 1em">
-                    <label for="selectMode" class="three columns">{{ $t('gridsToShow') }}</label>
-                    <select id="selectMode" class="four columns" v-model="selectValue" @change="reinitContextMenu">
-                        <option :value="SELECT_VALUES.ALL_GRIDS">{{ $t('allGrids') }}</option>
-                        <option :value="SELECT_VALUES.CONNECTED_GRIDS" v-if="selectedGraphElement">{{connectedGridsOptionLabel}}</option>
-                        <option :value="SELECT_VALUES.NOT_REACHABLE_GRIDS" >{{ $t('notReachableGrids') }}</option>
-                    </select>
-                </div>
-                <div class="srow" v-show="graphList.length > 0" style="margin-bottom: 1.5em">
-                    <label for="selectOrder" class="three columns">{{ $t('sortGridsBy') }}</label>
-                    <select id="selectOrder" class="four columns" v-model="orderValue" @change="orderChanged">
-                        <option :value="ORDER_VALUES.ALPHABET">{{ $t('labelAlphabetically') }}</option>
-                        <option :value="ORDER_VALUES.CONNECTION_COUNT" v-if="selectedGraphElement">{{ $t('numberOfConnections') }}</option>
-                    </select>
-                    <span class="three columns">{{graphElemsToShow.length}} <span>{{ $t('elements') }}</span></span>
-                </div>
-                <div class="srow">
-                    <ul>
-                        <li v-for="elem in graphElemsToShow" style="display: inline-block; margin-right: 2em; margin-bottom: 1.5em; position: relative; max-width: 290px;">
-                            <a href="javascript:;" @click="setSelectedGraphElement(elem)" style="text-decoration: none;">
-                                <div style="width: 100%; border: 1px solid lightgray" :title="i18nService.getTranslation(elem.grid.label)">
-                                    <div style="white-space: nowrap; text-overflow: ellipsis; overflow: hidden; padding-left: 0.25em;">{{elem.grid.label | extractTranslation}}</div>
-                                    <img :src="elem.grid.thumbnail ? elem.grid.thumbnail.data : imageUtil.getEmptyImage()" style="height: 150px; max-width: 100%;"/>
-                                </div>
-                            </a>
-                            <button class="gridOptions" :data-grid-id="elem.grid.id" :title="$t('more')" style="position: absolute; bottom: 3px; right: 0; padding: 0 20px; margin: 0"><i class="fas fa-ellipsis-v"></i></button>
-                        </li>
-                        <li v-show="graphElemsToShow.length === 0"><span>{{ $t('noGrids') }}</span></li>
-                    </ul>
-                </div>
-                <div class="srow" v-if="graphList && graphList.length > 0">
-                    <button @click="updateAllThumbnails"><span class="fas fa-images"></span> {{ $t('updateAllGridThumbnails') }}</button>
-                </div>
-
+            <div v-if="currentTab === TABS.TAB_GLOBALANDHOMEGRID">
                 <h1>{{ $t('globalGrid') }}</h1>
                 <p>{{ $t('aGlobalGridIsShownWithinEachOtherGridAndCan') }}</p>
                 <div class="srow">
@@ -89,6 +91,7 @@
                         <button :disabled="!metadata.globalGridActive" @click="resetGlobalGrid({confirm: true, reload: true})"><i class="fas fa-undo"/> <span>{{ $t('resetGlobalGridToDefault') }}</span></button>
                     </div>
                 </div>
+                
                 <h1>{{ $t('homeGrid') }}</h1>
                 <div class="srow mb-4">
                     <label class="three columns" for="selectHomeGrid">{{ $t('selectHomeGrid') }}</label>
@@ -100,6 +103,32 @@
                 <div class="srow">
                     <input id="toHomeAfterSelect" type="checkbox" v-model="metadata.toHomeAfterSelect" @change="homeGridChanged"/>
                     <label for="toHomeAfterSelect">{{ $t('navigateToHomeGridAfterSelectingAnElement') }}</label>
+                </div>
+            </div>
+            
+            <div v-if="currentTab === TABS.TAB_BACKUPRESTORE">
+                <h1>{{ $t('save') }}</h1>
+                <div class="srow">
+                    <button @click="exportBackup()"><i class="fas fa-download"/> {{ $t('exportBackupToFile') }}</button>
+                </div>
+                <div class="srow">
+                    <button @click="exportCustom()"><i class="fas fa-file-export"/> {{ $t('saveCustomDataToFile') }}</button>
+                </div>
+                <div class="srow">
+                    <button @click="pdfModal.show = true"><i class="far fa-file-pdf"/> {{ $t('saveGridsToPdfGrids') }}</button>
+                </div>
+
+                <h1>{{ $t('restore') }}</h1>
+                <div class="srow">
+                    <button @click="importBackup()"><i class="fas fa-upload"/> {{ $t('restoreBackupFromFile') }}</button>
+                </div>
+                <div class="srow">
+                    <button @click="importModal.show = true"><i class="fas fa-file-import"/> {{ $t('importCustomDataFromFile') }}</button>
+                </div>
+
+                <h1>{{ $t('reset') }}</h1>
+                <div class="srow">
+                    <button @click="resetData()"><i class="fas fa-minus-circle"/> {{ $t('resetToDefaultConfig') }}</button>
                 </div>
             </div>
         </div>
@@ -121,7 +150,6 @@
     import {modelUtil} from "../../js/util/modelUtil";
     import {i18nService} from "../../js/service/i18nService";
     import {constants} from "../../js/util/constants";
-    import HeaderIcon from '../../vue-components/components/headerIcon.vue'
     import {gridUtil} from "../../js/util/gridUtil";
     import {messageUtil} from "../../js/util/messageUtil";
     import Accordion from "../components/accordion.vue";
@@ -138,9 +166,15 @@
     import {GridActionNavigate} from "../../js/model/GridActionNavigate.js";
     import { urlParamService } from '../../js/service/urlParamService';
     import { GridImage } from '../../js/model/GridImage';
+    import NavTabs from '../components/nav-tabs.vue';
+
+    const TABS = {
+        TAB_ALLGRIDS: 'allGrids',
+        TAB_GLOBALANDHOMEGRID: 'globalAndHomeGrid',
+        TAB_BACKUPRESTORE: 'backupRestore'
+    };
 
     let ORDER_MODE_KEY = "AG_ALLGRIDS_ORDER_MODE_KEY";
-    let SELECTOR_CONTEXTMENU = '#moreButton';
     let SELECT_VALUES = {
         CONNECTED_GRIDS: 'CONNECTED_GRIDS',
         NOT_REACHABLE_GRIDS: 'NOT_REACHABLE_GRIDS',
@@ -154,10 +188,12 @@
     let vueApp = null;
     let vueConfig = {
         components: {
-            NoGridsPage, ImportModal, ExportModal, ExportPdfModal, GridLinkModal, Accordion, HeaderIcon},
+            NoGridsPage, ImportModal, ExportModal, ExportPdfModal, GridLinkModal, Accordion, NavTabs},
         data() {
             return {
                 metadata: null,
+                TABS: TABS,
+                currentTab: TABS.TAB_ALLGRIDS,
                 grids: null,
                 graphList: [],
                 selectedGraphElement: null,
@@ -195,6 +231,7 @@
             setSelectedGraphElement(element, dontScroll) {
                 if (!element) return;
                 this.selectedGraphElement = element;
+                this.currentTab = TABS.TAB_ALLGRIDS;
                 this.newLabel = JSON.parse(JSON.stringify(this.selectedGraphElement.grid.label));
                 this.reinitContextMenu();
                 this.metadata.lastOpenedGridId = element.grid.id;
@@ -205,7 +242,6 @@
             },
             reinitContextMenu() {
                 initGridOptions();
-                initContextmenu();
             },
             orderChanged() {
                 localStorageService.save(ORDER_MODE_KEY, this.orderValue);
@@ -634,93 +670,6 @@
                 case "CONTEXT_EXPORT_PDF":
                     vueApp.exportToPdf(gridId);
                     break;
-            }
-        }
-    }
-
-    function initContextmenu() {
-        //see https://swisnl.github.io/jQuery-contextMenu/demo.html
-
-        var CONTEXT_NEW = "CONTEXT_NEW";
-        var CONTEXT_EXPORT = "CONTEXT_EXPORT";
-        var CONTEXT_EXPORT_CUSTOM = "CONTEXT_EXPORT_CUSTOM";
-        var CONTEXT_IMPORT = "CONTEXT_IMPORT";
-        var CONTEXT_IMPORT_BACKUP = "CONTEXT_IMPORT_BACKUP";
-        var CONTEXT_EXPORT_PDF_MODAL = "CONTEXT_EXPORT_PDF_MODAL";
-        var CONTEXT_RESET = "CONTEXT_RESET";
-
-        let noGrids = (() => vueApp.grids.length === 0);
-        var itemsMoreMenu = {
-            CONTEXT_NEW: {name: i18nService.t('newGrid'), icon: "fas fa-plus"},
-            SEP1: "---------",
-            CONTEXT_EXPORT: {
-                name: i18nService.t('exportBackupToFile'),
-                icon: "fas fa-download",
-                disabled: noGrids
-            },
-            CONTEXT_EXPORT_CUSTOM: {
-                name: i18nService.t('saveCustomDataToFile'),
-                icon: "fas fa-file-export",
-                disabled: noGrids
-            },
-            CONTEXT_EXPORT_PDF_MODAL: {
-                name: i18nService.t('saveGridsToPdfGrids'),
-                icon: "far fa-file-pdf",
-                disabled: noGrids
-            },
-            SEP2: "---------",
-            CONTEXT_IMPORT_BACKUP: {
-                name: i18nService.t('restoreBackupFromFile'),
-                icon: "fas fa-upload"
-            },
-            CONTEXT_IMPORT: {
-                name: i18nService.t('importCustomDataFromFile'),
-                icon: "fas fa-file-import"
-            },
-            SEP3: "---------",
-            CONTEXT_RESET: {name: i18nService.t('resetToDefaultConfig'), icon: "fas fa-minus-circle", disabled: noGrids},
-        };
-
-        $.contextMenu({
-            selector: SELECTOR_CONTEXTMENU,
-            callback: function (key, options) {
-                handleContextMenu(key);
-            },
-            trigger: 'left',
-            items: itemsMoreMenu,
-            zIndex: 10
-        });
-
-        function handleContextMenu(key, elementId) {
-            switch (key) {
-                case CONTEXT_NEW: {
-                    vueApp.addGrid();
-                    break;
-                }
-                case CONTEXT_IMPORT: {
-                    vueApp.importModal.show = true;
-                    break;
-                }
-                case CONTEXT_IMPORT_BACKUP: {
-                    vueApp.importBackup();
-                    break;
-                }
-                case CONTEXT_EXPORT_PDF_MODAL: {
-                    vueApp.pdfModal.show = true;
-                    break;
-                }
-                case CONTEXT_EXPORT: {
-                    vueApp.exportBackup();
-                    break;
-                }
-                case CONTEXT_EXPORT_CUSTOM: {
-                    vueApp.exportCustom();
-                    break;
-                }
-                case CONTEXT_RESET: {
-                    vueApp.resetData();
-                    break;
-                }
             }
         }
     }

@@ -8,9 +8,7 @@ import { helpService } from './service/helpService';
 import ManageGridsView from '../vue-components/views/manageGridsView.vue';
 import GridEditView from '../vue-components/views/gridEditView.vue';
 import GridView from '../vue-components/views/gridView.vue';
-import LoginView from '../vue-components/views/loginView.vue';
-import RegisterView from '../vue-components/views/registerView.vue';
-import AddOfflineView from '../vue-components/views/addOfflineView.vue';
+import AccountView from '../vue-components/views/accountView.vue';
 import WelcomeView from '../vue-components/views/welcomeView.vue';
 import AboutView from '../vue-components/views/aboutView.vue';
 import DictionariesView from '../vue-components/views/dictionariesView.vue';
@@ -22,7 +20,7 @@ import HelpView from '../vue-components/views/helpView.vue';
 import { constants } from './util/constants.js';
 import { urlParamService } from './service/urlParamService';
 
-let NO_DB_VIEWS = ['#login', '#register', '#welcome', '#add', '#about', '#help', '#outdated'];
+let NO_DB_VIEWS = ['#login', '#welcome', '#account', '#account/online', '#account/offline', '#about', '#help', '#outdated'];
 
 let Router = {};
 let navigoInstance = null;
@@ -93,15 +91,16 @@ Router.init = function (injectIdParam, initialHash) {
         },
         login: function () {
             helpService.setHelpLocation('02_navigation', '#change-user-view');
-            loadVueView(LoginView);
+            loadVueView(AccountView, { tab: 'TAB_CHANGE_USER' }, '#account');
         },
-        register: function () {
-            helpService.setHelpLocation('06_users', '#online-users');
-            loadVueView(RegisterView);
+        account: function () {
+            helpService.setHelpLocation('02_navigation', '#change-user-view');
+            loadVueView(AccountView);
         },
-        add: function () {
-            helpService.setHelpLocation('06_users', '#offline-users');
-            loadVueView(AddOfflineView);
+        'account/:type': function (params) {
+            let offline = params.type === 'offline';
+            helpService.setHelpLocation('06_users', offline ? '#offline-users' : '#online-users');
+            loadVueView(AccountView, { tab: 'TAB_CREATE_USER', createType: offline ? 'offline' : 'online' }, '#account');
         },
         welcome: function () {
             helpService.setHelpLocationIndex();
@@ -199,12 +198,13 @@ Router.toMain = function () {
     Router.to('#main' + '?date=' + new Date().getTime());
 };
 
-Router.toRegister = function () {
-    Router.to('#register');
+// type: 'online' | 'offline'
+Router.toCreateUser = function (type = 'online') {
+    Router.to('#account/' + (type === 'offline' ? 'offline' : 'online'));
 };
 
-Router.toAddOffline = function () {
-    Router.to('#add');
+Router.toAccountWizard = function () {
+    Router.to('#account');
 };
 
 Router.toAbout = function () {

@@ -32,13 +32,15 @@ Figure 1 highlights the Vue.js components that are used for the main view:
 The used Vue components can be found in the folder [src/vue-components](https://github.com/asterics/Asterics-AAC/tree/master/src/vue-components) which contains the following folders:
 * **components**: generic components that can be used in various places across the application, for instance:
     * **accordion.vue**: accordion component showing some collapsable content
-    * **comparisonComponent.vue**: accordion component showing a comparison between online and offline users (information only)
     * **headerIcon.vue**: component used in the header of different views which shows a hamburger menu and the Asterics AAC logo
     * **inputEventList.vue**: subcomponent for input options, see folder `vue-components/modals/input`.
     * **media-list.vue**: a generic list of media elements, used for web-radios and podcasts
-    * **nav-tabs.vue**: a generic component for navigation tabs, used in modal for editing elements and in settings
+    * **nav-tabs.vue**: a generic component for navigation tabs, used in modal for editing elements, in settings, in the Matrix messenger modal and in "User-Konto verwalten" (styles: `.ui-tabs` in `app/css/ui.css`)
     * **notificationBar.vue**: notification bubble at the bottom right, used for app notifications
     * **searchBar.vue**: generic search bar, used in various places
+    * **ui-button.vue**: button in the style of `app/css/ui.css`, e.g. `<ui-button variant="secondary" small>`. Props: `variant` (`primary` default, `secondary`, `danger`), `small`, `icon-only`, `type` (default `button`)
+    * **ui-input.vue**: text/password input in the style of `app/css/ui.css`, supports `v-model` (incl. `.trim`); all other attributes and events are passed to the `<input>`
+    * **ui-modal.vue**: generic dialog in the style of `app/css/ui.css`
 * **grid-display**: components that use components of library `vue-css-grid-layout` for the context of Asterics AAC:
   * **appGridDisplay.vue**: component representing a whole grid containing several elements
   * **appGridElement.vue**: component representing a generic single grid element
@@ -51,13 +53,11 @@ The used Vue components can be found in the folder [src/vue-components](https://
     * **input**: folder for all modals about input options, see chapter [Input Options](../documentation_user/09_input-options.md) in user documentation
 * **views**: contains different views which are rendered into the component placeholder described in [component structure](04_vuejs.md#component-structure):
     * **aboutView.vue**: view containing general information about Asterics AAC
-    * **addOfflineView.vue**: see [Offline users](../documentation_user/03_basic_setup.md#offline-users)
+    * **accountView.vue**: "User-Konto verwalten" with the tabs `account/accountChangeUser.vue` (log in / change user, see [Change user view](../documentation_user/04_navigation-overview.md#change-user)) and `account/accountCreateUser.vue` (create an [online](../documentation_user/03_basic_setup.md#online-users) or [offline](../documentation_user/03_basic_setup.md#offline-users) user)
     * **dictionariesView.vue**: see [Manage dictionaries view](../documentation_user/10_dictionaries.md)
     * **gridEditView.vue**: see [Edit view](../documentation_user/06_editing-grid.md)
     * **gridView.vue**: see [Main view](../documentation_user/04_navigation-overview.md)
-    * **loginView.vue**: see [Change user view](../documentation_user/04_navigation-overview.md#change-user)
     * **manageGridsView.vue**: see [Manage grids view](../documentation_user/05_editing-grid-set.md)
-    * **registerView.vue**: see [Online users](../documentation_user/03_basic_setup.md#online-users)
     * **welcomeView.vue**: see [](../documentation_user/03_basic_setup.md#welcome-view)
     
 For general information about the structure and usage of Vue.js components, see the official documentation, for instance [Component Basics](https://vuejs.org/v2/guide/components.html).
