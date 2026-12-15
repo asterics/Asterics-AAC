@@ -494,7 +494,7 @@
   "cancelEditName": "cancelar la edición del nombre",
   "resetToDefaultGridset": "Restablecer tableros por defecto",
   "doYouReallyWantToResetConfig": "¿Realmente desea restablecer la configuración del usuario actual? Esta operación devolverá la cuenta a su estado inicial tras su creación borrando todos los tableros y diccionarios. ¡Esta operación no se puede deshacer!",
-  "doYouReallyWantResetGlobalGrid": "¿Realmente desea restablecer el tablero global por defecto?",
+  "doYouReallyWantResetGlobalGrid": "Do you really want to reset the global grid to default?\n\nThe default global grid only contains a top row with the buttons \"Home\", \"Back\", the collected sentence, \"Speak\", \"Delete word\" and \"Clear\", and the area below it where your other grids are shown.\n\nYour current global grid will be replaced. This cannot be undone.",
   "detailsForGridX": "Detalles del tablero {0}",
   "connectXWithThisGrid": "Enlazar \"{0}\" con este tablero",
   "exportBackupToFile": "Guardar copia de seguridad",
