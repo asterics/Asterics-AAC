@@ -46,10 +46,6 @@
                     <input id="chkSyncNavigation" type="checkbox" v-model="appSettings.syncNavigation" @change="saveAppSettings(appSettings)"/>
                     <label for="chkSyncNavigation">{{ $t('synchronizeNavigationAndLockedState') }}</label>
                 </div>
-                <div class="srow">
-                    <input id="chkPreventExitOnBack" type="checkbox" v-model="appSettings.preventExitOnBack" @change="saveAppSettings(appSettings)"/>
-                    <label for="chkPreventExitOnBack">{{ $t('preventExitOnBack') }}</label>
-                </div>
             </accordion>
         </div>
     </div>

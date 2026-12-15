@@ -386,7 +386,6 @@
   "testText": "Test text",
   "miscellaneous": "Miscellaneous",
   "synchronizeNavigationAndLockedState": "Synchronize navigation and locked/fullscreen state for online users",
-  "preventExitOnBack": "Prevent the installed app from closing with the back button (e.g. when the device is pinned)",
   "lockUserInterface": "Lock user interface",
   "passcodeForUnlockingUserInterface": "Passcode for unlocking user interface (only numbers)",
   "reset": "Reset",

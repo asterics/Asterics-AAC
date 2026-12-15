@@ -174,26 +174,19 @@ Router.init = function (injectIdParam, initialHash) {
 /**
  * In an installed PWA, "back" on the first history entry finishes the browser activity. While Android screen pinning
  * is active the task can't be finished, which leaves the WebAPK splash screen stuck forever (issue #415).
- * If the app setting "preventExitOnBack" is on, a buffer of history entries is kept below the current one, so "back"
- * doesn't leave the app. Without the setting the PWA behaves as usual.
+ * The pinned state can't be detected from the web, so in every installed PWA a buffer of history entries is kept below
+ * the current one, so "back" doesn't leave the app.
  * shortcut: the buffer is refilled by touch/key only, 49+ "back" presses without any touch would still exit.
  */
 function keepHistoryEntryInPwa() {
     if (!window.navigation || !window.matchMedia || !window.matchMedia('(display-mode: standalone)').matches) {
         return;
     }
-    let enabled = !!localStorageService.getAppSettings().preventExitOnBack;
-    $(document).on(constants.EVENT_APPSETTINGS_UPDATED, (event, settings) => {
-        enabled = !!settings.preventExitOnBack;
-    });
     // Chrome skips history entries created without user activation (e.g. in a popstate handler), so the buffer is
     // refilled on every touch/key press. pointerup, not pointerdown: touch input only grants activation on release.
     // 49 is the maximum, Chrome keeps at most 50 history entries.
     const MIN_ENTRIES_BELOW = 49;
     const ensureEntriesBelow = () => {
-        if (!enabled) {
-            return;
-        }
         for (let i = window.navigation.currentEntry.index; i < MIN_ENTRIES_BELOW; i++) {
             history.pushState(null, '');
         }

@@ -386,7 +386,6 @@
   "testText": "Texto de prueba",
   "miscellaneous": "Miscelánea",
   "synchronizeNavigationAndLockedState": "Sincronizar el estado de navegación y el bloqueo/pantalla completa para usuarios online",
-  "preventExitOnBack": "Evitar que la aplicación instalada se cierre con el botón Atrás (por ejemplo, cuando el dispositivo está fijado)",
   "lockUserInterface": "Bloqueo de la interfaz de usuario",
   "passcodeForUnlockingUserInterface": "Contraseña para desbloquear la interfaz de usuario (sólo números)",
   "reset": "Restablecer",
