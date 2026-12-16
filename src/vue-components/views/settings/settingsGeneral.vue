@@ -41,20 +41,19 @@
             </div>
         </div>
         <div class="srow">
-            <div class="eleven columns">
-                <h3 class="mt-2">{{ $t('users') }}</h3>
-                <ui-button variant="danger" :disabled="!isOnlineUser" @click="openDeleteModal">
-                    <span class="fas fa-trash-alt me-2"></span>
-                    <span>{{ $t('deleteUserAccount') }}</span>
-                </ui-button>
-                <p v-if="!isOnlineUser" class="ui-hint mt-2 mb-0">{{ $t('onlyAvailableForOnlineUsers') }}</p>
-            </div>
-        </div>
-        <div class="srow">
             <accordion :acc-label="$t('advancedGeneralSettings')" class="eleven columns">
                 <div class="srow">
                     <input id="chkSyncNavigation" type="checkbox" v-model="appSettings.syncNavigation" @change="saveAppSettings(appSettings)"/>
                     <label for="chkSyncNavigation">{{ $t('synchronizeNavigationAndLockedState') }}</label>
+                </div>
+                <div v-if="currentUser" class="delete-user">
+                    <span class="delete-user-title">{{ isOnlineUser ? $t('deleteUserAccount') : $t('modalTitleDeleteUser') }}</span>
+                    <i18n path="deleteUserSentence" tag="p" class="ui-hint delete-user-hint">
+                        <template #deleteLink>
+                            <button type="button" class="ui-link delete-user-link" @click="openDeleteModal">{{ $t('permanentlyDelete') }}</button>
+                        </template>
+                        <template #user>{{ currentUser }}</template>
+                    </i18n>
                 </div>
             </accordion>
         </div>
@@ -74,8 +73,17 @@
             </form>
             <template #footer>
                 <ui-button variant="secondary" :disabled="deleting" @click="closeDeleteModal">{{ $t('cancel') }}</ui-button>
-                <ui-button :disabled="!deletePassword || deleting" @click="deleteOnlineUser">
+                <ui-button variant="danger" :disabled="!deletePassword || deleting" @click="deleteOnlineUser">
                     <i class="fas fa-trash-alt me-2"></i>{{ $t('delete') }}<i v-if="deleting" class="fas fa-spinner fa-spin ms-2"></i>
+                </ui-button>
+            </template>
+        </ui-modal>
+        <ui-modal v-if="showDeleteLocalModal" :title="$t('modalTitleDeleteUser')" icon="fas fa-trash-alt" @close="showDeleteLocalModal = false">
+            <p>{{ deleteLocalText }}</p>
+            <template #footer>
+                <ui-button variant="secondary" @click="showDeleteLocalModal = false">{{ $t('cancel') }}</ui-button>
+                <ui-button variant="danger" @click="deleteLocalUser">
+                    <i class="fas fa-trash-alt me-2"></i>{{ $t('delete') }}
                 </ui-button>
             </template>
         </ui-modal>
@@ -110,7 +118,8 @@
                 showDeleteModal: false,
                 deletePassword: '',
                 deleteError: null,
-                deleting: false
+                deleting: false,
+                showDeleteLocalModal: false
             }
         },
         computed: {
@@ -120,13 +129,31 @@
             },
             deleteText() {
                 return i18nService.t('CONFIRM_DELETE_USER_ONLINE', this.currentUser);
+            },
+            deleteLocalText() {
+                return i18nService.t('CONFIRM_REMOVE_USER_LOCAL', this.currentUser);
             }
         },
         methods: {
             openDeleteModal() {
                 this.deletePassword = '';
                 this.deleteError = null;
-                this.showDeleteModal = true;
+                if (this.isOnlineUser) {
+                    this.showDeleteModal = true;
+                } else {
+                    this.showDeleteLocalModal = true;
+                }
+            },
+            deleteLocalUser() {
+                let user = this.currentUser;
+                let localSettings = localStorageService.getUserSettings(user);
+                localStorageService.removeLocalUser(user);
+                loginService.logout();
+                databaseService.deleteDatabase(user);
+                this.showDeleteLocalModal = false;
+                $(document).trigger(constants.EVENT_USER_DELETED, [user, localSettings]);
+                MainVue.setTooltip(i18nService.t('notificationUserDeleted', user), { msgType: 'success', closeOnNavigate: false, timeout: 6000 });
+                Router.toLogin();
             },
             closeDeleteModal() {
                 if (!this.deleting) {
@@ -176,5 +203,33 @@
     }
     .srow {
         margin-bottom: 1.5em;
+    }
+    .delete-user {
+        padding-top: 1.5em;
+        border-top: 1px solid #ddd;
+    }
+    .delete-user-title {
+        font-weight: bold;
+    }
+    .delete-user-hint {
+        margin: 2px 0 0 0;
+        color: #555;
+    }
+    
+    .delete-user-link,
+    .delete-user-link:hover,
+    .delete-user-link:focus {
+        margin: 0;
+        padding: 0;
+        border: none;
+        border-radius: 2px;
+        box-shadow: none;
+        background: none;
+        font: inherit;
+        line-height: inherit;
+    }
+    .delete-user-link:focus-visible {
+        outline: 2px solid #337ab7;
+        outline-offset: 2px;
     }
 </style>
