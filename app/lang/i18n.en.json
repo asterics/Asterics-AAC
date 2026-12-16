@@ -464,7 +464,6 @@
   "userTypeCloud": "Cloud",
   "userTypeLocal": "Local",
   "addOfflineUser": "Add local user",
-  "manageUserAccount": "Users",
   "wizardStepXOfY": "Step {current} of {total}",
   "howDoYouWantToUseAstericsGrid": "How do you want to use AsTeRICS Grid?",
   "chooseTheMatchingAccountType": "Choose the matching account type.",
