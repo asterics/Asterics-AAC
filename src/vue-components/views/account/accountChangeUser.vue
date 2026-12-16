@@ -32,23 +32,13 @@
                                         <i class="me-1" :class="savedLocalUsers.includes(username) ? 'fas fa-desktop' : 'fas fa-cloud saved-user-cloud'" aria-hidden="true"></i>
                                         {{ savedLocalUsers.includes(username) ? $t('userTypeLocal') : $t('userTypeCloud') }}
                                     </span>
-                                    <div class="d-flex align-items-center justify-content-end saved-user-actions" v-show="hasValidMajorModelVersion(username)">
-                                    <ui-button v-if="username !== activeUser" small class="saved-user-switch" @click="userToSwitch = username" :title="$t('changeUser')" :aria-label="$t('changeUser') + ': ' + username">
+                                    <div class="saved-user-actions" v-show="hasValidMajorModelVersion(username)">
+                                    <ui-button v-if="username !== activeUser" small @click="userToSwitch = username" :title="$t('changeUser')" :aria-label="$t('changeUser') + ': ' + username">
                                         <i class="fas fa-sign-in-alt" v-show="loginTryUser !== username"></i>
                                         <i class="fas fa-spinner fa-spin" v-show="loginSuccess == undefined && loginTryUser === username"></i>
                                         <i class="fas fa-times" v-show="loginSuccess == false && loginTryUser === username"/>
                                         <i class="fas fa-check" v-show="loginSuccess == true && loginTryUser === username"/>
-                                        <span class="saved-user-switch-label ms-2">{{ $t('changeUser') }}</span>
-                                    </ui-button>
-                                    <ui-button
-                                        variant="danger"
-                                        small
-                                        icon-only
-                                        @click="removeStoredUser(username)"
-                                        :title="savedLocalUsers.includes(username) ? $t('delete') : $t('logout')"
-                                        :aria-label="(savedLocalUsers.includes(username) ? $t('delete') : $t('logout')) + ': ' + username"
-                                    >
-                                        <i :class="savedLocalUsers.includes(username) ? 'fas fa-trash-alt' : 'fas fa-unlink'" aria-hidden="true"></i>
+                                        <span class="saved-user-action-label ms-2">{{ $t('changeUser') }}</span>
                                     </ui-button>
                                     </div>
                                     <div class="ui-text saved-user-incompatible" v-show="!hasValidMajorModelVersion(username)">
@@ -65,6 +55,10 @@
                                     </div>
                                 </div>
                             </div>
+                            <button v-if="canRemoveUsers" type="button" class="srow ui-card saved-user remove-user-entry" @click="showLogoutModal = true">
+                                <span class="saved-user-icon"><i class="fas fa-user-minus" aria-hidden="true"></i></span>
+                                <span>{{ $t('logoutUsersFromDevice') }}</span>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -109,17 +103,36 @@
                 </div>
             </div>
         </div>
-        <ui-modal
-            v-if="userToRemove"
-            :title="isLocalUser(userToRemove) ? $t('modalTitleDeleteUser') : $t('modalTitleLogoutUser')"
-            :icon="isLocalUser(userToRemove) ? 'fas fa-trash-alt' : 'fas fa-sign-out-alt'"
-            @close="userToRemove = null"
-        >
-            <p>{{ removeUserText }}</p>
+        <ui-modal v-if="showLogoutModal" :title="$t('logoutUsersFromDevice')" icon="fas fa-user-minus" @close="closeLogoutModal">
+            <template v-if="!confirmingLogout">
+                <ul class="remove-user-list">
+                    <li v-for="username in removableUsers" :key="username">
+                        <label class="remove-user-item">
+                            <input type="checkbox" :value="username" v-model="usersToLogout"/>
+                            <span class="saved-user-icon" :class="{ loggedIn: username === activeUser }"><i class="fas fa-user" aria-hidden="true"></i></span>
+                            <span class="ui-card-title remove-user-name">{{ username }}</span>
+                            <ui-tag v-if="username === activeUser" variant="success">{{ $t('active') }}</ui-tag>
+                        </label>
+                    </li>
+                </ul>
+                <p v-if="savedLocalUsers.length > 0" class="ui-hint mb-0">{{ localUsersHint }}</p>
+            </template>
+            <template v-else>
+                <p>{{ logoutConfirmText }}</p>
+                <ul v-if="usersToLogout.length > 1" class="logout-confirm-list">
+                    <li v-for="username in usersToLogout" :key="username">{{ username }}</li>
+                </ul>
+            </template>
             <template #footer>
-                <ui-button variant="secondary" @click="userToRemove = null">{{ $t('cancel') }}</ui-button>
-                <ui-button @click="confirmRemoveStoredUser">
-                    <i :class="isLocalUser(userToRemove) ? 'fas fa-trash-alt' : 'fas fa-sign-out-alt'" class="me-2"></i>{{ isLocalUser(userToRemove) ? $t('delete') : $t('logout') }}
+                <ui-button v-if="!confirmingLogout" variant="secondary" @click="closeLogoutModal">{{ $t('cancel') }}</ui-button>
+                <ui-button v-if="!confirmingLogout" :disabled="usersToLogout.length === 0" @click="confirmingLogout = true">
+                    <i class="fas fa-sign-out-alt me-2" aria-hidden="true"></i>{{ $t('logout') }}
+                </ui-button>
+                <ui-button v-if="confirmingLogout" variant="secondary" @click="confirmingLogout = false">
+                    <i class="fas fa-arrow-left me-2" aria-hidden="true"></i>{{ $t('back') }}
+                </ui-button>
+                <ui-button v-if="confirmingLogout" @click="logoutSelectedUsers">
+                    <i class="fas fa-sign-out-alt me-2" aria-hidden="true"></i>{{ $t('logout') }}
                 </ui-button>
             </template>
         </ui-modal>
@@ -246,8 +259,10 @@
                 savedLocalUsers: [],
                 allUsersList: [],
                 activeUser: null,
-                userToRemove: null,
-                userToSwitch: null
+                userToSwitch: null,
+                showLogoutModal: false,
+                usersToLogout: [],
+                confirmingLogout: false
             }
         },
         computed: {
@@ -260,12 +275,20 @@
                 }
                 return [this.activeUser, ...this.allUsersList.filter((user) => user !== this.activeUser)];
             },
-            removeUserText() {
-                if (!this.userToRemove) {
-                    return '';
+            logoutConfirmText() {
+                if (this.usersToLogout.length === 1) {
+                    return i18nService.t('CONFIRM_REMOVE_USER', this.usersToLogout[0]);
                 }
-                let key = this.isLocalUser(this.userToRemove) ? 'CONFIRM_REMOVE_USER_LOCAL' : 'CONFIRM_REMOVE_USER';
-                return i18nService.t(key, this.userToRemove);
+                return i18nService.t('CONFIRM_REMOVE_USERS', this.usersToLogout.length);
+            },
+            canRemoveUsers() {
+                return this.allUsersList.some((user) => !this.isLocalUser(user));
+            },
+            removableUsers() {
+                return this.sortedUsers.filter((user) => !this.isLocalUser(user));
+            },
+            localUsersHint() {
+                return i18nService.t('localUsersAreDeletedInSettings', i18nService.t('advancedGeneralSettings'));
             }
         },
         watch: {
@@ -333,34 +356,41 @@
             isLocalUser(user) {
                 return this.savedLocalUsers.includes(user);
             },
-            removeStoredUser(user) {
-                if (!(this.savedOnlineUsers.includes(user) || this.savedLocalUsers.includes(user))) {
-                    let localSettings = localStorageService.getUserSettings(user);
-                    loginService.logout();
-                    this.updateUserLists();
-                    $(document).trigger(constants.EVENT_USER_DELETED, [user, localSettings]);
-                    return;
+            closeLogoutModal() {
+                this.showLogoutModal = false;
+                this.usersToLogout = [];
+                this.confirmingLogout = false;
+            },
+            logoutSelectedUsers() {
+                let users = this.usersToLogout;
+                users.forEach((user) => this.logoutUser(user));
+                this.usersToLogout = [];
+                this.confirmingLogout = false;
+                if (!this.canRemoveUsers) {
+                    this.showLogoutModal = false;
                 }
-                this.userToRemove = user;
+                let text = users.length === 1 ? i18nService.t('notificationUserLoggedOut', users[0]) : i18nService.t('notificationUsersLoggedOut', users.length);
+                MainVue.setTooltip(text, { msgType: 'success', closeOnNavigate: false, timeout: 6000 });
+            },
+            logoutUser(user) {
+                let localSettings = localStorageService.getUserSettings(user);
+                if (this.savedOnlineUsers.includes(user)) {
+                    localStorageService.removeLocalUser(user);
+                    if (loginService.getLoggedInUsername() === user) {
+                        loginService.logout();
+                    }
+                    databaseService.deleteDatabase(user);
+                } else {
+                    // one-time login, nothing saved on this device
+                    loginService.logout();
+                }
+                this.updateUserLists();
+                $(document).trigger(constants.EVENT_USER_DELETED, [user, localSettings]);
             },
             confirmSwitchUser() {
                 let user = this.userToSwitch;
                 this.userToSwitch = null;
                 this.loginStored(user);
-            },
-            confirmRemoveStoredUser() {
-                let user = this.userToRemove;
-                this.userToRemove = null;
-                let wasLocalUser = this.isLocalUser(user);
-                let localSettings = localStorageService.getUserSettings(user);
-                localStorageService.removeLocalUser(user);
-                if (loginService.getLoggedInUsername() === user) {
-                    loginService.logout();
-                }
-                databaseService.deleteDatabase(user);
-                this.updateUserLists();
-                $(document).trigger(constants.EVENT_USER_DELETED, [user, localSettings]);
-                MainVue.setTooltip(i18nService.t(wasLocalUser ? 'notificationUserDeleted' : 'notificationUserLoggedOut', user), { msgType: 'success', closeOnNavigate: false, timeout: 6000 });
             },
             updateUserLists() {
                 this.allUsersList = localStorageService.getSavedUsers(this.activeUser);
@@ -586,8 +616,10 @@
     }
     .saved-user-actions {
         flex: 0 0 auto;
-        gap: 0.8rem;
-        width: 8.8rem;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        width: 4.4rem;
         min-height: 3.6rem;
     }
     .saved-user-incompatible {
@@ -596,22 +628,20 @@
     .saved-users {
         container-type: inline-size;
     }
-    .saved-user-actions > .ui-btn.saved-user-switch {
+    .saved-user-actions > .ui-btn {
         width: 4.4rem;
         padding: 0;
         white-space: nowrap;
     }
-    .saved-user-switch-label {
+    .saved-user-action-label {
         display: none;
     }
     @container (min-width: 680px) {
-        .saved-user-actions {
-            width: 21.4rem;
-        }
-        .saved-user-actions > .ui-btn.saved-user-switch {
+        .saved-user-actions,
+        .saved-user-actions > .ui-btn {
             width: 17rem;
         }
-        .saved-user-switch-label {
+        .saved-user-action-label {
             display: inline;
         }
     }
@@ -655,7 +685,6 @@
         }
         .saved-user-row > .saved-user-actions {
             grid-area: actions;
-            width: auto;
         }
         .saved-user-row > .saved-user-incompatible {
             grid-column: 1 / -1;
@@ -669,5 +698,74 @@
     }
     .fa-user {
         color: gray;
+    }
+
+    .saved-user-list > .remove-user-entry {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        width: 100%;
+        min-height: 5.2rem;
+        line-height: 1.4;
+        text-align: left;
+        box-shadow: none;
+        color: #337ab7;
+        font-size: 1.5rem;
+    }
+    .saved-user-list > .remove-user-entry:hover {
+        background-color: #f5f5f5;
+        text-decoration: underline;
+    }
+    .saved-user-list > .remove-user-entry:focus-visible {
+        outline: 2px solid #337ab7;
+        outline-offset: -2px;
+    }
+    .remove-user-entry .saved-user-icon {
+        font-size: 2rem;
+    }
+    .remove-user-list {
+        margin: 0 0 16px 0;
+        padding: 0;
+        list-style: none;
+        border: 1px solid #d0d0d0;
+        border-radius: 6px;
+    }
+    .remove-user-list > li {
+        margin: 0;
+    }
+    .remove-user-list > li + li {
+        border-top: 1px solid #e5e5e5;
+    }
+
+    .remove-user-item {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        min-height: 5.2rem;
+        margin: 0;
+        padding: 8px 16px;
+        font-weight: normal;
+        cursor: pointer;
+    }
+    .remove-user-item:hover {
+        background-color: #f5f5f5;
+    }
+    .remove-user-item input {
+        flex-shrink: 0;
+        width: 1.8rem;
+        height: 1.8rem;
+        margin: 0;
+    }
+    .logout-confirm-list {
+        margin: 0;
+        padding-left: 2rem;
+        font-weight: bold;
+    }
+    .logout-confirm-list > li {
+        margin: 0 0 4px 0;
+    }
+    .remove-user-name {
+        min-width: 0;
+        overflow-wrap: anywhere;
     }
 </style>
