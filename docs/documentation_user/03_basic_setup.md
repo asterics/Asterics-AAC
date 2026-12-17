@@ -19,7 +19,7 @@ Asterics AAC initially starts with a welcome view giving the choice between:
 
 In Asterics AAC a user in general holds a set of grids which realize a specific solution for this user. A user doesn't necessarily have to be a real person, it's also possible to create a "user" for a specific use case, for instance a specific smart home control interface.
 
-New users are created in [Manage user account > Create user](04_navigation-overview.md#create-user), existing users are opened in [Manage user account > Change user](04_navigation-overview.md#change-user).
+New users are created in [Manage user account > Create user](04_navigation-overview.md#create-user), existing users are opened in [Manage user account > Users](04_navigation-overview.md#users).
 
 #### Online users
 

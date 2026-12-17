@@ -8,37 +8,39 @@
             <div class="ui-content account-content">
                 <div v-show="allUsersList.length > 0">
                     <div class="srow">
-                        <div class="twelve columns saved-users" :class="{ 'saved-user-list': groupedUserList }">
-                            <div class="srow ui-card saved-user" v-for="username in sortedUsers" :key="username">
+                        <div class="twelve columns saved-users ui-card saved-user-list">
+                            <div class="srow saved-user" v-for="username in sortedUsers" :key="username">
                                 <div class="saved-user-row" :class="username === activeUser ? 'loggedIn' : ''">
                                     <div class="saved-user-name d-flex align-items-center">
-                                    <span style="margin-right: 0.6em">
-                                        <span class="saved-user-icon" v-if="savedLocalUsers.includes(username)" :title="'LABEL_USER_LOCAL' | translate">
+                                        <span class="ui-user-icon saved-user-icon" :title="$t(userIconTitle(username))">
                                             <i class="fas fa-user"></i>
                                         </span>
-                                        <span class="saved-user-icon" v-if="savedOnlineUsers.includes(username)" :title="'LABEL_USER_CLOUD' | translate">
-                                            <i class="fas fa-user"></i>
-                                        </span>
-                                        <span class="saved-user-icon" v-if="!savedOnlineUsers.includes(username) && !savedLocalUsers.includes(username)" :title="'LABEL_USER_ONLINE' | translate">
-                                            <i class="fas fa-user"></i>
-                                        </span>
-                                    </span>
                                         <span class="saved-user-label d-flex flex-wrap align-items-center">
-                                            <span class="ui-card-title saved-user-username">{{username}}</span>
+                                            <span class="ui-card-title ui-user-name">{{username}}</span>
                                             <ui-tag variant="success" v-show="username === activeUser">{{ $t('active') }}</ui-tag>
                                         </span>
                                     </div>
-                                    <span class="saved-user-type">
-                                        <i class="me-1" :class="savedLocalUsers.includes(username) ? 'fas fa-desktop' : 'fas fa-cloud saved-user-cloud'" aria-hidden="true"></i>
+                                    <span class="ui-user-type saved-user-type">
+                                        <i class="me-1" :class="savedLocalUsers.includes(username) ? 'fas fa-desktop' : 'fas fa-cloud ui-user-cloud'" aria-hidden="true"></i>
                                         {{ savedLocalUsers.includes(username) ? $t('userTypeLocal') : $t('userTypeCloud') }}
                                     </span>
-                                    <div class="saved-user-actions" v-show="hasValidMajorModelVersion(username)">
-                                    <ui-button v-if="username !== activeUser" small @click="userToSwitch = username" :title="$t('changeUser')" :aria-label="$t('changeUser') + ': ' + username">
+                                    <div class="d-flex align-items-center justify-content-end saved-user-actions" v-show="hasValidMajorModelVersion(username)">
+                                    <ui-button v-if="username !== activeUser" small class="saved-user-switch" @click="userToSwitch = username" :title="$t('changeUser')" :aria-label="$t('changeUser') + ': ' + username">
                                         <i class="fas fa-sign-in-alt" v-show="loginTryUser !== username"></i>
                                         <i class="fas fa-spinner fa-spin" v-show="loginSuccess == undefined && loginTryUser === username"></i>
                                         <i class="fas fa-times" v-show="loginSuccess == false && loginTryUser === username"/>
                                         <i class="fas fa-check" v-show="loginSuccess == true && loginTryUser === username"/>
-                                        <span class="saved-user-action-label ms-2">{{ $t('changeUser') }}</span>
+                                        <span class="saved-user-switch-label ms-2">{{ $t('changeUser') }}</span>
+                                    </ui-button>
+                                    <ui-button
+                                        variant="secondary"
+                                        small
+                                        icon-only
+                                        @click="removeStoredUser(username)"
+                                        :title="$t('logout')"
+                                        :aria-label="$t('logout') + ': ' + username"
+                                    >
+                                        <i class="fas fa-unlink" aria-hidden="true"></i>
                                     </ui-button>
                                     </div>
                                     <div class="ui-text saved-user-incompatible" v-show="!hasValidMajorModelVersion(username)">
@@ -55,10 +57,6 @@
                                     </div>
                                 </div>
                             </div>
-                            <button v-if="canRemoveUsers" type="button" class="srow ui-card saved-user remove-user-entry" @click="showLogoutModal = true">
-                                <span class="saved-user-icon"><i class="fas fa-user-minus" aria-hidden="true"></i></span>
-                                <span>{{ $t('logoutUsersFromDevice') }}</span>
-                            </button>
                         </div>
                     </div>
                 </div>
@@ -103,46 +101,27 @@
                 </div>
             </div>
         </div>
-        <ui-modal v-if="showLogoutModal" :title="$t('logoutUsersFromDevice')" icon="fas fa-user-minus" @close="closeLogoutModal">
-            <template v-if="!confirmingLogout">
-                <ul class="remove-user-list">
-                    <li v-for="username in removableUsers" :key="username">
-                        <label class="remove-user-item">
-                            <input type="checkbox" :value="username" v-model="usersToLogout"/>
-                            <span class="saved-user-icon" :class="{ loggedIn: username === activeUser }"><i class="fas fa-user" aria-hidden="true"></i></span>
-                            <span class="ui-card-title remove-user-name">{{ username }}</span>
-                            <ui-tag v-if="username === activeUser" variant="success">{{ $t('active') }}</ui-tag>
-                        </label>
-                    </li>
-                </ul>
-                <p v-if="savedLocalUsers.length > 0" class="ui-hint mb-0">{{ localUsersHint }}</p>
-            </template>
-            <template v-else>
-                <p>{{ logoutConfirmText }}</p>
-                <ul v-if="usersToLogout.length > 1" class="logout-confirm-list">
-                    <li v-for="username in usersToLogout" :key="username">{{ username }}</li>
-                </ul>
-            </template>
+        <ui-modal
+            v-if="userToLogout"
+            :title="$t('modalTitleLogoutUser')"
+            icon="fas fa-sign-out-alt"
+            @close="userToLogout = null"
+        >
+            <p>{{ logoutUserText }}</p>
             <template #footer>
-                <ui-button v-if="!confirmingLogout" variant="secondary" @click="closeLogoutModal">{{ $t('cancel') }}</ui-button>
-                <ui-button v-if="!confirmingLogout" :disabled="usersToLogout.length === 0" @click="confirmingLogout = true">
-                    <i class="fas fa-sign-out-alt me-2" aria-hidden="true"></i>{{ $t('logout') }}
-                </ui-button>
-                <ui-button v-if="confirmingLogout" variant="secondary" @click="confirmingLogout = false">
-                    <i class="fas fa-arrow-left me-2" aria-hidden="true"></i>{{ $t('back') }}
-                </ui-button>
-                <ui-button v-if="confirmingLogout" @click="logoutSelectedUsers">
-                    <i class="fas fa-sign-out-alt me-2" aria-hidden="true"></i>{{ $t('logout') }}
+                <ui-button variant="secondary" @click="userToLogout = null">{{ $t('cancel') }}</ui-button>
+                <ui-button @click="confirmLogoutUser">
+                    <i class="fas fa-sign-out-alt me-2"></i>{{ $t('logout') }}
                 </ui-button>
             </template>
         </ui-modal>
         <ui-modal v-if="userToSwitch" :title="$t('changeUser')" @close="userToSwitch = null">
             <p>{{ $t('confirmSwitchUser') }}</p>
-            <div class="switch-user-preview d-flex align-items-center">
-                <span class="saved-user-icon"><i class="fas fa-user"></i></span>
-                <span class="ui-card-title ms-2">{{ userToSwitch }}</span>
-                <span class="saved-user-type ms-3">
-                    <i class="me-1" :class="isLocalUser(userToSwitch) ? 'fas fa-desktop' : 'fas fa-cloud saved-user-cloud'" aria-hidden="true"></i>
+            <div class="ui-card ui-user-header">
+                <span class="ui-user-icon"><i class="fas fa-user"></i></span>
+                <span class="ui-card-title ui-user-name">{{ userToSwitch }}</span>
+                <span class="ui-user-type">
+                    <i class="me-1" :class="isLocalUser(userToSwitch) ? 'fas fa-desktop' : 'fas fa-cloud ui-user-cloud'" aria-hidden="true"></i>
                     {{ isLocalUser(userToSwitch) ? $t('userTypeLocal') : $t('userTypeCloud') }}
                 </span>
             </div>
@@ -198,17 +177,12 @@
     import UiCard from '../../components/ui-card.vue';
     import { MainVue } from '../../../js/vue/mainVue';
 
-    // false = previous look with one card per user
-    const GROUPED_USER_LIST = true;
-
     export default {
         components: { UiModal, UiButton, UiInput, UiTag, UiCard },
         props: [],
         data() {
             return {
-                groupedUserList: GROUPED_USER_LIST,
                 showSignInModal: false,
-                // used for the cards and the compact bar
                 userActions: [
                     {
                         id: 'signIn',
@@ -259,10 +233,8 @@
                 savedLocalUsers: [],
                 allUsersList: [],
                 activeUser: null,
-                userToSwitch: null,
-                showLogoutModal: false,
-                usersToLogout: [],
-                confirmingLogout: false
+                userToLogout: null,
+                userToSwitch: null
             }
         },
         computed: {
@@ -275,20 +247,12 @@
                 }
                 return [this.activeUser, ...this.allUsersList.filter((user) => user !== this.activeUser)];
             },
-            logoutConfirmText() {
-                if (this.usersToLogout.length === 1) {
-                    return i18nService.t('CONFIRM_REMOVE_USER', this.usersToLogout[0]);
+            logoutUserText() {
+                if (!this.userToLogout) {
+                    return '';
                 }
-                return i18nService.t('CONFIRM_REMOVE_USERS', this.usersToLogout.length);
-            },
-            canRemoveUsers() {
-                return this.allUsersList.some((user) => !this.isLocalUser(user));
-            },
-            removableUsers() {
-                return this.sortedUsers.filter((user) => !this.isLocalUser(user));
-            },
-            localUsersHint() {
-                return i18nService.t('localUsersAreDeletedInSettings', i18nService.t('advancedGeneralSettings'));
+                let key = this.isLocalUser(this.userToLogout) ? 'CONFIRM_LOGOUT_USER_LOCAL' : 'CONFIRM_REMOVE_USER';
+                return i18nService.t(key, this.userToLogout);
             }
         },
         watch: {
@@ -303,7 +267,6 @@
                 Router.toMain();
             },
             toCreateUser(type) {
-                // handled by accountView: switches to the create tab without a new url
                 this.$emit('create-user', type);
             },
             scrollToActions() {
@@ -356,41 +319,44 @@
             isLocalUser(user) {
                 return this.savedLocalUsers.includes(user);
             },
-            closeLogoutModal() {
-                this.showLogoutModal = false;
-                this.usersToLogout = [];
-                this.confirmingLogout = false;
-            },
-            logoutSelectedUsers() {
-                let users = this.usersToLogout;
-                users.forEach((user) => this.logoutUser(user));
-                this.usersToLogout = [];
-                this.confirmingLogout = false;
-                if (!this.canRemoveUsers) {
-                    this.showLogoutModal = false;
+            userIconTitle(user) {
+                if (this.isLocalUser(user)) {
+                    return 'LABEL_USER_LOCAL';
                 }
-                let text = users.length === 1 ? i18nService.t('notificationUserLoggedOut', users[0]) : i18nService.t('notificationUsersLoggedOut', users.length);
-                MainVue.setTooltip(text, { msgType: 'success', closeOnNavigate: false, timeout: 6000 });
+                return this.savedOnlineUsers.includes(user) ? 'LABEL_USER_CLOUD' : 'LABEL_USER_ONLINE';
             },
-            logoutUser(user) {
-                let localSettings = localStorageService.getUserSettings(user);
-                if (this.savedOnlineUsers.includes(user)) {
-                    localStorageService.removeLocalUser(user);
-                    if (loginService.getLoggedInUsername() === user) {
-                        loginService.logout();
-                    }
-                    databaseService.deleteDatabase(user);
-                } else {
-                    // one-time login, nothing saved on this device
+            removeStoredUser(user) {
+                if (!(this.savedOnlineUsers.includes(user) || this.savedLocalUsers.includes(user))) {
+                    let localSettings = localStorageService.getUserSettings(user);
                     loginService.logout();
+                    this.updateUserLists();
+                    $(document).trigger(constants.EVENT_USER_DELETED, [user, localSettings]);
+                    return;
                 }
-                this.updateUserLists();
-                $(document).trigger(constants.EVENT_USER_DELETED, [user, localSettings]);
+                this.userToLogout = user;
             },
             confirmSwitchUser() {
                 let user = this.userToSwitch;
                 this.userToSwitch = null;
                 this.loginStored(user);
+            },
+            confirmLogoutUser() {
+                let user = this.userToLogout;
+                this.userToLogout = null;
+                let wasLocalUser = this.isLocalUser(user);
+                let localSettings = localStorageService.getUserSettings(user);
+                localStorageService.removeLocalUser(user);
+                if (loginService.getLoggedInUsername() === user) {
+                    loginService.logout();
+                }
+                if (!wasLocalUser) {
+                    // the data of cloud users remains in the cloud, the local copy is not needed anymore.
+                    // local users keep their database, creating a local user with the same name restores it.
+                    databaseService.deleteDatabase(user);
+                }
+                this.updateUserLists();
+                $(document).trigger(constants.EVENT_USER_DELETED, [user, localSettings]);
+                MainVue.setTooltip(i18nService.t('notificationUserLoggedOut', user), { msgType: 'success', closeOnNavigate: false, timeout: 6000 });
             },
             updateUserLists() {
                 this.allUsersList = localStorageService.getSavedUsers(this.activeUser);
@@ -451,34 +417,15 @@
     .srow {
         margin-bottom: 0;
     }
-    .saved-user {
-        padding: 12px 24px;
-        margin-bottom: 8px;
-    }
     .saved-user-list {
+        padding: 0;
         margin-bottom: 0;
-        border: 1px solid #d0d0d0;
-        border-radius: 6px;
-        background-color: white;
     }
-    .saved-user-list > .saved-user {
+    .saved-user {
         padding: 8px 24px;
-        margin-bottom: 0;
-        border: 0;
-        border-radius: 0;
-        background-color: transparent;
     }
-    .saved-user-list > .saved-user + .saved-user {
+    .saved-user + .saved-user {
         border-top: 1px solid #e5e5e5;
-    }
-    .switch-user-preview {
-        flex-wrap: wrap;
-        padding: 12px 16px;
-        border: 1px solid #d0d0d0;
-        border-radius: 6px;
-    }
-    .switch-user-preview .ui-card-title {
-        white-space: nowrap;
     }
     .sign-in-field {
         margin-bottom: 16px;
@@ -608,18 +555,10 @@
         min-width: 0;
         min-height: 3.6rem;
     }
-    .saved-user-icon {
-        display: inline-block;
-        width: 2.6rem;
-        font-size: 2.4rem;
-        text-align: center;
-    }
     .saved-user-actions {
         flex: 0 0 auto;
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        width: 4.4rem;
+        gap: 0.8rem;
+        width: 8.8rem;
         min-height: 3.6rem;
     }
     .saved-user-incompatible {
@@ -628,39 +567,37 @@
     .saved-users {
         container-type: inline-size;
     }
-    .saved-user-actions > .ui-btn {
+    .saved-user-actions > .ui-btn.saved-user-switch {
         width: 4.4rem;
         padding: 0;
         white-space: nowrap;
     }
-    .saved-user-action-label {
+    .saved-user-switch-label {
         display: none;
     }
     @container (min-width: 680px) {
-        .saved-user-actions,
-        .saved-user-actions > .ui-btn {
+        .saved-user-actions {
+            width: 21.4rem;
+        }
+        .saved-user-actions > .ui-btn.saved-user-switch {
             width: 17rem;
         }
-        .saved-user-action-label {
+        .saved-user-switch-label {
             display: inline;
         }
+    }
+    .saved-user-icon {
+        margin-right: 0.9rem;
     }
     .saved-user-label {
         min-width: 0;
         gap: 4px 8px;
     }
-    .saved-user-username {
-        min-width: 0;
-        overflow-wrap: anywhere;
-    }
     .saved-user-type {
         flex: 0 0 8rem;
-        color: #555;
-        font-size: 1.4rem;
-        white-space: nowrap;
     }
     @container (max-width: 539px) {
-        .saved-user-list > .saved-user {
+        .saved-user {
             padding: 8px 16px;
         }
         /* type as a second line under the name, buttons on the right of both */
@@ -674,7 +611,7 @@
             grid-area: name;
             min-height: 0;
         }
-        .saved-user-icon {
+        .saved-user-name .ui-user-icon {
             line-height: 1;
         }
         .saved-user-row > .saved-user-type {
@@ -685,87 +622,16 @@
         }
         .saved-user-row > .saved-user-actions {
             grid-area: actions;
+            width: auto;
         }
         .saved-user-row > .saved-user-incompatible {
             grid-column: 1 / -1;
         }
-    }
-    .saved-user-cloud {
-        color: #337ab7;
     }
     .loggedIn .fa-user {
         color: black;
     }
     .fa-user {
         color: gray;
-    }
-
-    .saved-user-list > .remove-user-entry {
-        display: flex;
-        align-items: center;
-        gap: 0.9rem;
-        width: 100%;
-        min-height: 5.2rem;
-        line-height: 1.4;
-        text-align: left;
-        box-shadow: none;
-        color: #337ab7;
-        font-size: 1.5rem;
-    }
-    .saved-user-list > .remove-user-entry:hover {
-        background-color: #f5f5f5;
-        text-decoration: underline;
-    }
-    .saved-user-list > .remove-user-entry:focus-visible {
-        outline: 2px solid #337ab7;
-        outline-offset: -2px;
-    }
-    .remove-user-entry .saved-user-icon {
-        font-size: 2rem;
-    }
-    .remove-user-list {
-        margin: 0 0 16px 0;
-        padding: 0;
-        list-style: none;
-        border: 1px solid #d0d0d0;
-        border-radius: 6px;
-    }
-    .remove-user-list > li {
-        margin: 0;
-    }
-    .remove-user-list > li + li {
-        border-top: 1px solid #e5e5e5;
-    }
-
-    .remove-user-item {
-        display: flex;
-        align-items: center;
-        gap: 0.9rem;
-        min-height: 5.2rem;
-        margin: 0;
-        padding: 8px 16px;
-        font-weight: normal;
-        cursor: pointer;
-    }
-    .remove-user-item:hover {
-        background-color: #f5f5f5;
-    }
-    .remove-user-item input {
-        flex-shrink: 0;
-        width: 1.8rem;
-        height: 1.8rem;
-        margin: 0;
-    }
-    .logout-confirm-list {
-        margin: 0;
-        padding-left: 2rem;
-        font-weight: bold;
-    }
-    .logout-confirm-list > li {
-        margin: 0 0 4px 0;
-    }
-    .remove-user-name {
-        min-width: 0;
-        overflow-wrap: anywhere;
     }
 </style>

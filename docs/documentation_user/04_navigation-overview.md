@@ -55,25 +55,26 @@ The following elements are available in the edit view:
 ## Manage user account
 
 The view "Manage user account" has two tabs:
-- [**Change user**](04_navigation-overview.md#change-user): switch between saved users or log in an existing online user
+- [**Users**](04_navigation-overview.md#users): switch between saved users, log in an existing online user or log out a user from this device
 - [**Create user**](04_navigation-overview.md#create-user): create a new online or offline user
 
-If a user is logged in, "Change user" is opened, otherwise "Create user".
+The tab "Users" is opened by default.
 
-### Change user
+### Users
 
-In the tab "Change user" it's possible to switch between users or log in an existing online user. These are the elements of the tab:
+In the tab "Users" it's possible to switch between users, log in an existing online user or log out a user from this device. These are the elements of the tab:
 
 1. **List of saved users**:
     * **Active user**: the currently active user is recognizable by a black user symbol and the word "active" next to the username. The active user is the user whose grids and configuration are currently used and shown in all other views.
     * **Online user**: the little cloud symbol indicates an [online user](01_terms.md#user).
     * **Inactive user**: a gray user symbol indicates that the user is currently inactive, meaning that the user's grids are currently not used.
 2. **Change user**: sets the user "active" and opens the user's grids. Sets all other users inactive, there is always only one active user.
-3. **Delete** (trash symbol): deletes the user and all of his grids and configuration. Use with caution, this action cannot be undone. This option is only available for offline users. A dialog asks for confirmation.
-4. **Logout** (logout symbol): deletes the user and all of his grids and configuration, but only on the current device. Data in the cloud and on other devices that are logged in with the same user will not be deleted. This option is only available for online users. A dialog asks for confirmation.
-5. **Login with other user**: put in username and password of an existing online user in order to add it to the current device.
-6. **Remember checkbox**: if checked, the newly logged in online user will be saved to the device and listed in the list of users. If unchecked the user will only be opened temporarily and no user data will be saved on the device (recommended for logging in on foreign devices).
-7. **Register now / Add offline user**: open the tab [Create user](04_navigation-overview.md#create-user) with "Online user" respectively "Offline user" selected.
+3. **Logout** (unlink symbol): removes the user from the list on this device. Nothing is deleted permanently. A dialog asks for confirmation.
+    * **Online user**: the grids and configuration on this device are removed. Data in the cloud and on other devices that are logged in with the same user will not be deleted. The user can be logged in again at any time with username and password.
+    * **Offline user**: the grids and configuration remain on this device. To use the user again, create an offline user with the same name in [Create user](04_navigation-overview.md#create-user).
+4. **Login with other user**: put in username and password of an existing online user in order to add it to the current device.
+5. **Remember checkbox**: if checked, the newly logged in online user will be saved to the device and listed in the list of users. If unchecked the user will only be opened temporarily and no user data will be saved on the device (recommended for logging in on foreign devices).
+6. **Register now / Add offline user**: open the tab [Create user](04_navigation-overview.md#create-user) with "Online user" respectively "Offline user" selected.
 
 To delete an online user account completely (also in the cloud), use `Settings > General > Users > Delete user account`, see [basic settings](03_basic_setup.md#basic-settings).
 
@@ -83,7 +84,7 @@ In the tab "Create user" a new user is created step by step:
 
 1. **Choose the account type**: [Online user](03_basic_setup.md#online-users) (for multiple devices, synchronized) or [Offline user](03_basic_setup.md#offline-users) (only for this device). "Online user" is selected by default.
 2. **Username**: enter the username. For online users it is checked whether the username is still available.
-    * **Offline user**: "Create user" creates the user and opens "Manage grids".
+    * **Offline user**: "Create user" creates the user and opens "Manage grids". If an offline user with this name was [logged out](04_navigation-overview.md#users) on this device before, its grids and data are restored.
 3. **Password** (online users only): enter the password twice and accept the privacy policy. "Create online user" registers the user and opens "Manage grids".
 
 The step indicator at the top shows the current step. "Back" returns to the previous step.
@@ -100,7 +101,7 @@ Online users can have the following synchronization states which are shown at th
 
 ![online user - synchronized symbol](./img/online_user_paused.jpg) **Synchronization paused**: synchronization paused for a short time and will be resumed shortly
 
-![online user - synchronized symbol](./img/online_user_onlineonly.jpg) **Online only**: user is logged in online-only, meaning that configuration is not saved on the current device. Changes still will be saved in the cloud and therefore also be synchronized to other devices where this user is logged in. Users will be logged in online-only if the "remember checkbox" is unchecked when logging in (see [change user](04_navigation-overview.md#change-user)).
+![online user - synchronized symbol](./img/online_user_onlineonly.jpg) **Online only**: user is logged in online-only, meaning that configuration is not saved on the current device. Changes still will be saved in the cloud and therefore also be synchronized to other devices where this user is logged in. Users will be logged in online-only if the "remember checkbox" is unchecked when logging in (see [users](04_navigation-overview.md#users)).
 
 ## Shortcuts
 

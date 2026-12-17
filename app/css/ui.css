@@ -595,6 +595,39 @@ input.ui-input.invalid {
     background-color: #fbeaea;
 }
 
+.ui-user-icon {
+    display: inline-block;
+    width: 2.6rem;
+    font-size: 2.4rem;
+    text-align: center;
+}
+
+.ui-user-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.ui-user-type {
+    color: #555;
+    font-size: 1.4rem;
+    white-space: nowrap;
+}
+
+.ui-user-cloud {
+    color: #337ab7;
+}
+
+.ui-user-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+}
+
+.ui-user-header > .ui-user-type {
+    margin-left: 12px;
+}
+
 /* ---- modal ---- */
 .ui-modal-backdrop {
     position: fixed;
