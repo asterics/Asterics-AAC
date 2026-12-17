@@ -60,7 +60,7 @@
                         </ui-button>
                     </div>
 
-                    <p class="ui-text">{{ $t('youCanCancelAtAnyTime') }}</p>
+                    <p class="ui-tip m-0">{{ $t('youCanCancelAtAnyTime') }}</p>
                 </div>
 
                 <!-- Step 2 (online + offline): choose username -->
@@ -97,7 +97,7 @@
                         </div>
                     </form>
 
-                    <p class="ui-text">{{ $t('youCanCancelAtAnyTime') }}</p>
+                    <p class="ui-tip m-0">{{ $t('youCanCancelAtAnyTime') }}</p>
                 </div>
 
                 <!-- Step 3 (online only): set password -->
@@ -214,7 +214,7 @@
                         </div>
 
                         <div class="d-flex justify-content-between align-items-center ui-actions">
-                            <p class="ui-text me-3">{{ $t('youCanCancelAtAnyTime') }}</p>
+                            <p class="ui-tip m-0 me-3">{{ $t('youCanCancelAtAnyTime') }}</p>
                             <ui-button type="submit" class="flex-shrink-0" :disabled="loading">
                                 {{ $t('createOnlineUser') }}<i v-if="loading" class="fas fa-spinner fa-spin ms-2"></i>
                             </ui-button>
