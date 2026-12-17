@@ -13,11 +13,13 @@ This chapter provides an overview of the basic setup and basic settings:
 Asterics AAC initially starts with a welcome view giving the choice between:
 
 1. **Use Asterics AAC without registration:** choose this option in order to create a local default user (**offline user**) and directly start using Asterics AAC.
-2. **Register now:** choose this option in order to sign up for an **online user**, which makes it possible to synchronize the grids across devices.
+2. **Register now:** choose this option in order to sign up for an **online user**, which makes it possible to synchronize the grids across devices. This opens [Manage user account > Create user](04_navigation-overview.md#create-user) with "Online user" selected.
 
 ### Users
 
 In Asterics AAC a user in general holds a set of grids which realize a specific solution for this user. A user doesn't necessarily have to be a real person, it's also possible to create a "user" for a specific use case, for instance a specific smart home control interface.
+
+New users are created in [Manage user account > Create user](04_navigation-overview.md#create-user), existing users are opened in [Manage user account > Users](04_navigation-overview.md#users). Users are deleted permanently in [Manage user account > User settings](04_navigation-overview.md#user-settings).
 
 #### Online users
 

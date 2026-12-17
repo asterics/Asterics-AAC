@@ -58,7 +58,7 @@
     import { settingsSaveMixin } from './settingsSaveMixin';
 
     export default {
-        components: { SliderInput, Accordion},
+        components: { SliderInput, Accordion },
         props: ["metadata", "appSettings", "userSettingsLocal"],
         mixins: [settingsSaveMixin],
         data() {
@@ -66,10 +66,6 @@
                 appLanguages: i18nService.getAppLanguages(),
                 allLanguages: i18nService.getAllLanguages()
             }
-        },
-        methods: {
-        },
-        async mounted() {
         }
     }
 </script>

@@ -14,6 +14,7 @@ import NotificationBar from '../../vue-components/components/notificationBar.vue
 import ProgressBarModal from '../../vue-components/modals/progressBarModal.vue';
 import SearchModal from "../../vue-components/modals/searchModal.vue";
 import MessageBox from "../../vue-components/modals/messageBox.vue";
+import UserStatus from '../../vue-components/components/userStatus.vue';
 import { systemActionService } from '../service/systemActionService';
 import { stateService } from '../service/stateService';
 
@@ -155,7 +156,7 @@ MainVue.init = function () {
         app = new Vue({
             i18n: i18n,
             el: '#app',
-            components: { NotificationBar, ProgressBarModal, SearchModal, MessageBox },
+            components: { NotificationBar, ProgressBarModal, SearchModal, MessageBox, UserStatus },
             data() {
                 return {
                     component: null,
@@ -191,11 +192,6 @@ MainVue.init = function () {
                 },
                 openHelp() {
                     helpService.openHelp();
-                },
-                moreNavigation() {
-                    $.contextMenu('destroy');
-                    setupContextMenu();
-                    $('#moreNavigation').contextMenu();
                 },
                 toMain() {
                     Router.toMain();
@@ -280,39 +276,5 @@ MainVue.init = function () {
         return Promise.resolve();
     });
 };
-
-function setupContextMenu() {
-    let CONTEXT_ADD_ONLINE = 'CONTEXT_ADD_ONLINE';
-    let CONTEXT_ADD_OFFLINE = 'CONTEXT_ADD_OFFLINE';
-    let CONTEXT_ABOUT = 'CONTEXT_ABOUT';
-    let menuItems = {
-        CONTEXT_ADD_ONLINE: { name: i18nService.t('addOnlineUser'), icon: 'fas fa-user-plus' },
-        CONTEXT_ADD_OFFLINE: { name: i18nService.t('addOfflineUser'), icon: 'fas fa-user-plus' },
-        CONTEXT_ABOUT: { name: i18nService.t('aboutAstericsGrid'), icon: 'fas fa-info-circle' }
-    };
-    $.contextMenu({
-        selector: '#moreNavigation',
-        callback: function (key, options) {
-            handleContextMenu(key);
-        },
-        items: menuItems,
-        trigger: 'left',
-        zIndex: 10
-    });
-
-    function handleContextMenu(key) {
-        switch (key) {
-            case CONTEXT_ADD_ONLINE:
-                Router.toRegister();
-                break;
-            case CONTEXT_ADD_OFFLINE:
-                Router.toAddOffline();
-                break;
-            case CONTEXT_ABOUT:
-                Router.toAbout();
-                break;
-        }
-    }
-}
 
 export { MainVue };

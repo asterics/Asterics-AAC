@@ -1,5 +1,5 @@
 <template>
-    <div class="overflow-content">
+    <div class="overflow-content settings-view">
         <header-icon full-header="true"></header-icon>
         <nav-tabs v-model="currentTab" @input="saveState = SAVE_STATES.STATE_INITIAL" :tab-labels="Object.keys(TABS)"/>
         <div style="position: relative">

@@ -134,6 +134,11 @@ nav li button span {
     margin-left: 0.5em;
 }
 
+.hg-sidebar nav li button i {
+    width: 1.25em;
+    text-align: center;
+}
+
 nav li {
     margin: 0;
 }
@@ -291,20 +296,6 @@ nav #helpButton:focus {
 }
 
 
-#syncVisualization {
-    margin: -0.3em 1em 0 0;
-}
-
-#syncVisualization .fa-stack-1x {
-    left: 10%;
-    top: 30%;
-    line-height: 1;
-}
-
-#syncVisualizationWrapper {
-    padding: 1.5vh 0.5em 1.5vh 0.7em;
-}
-
 .boldFont {
     font-weight: bold;
 }
@@ -314,17 +305,8 @@ nav #helpButton:focus {
 }
 
 @media (max-height: 355px) {
-    #syncVisualization {
-        display: none;
-    }
     #syncVisualizationWrapper {
         display: none;
-    }
-}
-
-@media (max-width: 850px) {
-    #syncVisualization {
-        margin: -0.3em 0.4em 0 0;
     }
 }
 
@@ -338,3 +320,24 @@ nav #helpButton:focus {
     }
     @page { size: landscape; }
 }
+
+/* additional rule for horizontal navigation to be sticky */
+.all-grids-view > header.srow.header {
+    position: sticky;
+    top: 0;
+    z-index: 102;
+    background-color: white;
+
+}
+
+/* additional rule for keeping other tabs in account, settings, help and about view sticky */
+.account-view > .container-fluid,
+.settings-view > .container-fluid,
+.help-view > header,
+.about-view > header {
+    position: sticky;
+    top: 0;
+    z-index: 102;
+    background-color: white;
+}
+

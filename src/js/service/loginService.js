@@ -33,6 +33,7 @@ loginService.ERROR_CODE_UNAUTHORIZED = 'ERROR_CODE_UNAUTHORIZED';
 
 loginService.ERROR_CODE_LOCKED = 'ERROR_CODE_LOCKED';
 loginService.ERROR_CODE_NETWORK_ERROR = 'ERROR_CODE_NETWORK_ERROR';
+loginService.ERROR_CODE_LOCAL_USER_EXISTS = 'ERROR_CODE_LOCAL_USER_EXISTS';
 superlogin.configure(getConfig());
 
 /**
@@ -62,6 +63,10 @@ loginService.getLoggedInUserDatabase = function () {
  * @see loginService.loginHashedPassword() for other details.
  */
 loginService.loginPlainPassword = function (user, plainPassword, saveUser) {
+    if (localStorageService.isSavedLocalUser(user)) {
+        // a logged out local user with this name keeps its data on this device, a cloud user would use the same database
+        return Promise.reject(loginService.ERROR_CODE_LOCAL_USER_EXISTS);
+    }
     _tryUser = user;
     let hashedPassword = encryptionService.getUserPasswordHash(plainPassword);
     return loginService.loginHashedPassword(user, hashedPassword, saveUser);
@@ -135,7 +140,7 @@ loginService.loginStoredUser = function (user, dontRoute) {
     });
     promise.then(() => {
         if (!dontRoute) {
-            Router.toMain();
+            Router.toManageGrids();
         }
     });
     promise.finally(() => {
@@ -215,6 +220,7 @@ loginService.register = function (user, plainPassword, saveUser = true) {
 loginService.registerOffline = function (username, hashedUserPassword) {
     loginService.logout();
     localStorageService.saveUserPassword(username, '');
+    localStorageService.setLocalUserLoggedOut(username, false);
     localStorageService.setAutologinUser(username);
     return databaseService.registerForUser(username, hashedUserPassword);
 };

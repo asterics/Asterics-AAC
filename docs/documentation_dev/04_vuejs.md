@@ -32,13 +32,19 @@ Figure 1 highlights the Vue.js components that are used for the main view:
 The used Vue components can be found in the folder [src/vue-components](https://github.com/asterics/Asterics-AAC/tree/master/src/vue-components) which contains the following folders:
 * **components**: generic components that can be used in various places across the application, for instance:
     * **accordion.vue**: accordion component showing some collapsable content
-    * **comparisonComponent.vue**: accordion component showing a comparison between online and offline users (information only)
     * **headerIcon.vue**: component used in the header of different views which shows a hamburger menu and the Asterics AAC logo
     * **inputEventList.vue**: subcomponent for input options, see folder `vue-components/modals/input`.
     * **media-list.vue**: a generic list of media elements, used for web-radios and podcasts
-    * **nav-tabs.vue**: a generic component for navigation tabs, used in modal for editing elements and in settings
+    * **nav-tabs.vue**: a generic component for navigation tabs, used in modal for editing elements, in settings, in the Matrix messenger modal and in "User-Konto verwalten" (styles: `.ui-tabs` in `app/css/ui.css`)
     * **notificationBar.vue**: notification bubble at the bottom right, used for app notifications
+    * **userStatus.vue**: current user and sync state at the bottom of the sidebar (in `index.html`). Props: `current-user`, `is-local-user`, `sync-state`
     * **searchBar.vue**: generic search bar, used in various places
+    * **ui-button.vue**: button in the style of `app/css/ui.css`, e.g. `<ui-button variant="secondary" small>`. Props: `variant` (`primary` default, `secondary`, `danger`), `small`, `icon-only`, `type` (default `button`)
+    * **ui-input.vue**: text/password input in the style of `app/css/ui.css`, supports `v-model` (incl. `.trim`); all other attributes and events are passed to the `<input>`
+    * **ui-separator.vue**: thin horizontal line to separate sections, e.g. above the user status in the sidebar. Spacing is set by the parent
+    * **ui-tag.vue**: small rounded label in the style of `app/css/ui.css`, e.g. `<ui-tag variant="success">Active</ui-tag>`. Props: `variant` (`neutral` default, `success`, `danger`), `icon` (optional icon class, e.g. `fas fa-user-slash`)
+    * **ui-modal.vue**: generic dialog in the style of `app/css/ui.css`
+    * **ui-card.vue**: card with round icon, title, content (default slot) and buttons at the bottom (slot `actions`). Props: `title`, `icon`, `icon-variant` (`neutral` default, `primary`, `light`), `icon-badge` (small second icon, e.g. `fas fa-plus`), `actions-align` (`start`, `center`, `end` default), `selectable` (whole card clickable and keyboard accessible, emits `select`), `selected`
 * **grid-display**: components that use components of library `vue-css-grid-layout` for the context of Asterics AAC:
   * **appGridDisplay.vue**: component representing a whole grid containing several elements
   * **appGridElement.vue**: component representing a generic single grid element
@@ -51,13 +57,11 @@ The used Vue components can be found in the folder [src/vue-components](https://
     * **input**: folder for all modals about input options, see chapter [Input Options](../documentation_user/09_input-options.md) in user documentation
 * **views**: contains different views which are rendered into the component placeholder described in [component structure](04_vuejs.md#component-structure):
     * **aboutView.vue**: view containing general information about Asterics AAC
-    * **addOfflineView.vue**: see [Offline users](../documentation_user/03_basic_setup.md#offline-users)
+    * **accountView.vue**: "Manage user account" view (see [Manage user account](../documentation_user/04_navigation-overview.md#manage-user-account)) with the tabs `user/accountChangeUser.vue` (log in / change / log out user, see [Users view](../documentation_user/04_navigation-overview.md#users)), `user/accountCreateUser.vue` (create an [online](../documentation_user/03_basic_setup.md#online-users) or [offline](../documentation_user/03_basic_setup.md#offline-users) user) and `user/accountUserSettings.vue` (user settings: account info and permanently deleting the logged in user, see [User settings view](../documentation_user/04_navigation-overview.md#user-settings))
     * **dictionariesView.vue**: see [Manage dictionaries view](../documentation_user/10_dictionaries.md)
     * **gridEditView.vue**: see [Edit view](../documentation_user/06_editing-grid.md)
     * **gridView.vue**: see [Main view](../documentation_user/04_navigation-overview.md)
-    * **loginView.vue**: see [Change user view](../documentation_user/04_navigation-overview.md#change-user)
     * **manageGridsView.vue**: see [Manage grids view](../documentation_user/05_editing-grid-set.md)
-    * **registerView.vue**: see [Online users](../documentation_user/03_basic_setup.md#online-users)
     * **welcomeView.vue**: see [](../documentation_user/03_basic_setup.md#welcome-view)
     
 For general information about the structure and usage of Vue.js components, see the official documentation, for instance [Component Basics](https://vuejs.org/v2/guide/components.html).
