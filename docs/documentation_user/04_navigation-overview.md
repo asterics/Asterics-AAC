@@ -54,9 +54,10 @@ The following elements are available in the edit view:
 
 ## Manage user account
 
-The view "Manage user account" has two tabs:
+The view "Manage user account" has three tabs:
 - [**Users**](04_navigation-overview.md#users): switch between saved users, log in an existing online user or log out a user from this device
 - [**Create user**](04_navigation-overview.md#create-user): create a new online or offline user
+- [**User settings**](04_navigation-overview.md#user-settings): shows information about the currently logged in user and allows to delete it permanently, only shown while a user is logged in
 
 The tab "Users" is opened by default.
 
@@ -76,7 +77,7 @@ In the tab "Users" it's possible to switch between users, log in an existing onl
 5. **Remember checkbox**: if checked, the newly logged in online user will be saved to the device and listed in the list of users. If unchecked the user will only be opened temporarily and no user data will be saved on the device (recommended for logging in on foreign devices).
 6. **Register now / Add offline user**: open the tab [Create user](04_navigation-overview.md#create-user) with "Online user" respectively "Offline user" selected.
 
-To delete an online user account completely (also in the cloud), use `Settings > General > Users > Delete user account`, see [basic settings](03_basic_setup.md#basic-settings).
+To delete a user permanently, use the tab [User settings](04_navigation-overview.md#user-settings).
 
 ### Create user
 
@@ -88,6 +89,17 @@ In the tab "Create user" a new user is created step by step:
 3. **Password** (online users only): enter the password twice and accept the privacy policy. "Create online user" registers the user and opens "Manage grids".
 
 The step indicator at the top shows the current step. "Back" returns to the previous step.
+
+### User settings
+
+The tab "User settings" shows the username, the account type (local or cloud), the creation date of the user (if known), the number of grids, the content language and the voice of the currently logged in user. Content language and voice are set in [Settings > Language](03_basic_setup.md#basic-language-settings) and are saved only on the current device.
+
+Below, the button **Delete user account** opens a dialog to delete the user permanently, together with all of its grids and data. Use with caution, this action cannot be undone.
+
+* **Offline user**: type in the username in the dialog to confirm. The user is deleted from this device.
+* **Online user**: enter the user's password in the dialog to confirm. The account is deleted in the cloud and on this device.
+
+The tab is only shown while a user is logged in. To delete another user, first switch to it in the tab [Users](04_navigation-overview.md#users). To only remove a user from this device, use **Logout** in the tab [Users](04_navigation-overview.md#users) instead.
 
 #### Synchronization states
 
