@@ -343,19 +343,24 @@
             confirmLogoutUser() {
                 let user = this.userToLogout;
                 this.userToLogout = null;
-                let wasLocalUser = this.isLocalUser(user);
-                let localSettings = localStorageService.getUserSettings(user);
-                localStorageService.removeLocalUser(user);
-                if (loginService.getLoggedInUsername() === user) {
-                    loginService.logout();
-                }
-                if (!wasLocalUser) {
+                if (this.isLocalUser(user)) {
+                    // local users keep their database and settings on this device,
+                    // creating a local user with the same name restores them.
+                    localStorageService.setLocalUserLoggedOut(user, true);
+                    if (loginService.getLoggedInUsername() === user) {
+                        loginService.logout();
+                    }
+                } else {
                     // the data of cloud users remains in the cloud, the local copy is not needed anymore.
-                    // local users keep their database, creating a local user with the same name restores it.
+                    let localSettings = localStorageService.getUserSettings(user);
+                    localStorageService.removeLocalUser(user);
+                    if (loginService.getLoggedInUsername() === user) {
+                        loginService.logout();
+                    }
                     databaseService.deleteDatabase(user);
+                    $(document).trigger(constants.EVENT_USER_DELETED, [user, localSettings]);
                 }
                 this.updateUserLists();
-                $(document).trigger(constants.EVENT_USER_DELETED, [user, localSettings]);
                 MainVue.setTooltip(i18nService.t('notificationUserLoggedOut', user), { msgType: 'success', closeOnNavigate: false, timeout: 6000 });
             },
             updateUserLists() {

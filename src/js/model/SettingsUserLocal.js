@@ -31,6 +31,9 @@ class SettingsUserLocal {
      * @param settings.systemVolume
      * @param settings.systemVolumeMuted
      * @param settings.integrations
+     * @param settings.loggedOut true if this local user was logged out from the user list. It is not listed anymore,
+     *                           but its data and settings remain on the device and are restored by creating a local
+     *                           user with the same name.
      */
     constructor(settings) {
         settings = settings || {};
@@ -49,6 +52,7 @@ class SettingsUserLocal {
         this.systemVolume = settings.systemVolume !== undefined ? settings.systemVolume : 100;
         this.systemVolumeMuted = settings.systemVolumeMuted || false;
         this.integrations = settings.integrations || new IntegrationConfigLocal();
+        this.loggedOut = settings.loggedOut || false;
 
         convertServiceLocal.updateDataModel(this);
     }

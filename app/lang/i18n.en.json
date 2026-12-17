@@ -53,6 +53,7 @@
   "LABEL_USER_ONLINE": "only online, no offline synchronization",
   "ERROR_CODE_UNAUTHORIZED": "Login failed, wrong username or password.",
   "ERROR_CODE_NETWORK_ERROR": "Login failed (network error), please try again later.",
+  "ERROR_CODE_LOCAL_USER_EXISTS": "Login failed, a logged out local user with this name exists on this device. To use it again, create a local user with the same name.",
   "DB_SYNC_STATE_SYNCINC": "synchronizing with cloud...",
   "DB_SYNC_STATE_SYNCED": "synchronized with cloud",
   "DB_SYNC_STATE_STOPPED": "synchronization with cloud paused",

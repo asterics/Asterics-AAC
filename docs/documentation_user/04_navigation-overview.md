@@ -72,8 +72,8 @@ In the tab "Users" it's possible to switch between users, log in an existing onl
 2. **Change user**: sets the user "active" and opens the user's grids. Sets all other users inactive, there is always only one active user.
 3. **Logout** (unlink symbol): removes the user from the list on this device. Nothing is deleted permanently. A dialog asks for confirmation.
     * **Online user**: the grids and configuration on this device are removed. Data in the cloud and on other devices that are logged in with the same user will not be deleted. The user can be logged in again at any time with username and password.
-    * **Offline user**: the grids and configuration remain on this device. To use the user again, create an offline user with the same name in [Create user](04_navigation-overview.md#create-user).
-4. **Login with other user**: put in username and password of an existing online user in order to add it to the current device.
+    * **Offline user**: the grids, the data and all settings of the user (e.g. language and voice) remain on this device. To use the user again, create an offline user with the same name in [Create user](04_navigation-overview.md#create-user).
+4. **Login with other user**: put in username and password of an existing online user in order to add it to the current device. An online user can't be logged in with the name of an offline user that was logged out on this device, because the offline user's data still uses this name.
 5. **Remember checkbox**: if checked, the newly logged in online user will be saved to the device and listed in the list of users. If unchecked the user will only be opened temporarily and no user data will be saved on the device (recommended for logging in on foreign devices).
 6. **Register now / Add offline user**: open the tab [Create user](04_navigation-overview.md#create-user) with "Online user" respectively "Offline user" selected.
 
@@ -85,7 +85,7 @@ In the tab "Create user" a new user is created step by step:
 
 1. **Choose the account type**: [Online user](03_basic_setup.md#online-users) (for multiple devices, synchronized) or [Offline user](03_basic_setup.md#offline-users) (only for this device). "Online user" is selected by default.
 2. **Username**: enter the username. For online users it is checked whether the username is still available.
-    * **Offline user**: "Create user" creates the user and opens "Manage grids". If an offline user with this name was [logged out](04_navigation-overview.md#users) on this device before, its grids and data are restored.
+    * **Offline user**: "Create user" creates the user and opens "Manage grids". If an offline user with this name was [logged out](04_navigation-overview.md#users) on this device before, its grids, data and settings are restored.
 3. **Password** (online users only): enter the password twice and accept the privacy policy. "Create online user" registers the user and opens "Manage grids".
 
 The step indicator at the top shows the current step. "Back" returns to the previous step.

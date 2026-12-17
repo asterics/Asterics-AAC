@@ -135,7 +135,7 @@ localStorageService.anyMatrixUserUsingCrypto = function() {
 
 localStorageService.getAutoImportedUserSettings = function() {
     let allSettings = localStorageService.getJSON(USER_SETTINGS) || {};
-    let autoUsers = Object.keys(allSettings).filter(key => key.startsWith(constants.LOCAL_DEFAULT_USER_PREFIX));
+    let autoUsers = Object.keys(allSettings).filter(key => key.startsWith(constants.LOCAL_DEFAULT_USER_PREFIX) && !allSettings[key].loggedOut);
     return autoUsers.map(username => new SettingsUserLocal(allSettings[username]));
 }
 
@@ -187,6 +187,19 @@ localStorageService.removeLocalUser = function (username) {
 };
 
 /**
+ * marks a local user as logged out or not. A logged out local user isn't listed anymore, but its settings stay
+ * in local storage and its database stays on the device. Creating a local user with the same name restores it.
+ * @param username the username as used for login
+ * @param loggedOut true to log out the user, false to restore it
+ */
+localStorageService.setLocalUserLoggedOut = function (username, loggedOut) {
+    localStorageService.saveUserSettings({ username: username, loggedOut: loggedOut });
+    if (loggedOut && localStorageService.getAutologinUser() === username) {
+        localStorageService.setAutologinUser('');
+    }
+};
+
+/**
  * returns all saved users as a string list
  * @param loggedInUser (optional) if specified the logged in user is returned at first element in the list, if it is
  *                     included in the list of all saved users
@@ -210,7 +223,7 @@ localStorageService.getSavedLocalUsers = function () {
     let object = localStorageService.getJSON(USER_SETTINGS) || {};
     let allUsers = Object.keys(object) || [];
     return allUsers
-        .filter((username) => object[username].password === '')
+        .filter((username) => object[username].password === '' && !object[username].loggedOut)
         .sort((a, b) => {
             if (a === constants.LOCAL_DEMO_USERNAME) {
                 return 1;
