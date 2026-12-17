@@ -57,7 +57,7 @@ The used Vue components can be found in the folder [src/vue-components](https://
     * **input**: folder for all modals about input options, see chapter [Input Options](../documentation_user/09_input-options.md) in user documentation
 * **views**: contains different views which are rendered into the component placeholder described in [component structure](04_vuejs.md#component-structure):
     * **aboutView.vue**: view containing general information about Asterics AAC
-    * **accountView.vue**: "User-Konto verwalten" with the tabs `account/accountChangeUser.vue` (log in / change user, see [Change user view](../documentation_user/04_navigation-overview.md#change-user)) and `account/accountCreateUser.vue` (create an [online](../documentation_user/03_basic_setup.md#online-users) or [offline](../documentation_user/03_basic_setup.md#offline-users) user)
+    * **accountView.vue**: "User-Konto verwalten" with the tabs `user/accountChangeUser.vue` (log in / change user, see [Change user view](../documentation_user/04_navigation-overview.md#change-user)) and `user/accountCreateUser.vue` (create an [online](../documentation_user/03_basic_setup.md#online-users) or [offline](../documentation_user/03_basic_setup.md#offline-users) user)
     * **dictionariesView.vue**: see [Manage dictionaries view](../documentation_user/10_dictionaries.md)
     * **gridEditView.vue**: see [Edit view](../documentation_user/06_editing-grid.md)
     * **gridView.vue**: see [Main view](../documentation_user/04_navigation-overview.md)

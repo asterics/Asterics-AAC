@@ -11,8 +11,8 @@
 <script>
 import HeaderIcon from '../../vue-components/components/headerIcon.vue';
 import NavTabs from '../components/nav-tabs.vue';
-import AccountChangeUser from './account/accountChangeUser.vue';
-import AccountCreateUser from './account/accountCreateUser.vue';
+import AccountChangeUser from './user/accountChangeUser.vue';
+import AccountCreateUser from './user/accountCreateUser.vue';
 
 const TABS = {
     TAB_CHANGE_USER: 'TAB_CHANGE_USER',
