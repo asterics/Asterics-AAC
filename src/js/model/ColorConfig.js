@@ -76,7 +76,7 @@ ColorConfig.defaults({
     navigationIndicatorSize: 25,
     navigationIndicatorShape: ColorConfig.NAV_INDICATOR_SHAPE_SQUARE,
     navigationIndicatorFillColor: ColorConfig.DEFAULT_NAV_INDICATOR_FILL_COLOR,
-    navigationIndicatorFillOpacity: 33,
+    navigationIndicatorFillOpacity: 30,
     navigationIndicatorIcon: ColorConfig.NAV_INDICATOR_ICON_STICKY_NOTE,
     navigationIndicatorIconColor: ColorConfig.DEFAULT_NAV_INDICATOR_ICON_COLOR,
     navigationIndicatorIconPadding: 15,
