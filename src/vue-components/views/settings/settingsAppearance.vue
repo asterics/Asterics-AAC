@@ -170,9 +170,6 @@
                             <input id="navigationIndicatorIconColor" v-model="metadata.colorConfig.navigationIndicatorIconColor" class="five columns" type="color" @change="saveMetadata(metadata)">
                             <button class="three columns" @click="metadata.colorConfig.navigationIndicatorIconColor = ColorConfig.DEFAULT_NAV_INDICATOR_ICON_COLOR; saveMetadata(metadata)">{{ $t('reset') }}</button>
                         </div>
-                        <div class="srow" v-if="metadata.colorConfig.navigationIndicatorIcon !== ColorConfig.NAV_INDICATOR_ICON_NONE">
-                            <slider-input label="iconPadding" unit="%" id="navigationIndicatorIconPadding" min="0" max="40" step="1" v-model.number="metadata.colorConfig.navigationIndicatorIconPadding" @change="saveMetadata(metadata)"/>
-                        </div>
                     </accordion>
                 </div>
                 <h3 class="mt-5">{{ $t('grid') }}</h3>

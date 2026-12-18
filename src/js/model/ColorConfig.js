@@ -20,7 +20,6 @@ class ColorConfig extends Model({
     navigationIndicatorFillOpacity: [Number],
     navigationIndicatorIcon: [String],
     navigationIndicatorIconColor: [String],
-    navigationIndicatorIconPadding: [Number],
     navigationIndicatorHideNonGridNav: [Boolean]
 }) {
     constructor(properties) {
@@ -59,6 +58,7 @@ ColorConfig.NAV_INDICATOR_ICONS = {
 };
 ColorConfig.DEFAULT_NAV_INDICATOR_FILL_COLOR = '#ffffff';
 ColorConfig.DEFAULT_NAV_INDICATOR_ICON_COLOR = '#505050';
+ColorConfig.NAV_INDICATOR_ICON_SPACING = 15;
 
 ColorConfig.defaults({
     modelName: ColorConfig.getModelName(),
@@ -79,7 +79,6 @@ ColorConfig.defaults({
     navigationIndicatorFillOpacity: 30,
     navigationIndicatorIcon: ColorConfig.NAV_INDICATOR_ICON_STICKY_NOTE,
     navigationIndicatorIconColor: ColorConfig.DEFAULT_NAV_INDICATOR_ICON_COLOR,
-    navigationIndicatorIconPadding: 15,
     navigationIndicatorHideNonGridNav: false
 });
 

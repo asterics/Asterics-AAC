@@ -69,7 +69,7 @@ export default {
             return ColorConfig.NAV_INDICATOR_ICONS[this.metadata.colorConfig.navigationIndicatorIcon] || '';
         },
         navIndicatorIconBoxStyle() {
-            let spacing = this.metadata.colorConfig.navigationIndicatorIconPadding / 100;
+            let spacing = ColorConfig.NAV_INDICATOR_ICON_SPACING / 100;
             let paddingWithoutCurve = this.navIndicatorSize * spacing / (1 + 2 * spacing);
             let curveInset = Math.max(0, (this.innerRadius || 0) * (1 - Math.SQRT1_2) - 0.5 * paddingWithoutCurve);
             let iconSize = Math.max(0, this.navIndicatorSize - curveInset) / (1 + 2 * spacing);
