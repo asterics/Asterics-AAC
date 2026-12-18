@@ -52,8 +52,6 @@ ColorConfig.NAV_INDICATOR_ICONS = {
     [ColorConfig.NAV_INDICATOR_ICON_STICKY_NOTE]: 'fas fa-sticky-note fa-rotate-180 fa-flip-vertical',
     NAV_INDICATOR_ICON_ARROW_RIGHT: 'fas fa-arrow-right',
     NAV_INDICATOR_ICON_FOLDER: 'fas fa-folder',
-    NAV_INDICATOR_ICON_FOLDER_OPEN: 'fas fa-folder-open',
-    NAV_INDICATOR_ICON_SIGN_OUT: 'fas fa-sign-out-alt',
     NAV_INDICATOR_ICON_SQUARE: 'fas fa-square',
     NAV_INDICATOR_ICON_CIRCLE: 'fas fa-circle',
     NAV_INDICATOR_ICON_GRID: 'fas fa-th',
