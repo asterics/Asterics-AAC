@@ -1,12 +1,16 @@
 <template>
-    <div :style="`position: absolute; right: 0; color: ${hintsColor}; top: ${topPx}; bottom: ${bottomPx}; line-height: 1`">
-        <i v-if="gridElement.hidden" class="fas fa-eye-slash element-hint"></i>
-        <span v-if="showNavIndicator" class="element-hint d-inline-block" :style="navIndicatorStyle">
-            <span v-if="hasNavIndicatorFill" :style="navIndicatorShapeStyle"></span>
-            <span v-if="navIndicatorIconClass" :style="navIndicatorIconBoxStyle"><i :class="navIndicatorIconClass"></i></span>
-        </span>
-        <span v-if="gridElement.vocabularyLevel && isOnEdit" class="element-hint d-inline-block"
-              :style="`outline: 1px solid; padding-left: 0.25em; padding-right: 0.25em; border-radius: 2px; font-weight: ${elementLevelShown ? 'bold' : 'normal'}`">{{ gridElement.vocabularyLevel }}</span>
+    <div style="position: absolute; left: 0; right: 0; top: 0; bottom: 0; pointer-events: none;">
+        <div :style="`position: absolute; right: 0; color: ${hintsColor}; top: ${topPx}; bottom: ${bottomPx}; line-height: 1`">
+            <span v-if="showNavIndicator" class="element-hint d-inline-block" :style="navIndicatorStyle">
+                <span v-if="hasNavIndicatorFill" :style="navIndicatorShapeStyle"></span>
+                <span v-if="navIndicatorIconClass" :style="navIndicatorIconBoxStyle"><i :class="navIndicatorIconClass"></i></span>
+            </span>
+        </div>
+        <div :style="`position: absolute; left: 0; color: ${hintsColor}; top: ${topPx}; bottom: ${bottomPx}; line-height: 1`">
+            <i v-if="gridElement.hidden" class="fas fa-eye-slash element-hint"></i>
+            <span v-if="gridElement.vocabularyLevel && isOnEdit" class="element-hint d-inline-block"
+                  :style="`outline: 1px solid; padding-left: 0.25em; padding-right: 0.25em; border-radius: 2px; font-weight: ${elementLevelShown ? 'bold' : 'normal'}`">{{ gridElement.vocabularyLevel }}</span>
+        </div>
     </div>
 </template>
 
