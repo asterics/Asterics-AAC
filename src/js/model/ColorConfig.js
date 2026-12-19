@@ -79,7 +79,7 @@ ColorConfig.defaults({
     navigationIndicatorFillOpacity: 30,
     navigationIndicatorIcon: ColorConfig.NAV_INDICATOR_ICON_STICKY_NOTE,
     navigationIndicatorIconColor: ColorConfig.DEFAULT_NAV_INDICATOR_ICON_COLOR,
-    navigationIndicatorHideNonGridNav: false
+    navigationIndicatorHideNonGridNav: true
 });
 
 export { ColorConfig };
