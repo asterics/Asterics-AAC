@@ -131,6 +131,47 @@
                         </div>
                     </accordion>
                 </div>
+                <h3 class="mt-5">{{ $t('navigationIndicator') }}</h3>
+                <div class="srow">
+                    <slider-input label="indicatorSize" unit="%" id="navigationIndicatorSize" min="10" max="50" step="1" v-model.number="metadata.colorConfig.navigationIndicatorSize" @change="saveMetadata(metadata)"/>
+                </div>
+                <div class="srow">
+                    <input id="navigationIndicatorHideNonGridNav" type="checkbox" v-model="metadata.colorConfig.navigationIndicatorHideNonGridNav" @change="saveMetadata(metadata)"/>
+                    <label for="navigationIndicatorHideNonGridNav" class="normal-text">{{ $t('navigationIndicatorHideNonGridNav') }}</label>
+                </div>
+                <div class="srow">
+                    <accordion :acc-label="$t('advancedOptions')" class="eleven columns">
+                        <div class="srow">
+                            <label class="three columns" for="navigationIndicatorShape">{{ $t('shape') }}</label>
+                            <select id="navigationIndicatorShape" v-model="metadata.colorConfig.navigationIndicatorShape" class="five columns" @change="saveMetadata(metadata)">
+                                <option v-for="shape in ColorConfig.NAV_INDICATOR_SHAPES" :value="shape">{{ $t(shape) }}</option>
+                            </select>
+                        </div>
+                        <div class="srow" v-if="metadata.colorConfig.navigationIndicatorShape !== ColorConfig.NAV_INDICATOR_SHAPE_NONE">
+                            <label class="three columns" for="navigationIndicatorFillColor">
+                                <span>{{ $t('fillColor') }}</span>
+                            </label>
+                            <input id="navigationIndicatorFillColor" v-model="metadata.colorConfig.navigationIndicatorFillColor" class="five columns" type="color" @change="saveMetadata(metadata)">
+                            <button class="three columns" @click="metadata.colorConfig.navigationIndicatorFillColor = ColorConfig.DEFAULT_NAV_INDICATOR_FILL_COLOR; saveMetadata(metadata)">{{ $t('reset') }}</button>
+                        </div>
+                        <div class="srow" v-if="metadata.colorConfig.navigationIndicatorShape !== ColorConfig.NAV_INDICATOR_SHAPE_NONE">
+                            <slider-input label="fillOpacity" unit="%" id="navigationIndicatorFillOpacity" min="0" max="100" step="5" v-model.number="metadata.colorConfig.navigationIndicatorFillOpacity" @change="saveMetadata(metadata)"/>
+                        </div>
+                        <div class="srow">
+                            <label class="three columns" for="navigationIndicatorIcon">{{ $t('icon') }}</label>
+                            <select id="navigationIndicatorIcon" v-model="metadata.colorConfig.navigationIndicatorIcon" class="five columns" @change="saveMetadata(metadata)">
+                                <option v-for="icon in Object.keys(ColorConfig.NAV_INDICATOR_ICONS)" :value="icon">{{ $t(icon) }}</option>
+                            </select>
+                        </div>
+                        <div class="srow" v-if="metadata.colorConfig.navigationIndicatorIcon !== ColorConfig.NAV_INDICATOR_ICON_NONE">
+                            <label class="three columns" for="navigationIndicatorIconColor">
+                                <span>{{ $t('iconColor') }}</span>
+                            </label>
+                            <input id="navigationIndicatorIconColor" v-model="metadata.colorConfig.navigationIndicatorIconColor" class="five columns" type="color" @change="saveMetadata(metadata)">
+                            <button class="three columns" @click="metadata.colorConfig.navigationIndicatorIconColor = ColorConfig.DEFAULT_NAV_INDICATOR_ICON_COLOR; saveMetadata(metadata)">{{ $t('reset') }}</button>
+                        </div>
+                    </accordion>
+                </div>
                 <h3 class="mt-5">{{ $t('grid') }}</h3>
                 <div class="srow">
                     <label class="three columns" for="appColor">
@@ -144,13 +185,13 @@
                     <input id="firstRowHeightFactor" type="number" class="five columns" v-model.number="metadata.firstRowHeightFactor" min="0.1" max="5" step="0.1" @change="saveMetadata(metadata)"/>
                 </div>
             </div>
-            <div class="three columns">
+            <div class="three columns demo-area">
                 <h3 class="mt-3">{{ $t('appearanceDemo') }}</h3>
                 <div class="srow">
                     <label for="testElementLabel" class="me-2 u-full-width">{{ $t('testElementLabel') }}</label>
                     <input id="testElementLabel" class="u-full-width" type="text" v-model="testElementLabel" @input="resetTestGrid"/>
                 </div>
-                <app-grid-display v-if="testGridData" style="max-width: 200px; height: 500px;" :grid-data="testGridData" :metadata="metadata" :watch-for-changes="true"/>
+                <app-grid-display v-if="testGridData" style="max-width: 180px; height: 450px;" :grid-data="testGridData" :metadata="metadata" :watch-for-changes="true"/>
             </div>
         </div>
     </div>
@@ -170,6 +211,7 @@
     import { util } from '../../../js/util/util';
     import { ColorConfig } from '../../../js/model/ColorConfig';
     import {colorUtil} from "../../../js/util/colorUtil";
+    import { GridActionNavigate } from '../../../js/model/GridActionNavigate';
 
     export default {
         components: { AppGridDisplay, Accordion, SliderInput },
@@ -265,7 +307,8 @@
                     image: new GridImage({
                         url: imgUrl
                     }),
-                    colorCategory: colorCategory
+                    colorCategory: colorCategory,
+                    actions: [new GridActionNavigate()]
                 });
             },
             resetTestGrid() {
@@ -304,6 +347,12 @@
     @media (max-width: 849px) {
         .settings-area {
             border-right: 0;
+        }
+    }
+    @media (min-width: 850px) {
+        .demo-area {
+            position: sticky;
+            top: min(0px, calc(100% - 580px));
         }
     }
 </style>
