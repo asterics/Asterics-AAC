@@ -41,7 +41,7 @@ export default {
             return !navAction.hideNavIndicator && !(this.metadata.colorConfig.navigationIndicatorHideNonGridNav && navAction.navType !== GridActionNavigate.NAV_TYPES.TO_GRID);
         },
         navIndicatorSize() {
-            return (Math.min(this.containerSize.width, this.containerSize.height) + 2 * fontUtil.pctToPx(this.metadata.colorConfig.borderWidth)) * this.metadata.colorConfig.navigationIndicatorSize / 100;
+            return Math.min(this.containerSize.width, this.containerSize.height) * this.metadata.colorConfig.navigationIndicatorSize / 100;
         },
         navIndicatorStyle() {
             return `width: ${this.navIndicatorSize}px; height: ${this.navIndicatorSize}px; vertical-align: ${this.bottomPx === 0 ? 'bottom' : 'top'}; position: relative;`;
