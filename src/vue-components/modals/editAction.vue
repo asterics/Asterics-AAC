@@ -206,7 +206,7 @@
         <div class="srow" v-show="action.action === GridActionYoutube.actions.YT_ENTER_FULLSCREEN">
             <div class="twelve columns">
                 <label for="fullscreenTimeoutSeconds" class="four columns normal-text">{{ $t('YT_FULLSCREEN_TIMEOUT') }}</label>
-                <input id="fullscreenTimeoutSeconds" type="number" class="eight columns" v-model="action.fullscreenTimeoutSeconds" min="0"/>
+                <input id="fullscreenTimeoutSeconds" type="number" class="eight columns" v-model.number="action.fullscreenTimeoutSeconds" min="0"/>
             </div>
         </div>
         <div class="srow" v-show="[GridActionYoutube.actions.YT_VOLUME_UP, GridActionYoutube.actions.YT_VOLUME_DOWN].indexOf(action.action) !== -1">
