@@ -17,7 +17,7 @@
                         <div class="row">
                             <div class="col-12 col-md-6 mb-2">
                                 <label class="me-3" for="fileInput">{{ $t('selectFile') }}</label>
-                                <input id="fileInput" type="file" @change="fileChanged" accept=".grd, .txt"/>
+                                <input id="fileInput" type="file" @change="fileChanged" accept=".grd, .txt, application/octet-stream"/>
                             </div>
                             <div class="col-12 col-md-6" v-if="file && !importData">{{ $t('backupFileDoesntContainData') }}</div>
                             <div class="col-12 col-md-6" v-if="importData">
