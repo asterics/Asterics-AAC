@@ -44,6 +44,10 @@ class SpeechProviderCustom extends BaseSpeechProvider {
         }
     }
 
+    hasVoicePitchRateParams(voiceId = null) {
+        return false;
+    }
+
     setUrl(url) {
         this.url = url;
     }

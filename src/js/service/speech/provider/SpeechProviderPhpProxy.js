@@ -33,6 +33,10 @@ class SpeechProviderPhpProxy extends BaseSpeechProvider {
         this._key = localStorageService.getAppSettings().voiceServerApiKey;
     }
 
+    hasVoicePitchRateParams(voiceId = null) {
+        return false;
+    }
+
     setKey(key) {
         this._key = key;
     }

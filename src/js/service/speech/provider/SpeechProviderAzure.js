@@ -20,6 +20,10 @@ class SpeechProviderAzure extends BaseSpeechProvider {
         this._region = window.azureRegion || localStorageService.get(AZURE_REGION);
     }
 
+    hasVoicePitchRateParams(voiceId = null) {
+        return true;
+    }
+
     async speak(text, voice) {
         if (!this._subscriptionKey || !this._region) {
             log.warn("MS Speech credentials missing.");

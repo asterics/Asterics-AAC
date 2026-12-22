@@ -21,6 +21,10 @@ class SpeechProviderWebSpeech extends BaseSpeechProvider {
         });
     }
 
+    hasVoicePitchRateParams(voiceId = null) {
+        return true;
+    }
+
     async speak(text, voice, options = {}) {
         if (!this._isSupported()) {
             return;

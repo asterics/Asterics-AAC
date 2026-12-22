@@ -31,6 +31,10 @@ class BaseSpeechProvider {
         throw new Error(`Method 'isSpeaking()' must be implemented by the subclass ${this.constructor.name}.`);
     }
 
+    hasVoicePitchRateParams(voiceId = null) {
+        throw new Error(`Method 'hasVoicePitchRateParams()' must be implemented by the subclass ${this.constructor.name}.`);
+    }
+
     /**
      * Returns a validated, deduplicated list of Voice objects.
      * Subclasses must implement getVoicesInternal() instead of overriding this.

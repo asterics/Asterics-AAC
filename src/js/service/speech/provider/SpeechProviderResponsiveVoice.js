@@ -101,6 +101,10 @@ class SpeechProviderResponsiveVoice extends BaseSpeechProvider {
 
     init() {}
 
+    hasVoicePitchRateParams(voiceId = null) {
+        return true;
+    }
+
     async speak(text, voice, options = {}) {
         let responsiveVoice = this._getResponsiveVoice();
         log.warn("speak", text, voice, responsiveVoice);

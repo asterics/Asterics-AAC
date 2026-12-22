@@ -394,6 +394,14 @@ speechService.getProviders = function () {
     return _providers;
 }
 
+speechService.hasVoicePitchRateParams = function (voiceId) {
+    let provider = speechService.getProvider(voiceId);
+    if (!provider) {
+        return false;
+    }
+    return provider.hasVoicePitchRateParams(voiceId);
+}
+
 /**
  * reloads all voices
  * @return {Promise<void>}

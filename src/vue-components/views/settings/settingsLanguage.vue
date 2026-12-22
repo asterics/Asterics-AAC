@@ -49,7 +49,7 @@
                 </div>
                 <div class="srow">
                     <accordion :acc-label="$t('advancedVoiceSettings')" class="eleven columns">
-                        <div v-if="userSettingsLocal.voiceConfig.preferredVoice">
+                        <div v-if="showPitchRate">
                             <slider-input :label="$t('voicePitch')" id="voicePitch" min="0.1" max="2" step="0.1" decimals="1" v-model.number="userSettingsLocal.voiceConfig.voicePitch" @change="saveUserSettings()"/>
                             <slider-input :label="$t('voiceRate')" id="voiceRate" min="0.1" max="10" step="0.1" decimals="1" v-model.number="userSettingsLocal.voiceConfig.voiceRate" @change="saveUserSettings()"/>
                         </div>
@@ -164,6 +164,9 @@
                     return this.allLanguages;
                 }
                 return this.allLanguages.filter(langObject => this.gridLanguages.includes(langObject.code));
+            },
+            showPitchRate() {
+                return speechService.hasVoicePitchRateParams(this.userSettingsLocal.voiceConfig.preferredVoice);
             }
         },
         methods: {
