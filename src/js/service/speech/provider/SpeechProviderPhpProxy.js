@@ -56,23 +56,42 @@ class SpeechProviderPhpProxy extends BaseSpeechProvider {
         return this._quota ? Math.min((this._quota.used / this._quota.limit) * 100, 100) : null;
     }
 
+    /**
+     * Requests speech audio. Retries once on network errors and gateway errors (502/503/504), which occur
+     * sporadically on the server for consecutive requests. A gateway error response carries no CORS headers,
+     * so the browser reports it as a "CORS"/"Failed to fetch" TypeError.
+     */
+    async _fetchSpeech(text, voice) {
+        const doFetch = () => fetch(this._url + ENDPOINT_SPEECH, {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: new URLSearchParams({
+                key: this._key,
+                method: "speech",
+                text: text,
+                voice: voice?.id,
+                providerId: voice?.ref?.providerId
+            })
+        });
+        try {
+            const response = await doFetch();
+            if (![502, 503, 504].includes(response.status)) {
+                return response;
+            }
+            log.warn("PHP proxy returned", response.status, "- retrying once");
+        } catch (e) {
+            log.warn("PHP proxy request failed - retrying once", e);
+        }
+        return doFetch();
+    }
+
     async speak(text, voice) {
         if (!this._url || !this._key) {
             log.warn("PHP proxy speech URL or key missing.");
             return;
         }
         try {
-            const response = await fetch(this._url + ENDPOINT_SPEECH, {
-                method: "POST",
-                headers: { "Content-Type": "application/x-www-form-urlencoded" },
-                body: new URLSearchParams({
-                    key: this._key,
-                    method: "speech",
-                    text: text,
-                    voice: voice?.id,
-                    providerId: voice?.ref?.providerId
-                })
-            });
+            const response = await this._fetchSpeech(text, voice);
             this._updateQuota(response);
 
             if (!response.ok) {
