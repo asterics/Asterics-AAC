@@ -1,9 +1,8 @@
-import { audioUtil } from '../../../util/audioUtil';
 import { constants } from '../../../util/constants';
 import { i18nService } from '../../i18nService';
 import { GridActionSpeakCustom } from '../../../model/GridActionSpeakCustom';
 import { util } from '../../../util/util';
-import { BaseSpeechProvider } from './BaseSpeechProvider';
+import { BaseHttpAudioSpeechProvider } from './BaseHttpAudioSpeechProvider';
 import { Voice } from '../Voice.js';
 import {localStorageService} from "../../data/localStorageService";
 
@@ -14,13 +13,12 @@ const JWT_REFRESH_INTERVAL_MS = 60 * 60 * 1000; // 1 hour
  * see https://github.com/asterics/Asterics-AAC-Helper/tree/main/speech#rest-api
  * see https://github.com/asterics/Asterics-AAC-TTS-Proxy
  */
-class SpeechProviderCustom extends BaseSpeechProvider {
+class SpeechProviderCustom extends BaseHttpAudioSpeechProvider {
 
     voiceChangeHandler = null;
 
     constructor() {
         super();
-        this._playingInternal = false;
         this._spokeExternalAtAnyTime = false;
         this._caching = false;
         this._jwt = {};
@@ -28,7 +26,6 @@ class SpeechProviderCustom extends BaseSpeechProvider {
         this._lastSpeakingRequestTime = 0;
         this._lastGetVoicesTime = 0;
         this._lastGetVoicesResult = null;
-        this._speakFetchController = new AbortController();
     }
 
     async init() {
@@ -65,53 +62,40 @@ class SpeechProviderCustom extends BaseSpeechProvider {
         }
     }
 
-    async speak(text, voice) {
+    async speak(text, voice, options) {
         if (!this.url) return;
-        text = encodeURIComponent(text);
-        let providerId = encodeURIComponent(voice?.ref?.providerId);
-        let voiceId = encodeURIComponent(voice.id);
         if (voice.type === constants.VOICE_TYPE_EXTERNAL_PLAYING) {
             this._spokeExternalAtAnyTime = true;
-            this._fetchErrorHandling(`${this.url}/tts/speak/${text}/${providerId}/${voiceId}`);
+            let providerId = encodeURIComponent(voice?.ref?.providerId);
+            this._fetchErrorHandling(`${this.url}/tts/speak/${encodeURIComponent(text)}/${providerId}/${encodeURIComponent(voice.id)}`);
         } else if (voice.type === constants.VOICE_TYPE_EXTERNAL_DATA) {
-            this._speakFetchController.abort();
-            this._speakFetchController = new AbortController();
-            let response = await this._fetchErrorHandling(
-                `${this.url}/tts/speakdata/${text}/${providerId}/${voiceId}`,
-                {
-                    signal: this._speakFetchController.signal,
-                    noLogErrorNames: ['AbortError']
-                }
-            );
-            if (!response || !response.ok) return;
-            let blob = await response.blob();
-            let buffer = await blob.arrayBuffer();
-            if (buffer.byteLength === 0) {
-                log.warn("got no data from external speech service.");
-                return;
-            }
-            await audioUtil.playAudioUint8(buffer, {
-                onended: () => {
-                    this._playingInternal = false;
-                }
-            });
-            this._playingInternal = true;
+            return super.speak(text, voice, options);
         }
+    }
+
+    async fetchAudioData(text, voice, options, signal) {
+        let providerId = encodeURIComponent(voice?.ref?.providerId);
+        let response = await this._fetchErrorHandling(
+            `${this.url}/tts/speakdata/${encodeURIComponent(text)}/${providerId}/${encodeURIComponent(voice.id)}`,
+            {
+                signal: signal,
+                retry: true,
+                noLogErrorNames: ['AbortError']
+            }
+        );
+        return response ? response.arrayBuffer() : null;
     }
 
     async stop() {
         if (!this.url) return;
-        if (this._playingInternal) {
-            audioUtil.stopAudio();
-            this._playingInternal = false;
-        }
+        await super.stop();
         if (!this._spokeExternalAtAnyTime) return;
-        this._fetchErrorHandling(`${url}/tts/stop`);
+        this._fetchErrorHandling(`${this.url}/tts/stop`);
     }
 
     async isSpeaking() {
         if (!this.url) return false;
-        if (this._playingInternal) return true;
+        if (this._playing) return true;
         if (!this._spokeExternalAtAnyTime) return false;
         if (new Date().getTime() - this._lastSpeakingRequestTime < 200) {
             return this._lastSpeakingResult;
@@ -215,7 +199,7 @@ class SpeechProviderCustom extends BaseSpeechProvider {
             setTimeout(() => abortController.abort(), options.timeout);
         }
         try {
-            result = await fetch(url, options);
+            result = await (options.retry ? this._fetchWithRetry(url, options) : fetch(url, options));
         } catch (e) {
             options.noLogErrorNames = options.noLogErrorNames || [];
             if (!options.noLogErrorNames.includes(e.name)) {

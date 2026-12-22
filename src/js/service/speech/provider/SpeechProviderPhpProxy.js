@@ -1,5 +1,4 @@
-import { audioUtil } from '../../../util/audioUtil';
-import { BaseSpeechProvider } from './BaseSpeechProvider';
+import { BaseHttpAudioSpeechProvider } from './BaseHttpAudioSpeechProvider';
 import { Voice } from '../Voice.js';
 import { localStorageService } from '../../data/localStorageService.js';
 import { urlParamService } from '../../urlParamService.js';
@@ -16,10 +15,9 @@ const PROXY_KEY_URL_PARAM = urlParamService.getAndRemoveParam(urlParamService.pa
  * Speech provider using the azure_voices.php proxy endpoint (methods "speech" and "voices").
  * The API key is the voice server API key from the app settings.
  */
-class SpeechProviderPhpProxy extends BaseSpeechProvider {
+class SpeechProviderPhpProxy extends BaseHttpAudioSpeechProvider {
     constructor() {
         super();
-        this._playing = false;
         this._url = null;
         this._key = null;
         this._quota = null;
@@ -56,15 +54,15 @@ class SpeechProviderPhpProxy extends BaseSpeechProvider {
         return this._quota ? Math.min((this._quota.used / this._quota.limit) * 100, 100) : null;
     }
 
-    /**
-     * Requests speech audio. Retries once on network errors and gateway errors (502/503/504), which occur
-     * sporadically on the server for consecutive requests. A gateway error response carries no CORS headers,
-     * so the browser reports it as a "CORS"/"Failed to fetch" TypeError.
-     */
-    async _fetchSpeech(text, voice) {
-        const doFetch = () => fetch(this._url + ENDPOINT_SPEECH, {
+    async fetchAudioData(text, voice, options, signal) {
+        if (!this._url || !this._key) {
+            log.warn("PHP proxy speech URL or key missing.");
+            return null;
+        }
+        const response = await this._fetchWithRetry(this._url + ENDPOINT_SPEECH, {
             method: "POST",
             headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            signal,
             body: new URLSearchParams({
                 key: this._key,
                 method: "speech",
@@ -73,56 +71,13 @@ class SpeechProviderPhpProxy extends BaseSpeechProvider {
                 providerId: voice?.ref?.providerId
             })
         });
-        try {
-            const response = await doFetch();
-            if (![502, 503, 504].includes(response.status)) {
-                return response;
-            }
-            log.warn("PHP proxy returned", response.status, "- retrying once");
-        } catch (e) {
-            log.warn("PHP proxy request failed - retrying once", e);
+        this._updateQuota(response);
+
+        if (!response.ok) {
+            log.error("Failed to get speech from PHP proxy", response.status);
+            return null;
         }
-        return doFetch();
-    }
-
-    async speak(text, voice) {
-        if (!this._url || !this._key) {
-            log.warn("PHP proxy speech URL or key missing.");
-            return false;
-        }
-        try {
-            const response = await this._fetchSpeech(text, voice);
-            this._updateQuota(response);
-
-            if (!response.ok) {
-                log.error("Failed to get speech from PHP proxy", response.status);
-                return false;
-            }
-
-            const audioData = await response.arrayBuffer();
-
-            this._playing = true;
-            await audioUtil.playAudioUint8(audioData, {
-                onended: () => {
-                    this._playing = false;
-                }
-            });
-        } catch (e) {
-            this._playing = false;
-            log.error("Error speaking via PHP proxy", e);
-            return false;
-        }
-    }
-
-    async stop() {
-        if (this._playing) {
-            audioUtil.stopAudio();
-            this._playing = false;
-        }
-    }
-
-    async isSpeaking() {
-        return this._playing;
+        return response.arrayBuffer();
     }
 
     async getVoicesInternal() {
