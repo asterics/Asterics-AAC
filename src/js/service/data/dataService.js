@@ -194,6 +194,8 @@ dataService.resetUserData = async function () {
 
     await databaseService.bulkDelete(allDeleteObjects);
     localStorageService.saveUserSettings({originGridsetFilename: '', isEmpty: true}, localStorageService.getAutologinUser());
+    currentMetadata.homeGridId = null;
+    await dataService.saveMetadata(currentMetadata);
     return saveGlobalGridId('');
 }
 
