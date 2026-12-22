@@ -19,6 +19,10 @@ class BaseSpeechProvider {
         throw new Error(`Method 'init()' must be implemented by the subclass ${this.constructor.name}.`);
     }
 
+    /**
+     * @return {Promise<boolean|void>} resolves to false if speaking failed and won't start, so waiting for speech
+     *     to start can be aborted. Any other value (including undefined) means no failure.
+     */
     async speak(text, voice, options) {
         throw new Error(`Method 'speak()' must be implemented by the subclass ${this.constructor.name}.`);
     }

@@ -119,6 +119,7 @@ speechService.speak = async function (textOrOject, options = {}) {
     let voices = getVoicesById(preferredVoiceId) || getVoicesByLang(langToUse);
     let voiceToUse = voices[0] || {};
     let provider = voiceToUse._provider;
+    let speakPromise;
     if (provider) {
         let isSelectedVoice = voiceToUse.id === preferredVoiceId;
         let speakOptions = {
@@ -127,7 +128,7 @@ speechService.speak = async function (textOrOject, options = {}) {
             volume: userSettings.systemVolume / 100.0,
             progressFn: options.progressFn
         };
-        provider.speak(text, voiceToUse, speakOptions);
+        speakPromise = provider.speak(text, voiceToUse, speakOptions);
         hasSpoken = true;
     }
     testIsSpeaking();
@@ -147,6 +148,12 @@ speechService.speak = async function (textOrOject, options = {}) {
             useStandardRatePitch: true,
             voiceLangIsTextLang: true
         });
+    }
+    try {
+        return (await speakPromise) !== false;
+    } catch (e) {
+        log.error("Error speaking", e);
+        return false;
     }
 };
 
@@ -200,8 +207,10 @@ speechService.speakArray = async function (array, progressFn) {
         }
         progressFn(index);
         if (object.text) {
-            speechService.speak(object.text, {dontStop: true});
-            await speechService.waitForFinishedSpeaking();
+            let success = await speechService.speak(object.text, {dontStop: true});
+            if (success) {
+                await speechService.waitForFinishedSpeaking();
+            }
         } else if (object.base64Sound) {
             await audioUtil.playAudio(object.base64Sound);
             await audioUtil.waitForAudioEnded();

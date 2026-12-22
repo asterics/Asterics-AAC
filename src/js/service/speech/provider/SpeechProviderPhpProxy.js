@@ -88,7 +88,7 @@ class SpeechProviderPhpProxy extends BaseSpeechProvider {
     async speak(text, voice) {
         if (!this._url || !this._key) {
             log.warn("PHP proxy speech URL or key missing.");
-            return;
+            return false;
         }
         try {
             const response = await this._fetchSpeech(text, voice);
@@ -96,7 +96,7 @@ class SpeechProviderPhpProxy extends BaseSpeechProvider {
 
             if (!response.ok) {
                 log.error("Failed to get speech from PHP proxy", response.status);
-                return;
+                return false;
             }
 
             const audioData = await response.arrayBuffer();
@@ -110,6 +110,7 @@ class SpeechProviderPhpProxy extends BaseSpeechProvider {
         } catch (e) {
             this._playing = false;
             log.error("Error speaking via PHP proxy", e);
+            return false;
         }
     }
 
