@@ -46,6 +46,9 @@ class SpeechProviderWebSpeech extends BaseSpeechProvider {
         msg.addEventListener('end', () => {
             this._speaking = false;
         });
+        msg.addEventListener('error', () => {
+            this._speaking = false;
+        });
     }
 
     async stop() {

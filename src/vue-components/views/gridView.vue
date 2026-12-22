@@ -19,13 +19,6 @@
                 <i class="fas fa-expand"></i>
             </button>
             <button tabindex="31"
-                    @click="MainVue.showSearchModal()"
-                    class="floating-control-button"
-                    :aria-label="$t('search')"
-                    :title="$t('searchBtnTitle')">
-                <i class="fas fa-search"></i>
-            </button>
-            <button tabindex="32"
                     @click="unlock()"
                     class="floating-control-button"
                     :aria-label="$t('unlock')"
@@ -198,11 +191,12 @@
 
                 //enable zoom
                 $('#viewPortMeta').attr('content', 'width=device-width, initial-scale=1');
-                $('body').attr('touch-action', '');
                 $('#gridView').off('touchmove', this.preventZoomHandler);
             },
             preventZoomHandler(event) {
-                event.preventDefault();
+                if (event.touches.length > 1)  {
+                    event.preventDefault();
+                }
             },
             reloadInputMethods() {
                 this.initInputMethods({reload: true});
@@ -656,6 +650,7 @@
     .floating-control-button {
         height: 1.4em;
         min-width: 2.5em;
+        min-height: 24px;
         padding: 0 0.55em;
         display: inline-flex;
         align-items: center;
