@@ -1346,5 +1346,13 @@
   "exportMode": "Export mode",
   "PDF_EXPORTMODE_NORMAL": "Normal",
   "PDF_EXPORTMODE_RESIZE": "Resize elements",
-  "elementSize": "Element size"
+  "elementSize": "Element size",
+  "configureAdditionalVoices": "Configure additional voices",
+  "additionalVoices": "Additional voices",
+  "TAB_VOICE_SERVER": "Asterics AAC Voice Server",
+  "TAB_CUSTOM_SPEECH": "Custom speech service",
+  "voiceServerApiKey": "Voice server API key",
+  "voiceServerKeyInfo": "{voices} voices available in {languages} languages with this key.",
+  "voiceServerNoVoices": "No voices available. Please check the API key.",
+  "voiceServerQuotaUsed": "Quota used: {percent}%"
 }

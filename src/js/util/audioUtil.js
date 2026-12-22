@@ -138,29 +138,39 @@ audioUtil.playAudio = function (base64, options) {
 /**
  * plays audio data
  * @param arrayBuffer audio data as ArrayBuffer
+ * Stops audio that is currently played by this util, so there is only one audio at a time.
  * @param options.onended optional callback that is called after audio playback was ended.
- * @return Promise that is resolved if audio was started
+ * @return Promise that is resolved with true if audio was started, with false if it could not be decoded or was
+ *         stopped/replaced by other audio before it started.
  */
 audioUtil.playAudioUint8 = function (arrayBuffer, options) {
     options = options || {};
+    audioUtil.stopAudio();
     return new Promise((resolve) => {
         let context = new (window.AudioContext || window.webkitAudioContext)();
-        _currentAudioSource = context.createBufferSource();
-        _currentAudioSource.connect(context.destination);
+        let source = context.createBufferSource();
+        _currentAudioSource = source;
+        source.connect(context.destination);
 
         context.decodeAudioData(arrayBuffer, play, (e) => {
             log.warn('error decoding audio', e);
+            resolve(false);
         });
 
         function play(audioBuffer) {
-            _currentAudioSource.buffer = audioBuffer;
-            _currentAudioSource.onended = () => {
+            if (_currentAudioSource !== source) {
+                // stopped or replaced while decoding
+                resolve(false);
+                return;
+            }
+            source.buffer = audioBuffer;
+            source.onended = () => {
                 if (options.onended) {
                     options.onended();
                 }
             };
-            _currentAudioSource.start(0);
-            resolve();
+            source.start(0);
+            resolve(true);
         }
     });
 };
@@ -178,9 +188,15 @@ audioUtil.waitForAudioEnded = async function () {
 };
 
 audioUtil.stopAudio = function () {
-    if (_currentAudioSource) {
-        _currentAudioSource.stop();
-        _currentAudioSource = null;
+    let source = _currentAudioSource;
+    _currentAudioSource = null;
+    if (!source) {
+        return;
+    }
+    try {
+        source.stop();
+    } catch (e) {
+        // source was not started yet (still decoding), it won't start because it isn't the current source anymore
     }
 };
 

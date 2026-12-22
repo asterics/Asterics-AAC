@@ -59,7 +59,11 @@ localStorageService.saveJSON = function (key, value) {
 };
 
 localStorageService.getJSON = function (key) {
-    return JSON.parse(localStorageService.get(key));
+    try {
+        return JSON.parse(localStorageService.get(key));
+    } catch (e) {
+    }
+    return null;
 };
 
 /**
