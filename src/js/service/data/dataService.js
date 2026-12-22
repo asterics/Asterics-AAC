@@ -711,6 +711,7 @@ dataService.importData = async function (data, options) {
         let existingMetadata = await dataService.getMetadata();
         existingMetadata.globalGridId = importData.metadata.globalGridId;
         existingMetadata.lastOpenedGridId = importData.metadata.lastOpenedGridId;
+        existingMetadata.homeGridId = importData.metadata.homeGridId || null;
         importData.metadata = existingMetadata;
     }
     await dataService.saveGrids(importData.grids, {
