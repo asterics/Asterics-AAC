@@ -9,6 +9,10 @@
                 <component :id="elem.id" :is="renderComponent" :element="elem" :editable="editable" v-bind="$attrs"/>
             </grid-element>
         </transition-group>
+        <div v-if="preview" class="move-preview">
+            <div v-for="o in preview.origins" :key="'o' + o.id" class="move-preview-origin" :style="previewRectStyle(o)" v-html="previewGhostHtml(o.id)"/>
+            <div v-for="r in preview.destinations" :key="'r' + r.id" class="move-preview-dest" :style="previewRectStyle(r)"/>
+        </div>
     </div>
 </template>
 
@@ -71,8 +75,11 @@ export default {
             timeoutHandler: null,
             noMoveIds: [],
             dragGroupIds: [],
+            dragGhosts: [],
             myId: "grid-parent-" + new Date().getTime(),
             elementClassSelector: '.grid-layout-element',
+            preview: null,
+            shiftedIds: [],
             heldAligned: false,
             alignedPosition: null,
             alignedTimeoutHandler: null
@@ -187,6 +194,82 @@ export default {
             this.alignedPosition = null;
             this.heldAligned = false;
         },
+        // Drag/resize preview: called on every pointer movement while dragging, only updates if something relevant changed
+        updateMovePreview(position) {
+            let diff = this.calcDiff(position);
+            this.updateHeldAligned(diff, () => this.updateMovePreview(position));
+            diff.heldAligned = this.heldAligned;
+            let key = diff.x + ',' + diff.y + ',' + diff.heldAligned;
+            if (this.preview && this.preview.key === key) {
+                return;
+            }
+            let elements = this.dragGroupIds.map(id => this.getElement(id));
+            if (diff.x === 0 && diff.y === 0) {
+                this.setPreview({ key, diff, origins: elements, destinations: [], shifts: [] });
+                return;
+            }
+            let preview = this.buildPreview(key, diff, this.elements, elements, { diff: diff, calcNewPos: true });
+            this.setPreview(preview);
+        },
+        // Drag/resize preview: calculates what is shown, without changing the grid
+        buildPreview(key, diff, list, elements, options) {
+            let ids = elements.map(e => e.id + '');
+            let preview = { key, diff, origins: diff ? elements : [], destinations: [], shifts: [] };
+            let info = {};
+            let result = gridLayoutUtil.resolveCollisions(list, elements, Object.assign({ info: info }, options));
+            for (let element of result) {
+                let original = this.getElement(element.id);
+                if (ids.includes(element.id + '')) {
+                    preview.destinations.push(element);
+                } else if (original && (original.x !== element.x || original.y !== element.y)) {
+                    preview.shifts.push({ id: element.id, dx: element.x - original.x, dy: element.y - original.y });
+                }
+            }
+            return preview;
+        },
+        // Drag/resize preview: shows the given preview
+        setPreview(preview) {
+            this.preview = preview;
+            this.applyPreviewShifts(preview.shifts);
+        },
+        // Drag/resize preview: visually moves elements aside, their real position isn't changed
+        applyPreviewShifts(shifts) {
+            let map = {};
+            shifts.forEach(s => map[s.id + ''] = s);
+            for (let node of this.$el.querySelectorAll(this.elementClassSelector)) {
+                let id = node.getAttribute('data-id');
+                if (map[id]) {
+                    node.style.transition = 'transform 200ms';
+                    node.style.zIndex = 60;
+                    node.style.transform = `translate(${map[id].dx * this.getRasterX()}px, ${map[id].dy * this.getRasterY()}px)`;
+                } else if (this.shiftedIds.includes(id)) {
+                    node.style.transform = '';
+                }
+            }
+            // Keep all ids shifted during this interaction, so that all of them are reset at the end
+            this.shiftedIds = [...new Set(this.shiftedIds.concat(Object.keys(map)))];
+        },
+        // Drag/resize preview: resets all elements that were visually moved aside
+        clearPreviewShifts() {
+            for (let node of this.$el.querySelectorAll(this.elementClassSelector)) {
+                if (this.shiftedIds.includes(node.getAttribute('data-id'))) {
+                    node.style.transition = 'none';
+                    node.style.transform = '';
+                    node.style.zIndex = '';
+                    requestAnimationFrame(() => node.style.transition = '');
+                }
+            }
+            this.shiftedIds = [];
+        },
+        // Drag/resize preview: returns the copied content of a dragged element, shown at its original position
+        previewGhostHtml(id) {
+            let g = this.dragGhosts.find(g => g.id === id + '');
+            return g ? g.html : '';
+        },
+        // Drag/resize preview: returns position and size of an element
+        previewRectStyle(r) {
+            return `left: ${r.x * this.getRasterX()}px; top: ${r.y * this.getRasterY()}px; width: ${r.width * this.getRasterX()}px; height: ${r.height * this.getRasterY()}px;`;
+        },
         reinit() {
             this.$nextTick(() => {
                 this.initInteract();
@@ -210,6 +293,7 @@ export default {
                         let id = event.target.getAttribute('data-id');
                         let selected = thiz.selectedIds.map(s => s + '').filter(s => thiz.getElement(s));
                         thiz.dragGroupIds = selected.includes(id) ? selected : [id];
+                        thiz.dragGhosts = thiz.getGroupNodes().map(n => ({ id: n.getAttribute('data-id'), html: n.innerHTML }));
                         thiz.$emit('movestart');
                         thiz.$emit('interactstart', id);
                     },
@@ -220,14 +304,16 @@ export default {
                             node.style.transform = `translate(${position.x}px, ${position.y}px)`;
                             node.style.zIndex = 100;
                         }
-                        thiz.updateHeldAligned(thiz.calcDiff(position), () => {});
+                        thiz.updateMovePreview(position);
                     },
                     end(event) {
-                        let diff = thiz.calcDiff(position);
-                        diff.heldAligned = thiz.heldAligned;
                         thiz.resetHeldAligned();
+                        let diff = thiz.preview ? thiz.preview.diff : thiz.calcDiff(position);
+                        thiz.preview = null;
+                        thiz.dragGhosts = [];
                         let nodes = thiz.getGroupNodes();
                         thiz.handleMove(diff);
+                        thiz.$nextTick(() => thiz.clearPreviewShifts());
                         nodes.forEach(node => node.style.transform = '');
                         thiz.noMoveIds = thiz.dragGroupIds.slice();
                         thiz.$emit('moveend');
@@ -358,4 +444,9 @@ export default {
 .grid-transition-move:not(.nomove) {
     transition: transform var(--animation-duration);
 }
+
+.move-preview { position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 50; }
+.move-preview-origin, .move-preview-dest { position: absolute; box-sizing: border-box; }
+.move-preview-origin { opacity: 0.4; filter: grayscale(100%); display: flex; }
+.move-preview-dest { border: 3px dashed #1565c0; border-radius: 4px; background: rgba(21, 101, 192, 0.12); }
 </style>
