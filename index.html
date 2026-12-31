@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="app/css/skeleton.css">
     <link rel="stylesheet" href="app/css/bootstrap-grid.css">
     <link rel="stylesheet" href="app/css/grid-styles.css">
+    <link rel="stylesheet" href="app/css/ui.css">
 </head>
 <body onload="window.loaded = true;">
 <div style="display: none" aria-hidden="false">
@@ -49,51 +50,25 @@
             </div>
 
             <nav role="navigation" class="srow content" style="flex: 1 1 auto" accesskey="1">
-                <div v-if="currentUser">
-                    <h2 class="hide-mobile" style="margin-top: 1.5em;">{{ $t('navigation') }}</h2>
-                    <br class="show-mobile" aria-hidden="true"/>
-                    <ul>
+                <h2 class="hide-mobile" style="margin-top: 1.5em;">{{ $t('navigation') }}</h2>
+                <br v-if="currentUser" class="show-mobile" aria-hidden="true"/>
+                <ul>
+                    <template v-if="currentUser">
                         <li><a tabindex="2" href="javascript:void(0)" @click="toMain" :aria-label="$t('mainView')"><button tabindex="-1"><i class="fas fa-2x fa-home"></i><span class="hide-mobile">{{ $t('mainView') }}</span></button></a></li>
                         <li><a tabindex="3" href="#grids" :aria-label="$t('manageGrids')"><button tabindex="-1"><i class="fas fa-2x fa-list-ul"></i><span class="hide-mobile">{{ $t('manageGrids') }}</span></button></a></li>
                         <li><a tabindex="4" href="#dictionaries" :aria-label="$t('manageDictionaries')"><button tabindex="-1"><i class="fas fa-2x fa-book"></i><span class="hide-mobile">{{ $t('manageDictionaries') }}</span></button></a></li>
-                    </ul>
-                </div>
-
-                <h2 class="hide-mobile">{{ $t('users') }}</h2>
-                <ul>
-                    <li><a tabindex="5" href="#login" :aria-label="$t('changeUser')">
-                        <button tabindex="-1">
-                            <i class="fas fa-2x fa-users"></i><span v-show="!currentUser" class="hide-mobile">{{ $t('login') }}</span><span v-show="currentUser" class="hide-mobile">{{ $t('changeUser') }}</span>
-                        </button></a>
-                    </li>
-                    <li class="hide-mobile"><a tabindex="6" href="#register" :aria-label="$t('addOnlineUser')"><button tabindex="-1"><i class="fas fa-2x fa-user-plus"></i><span class="hide-mobile">{{ $t('addOnlineUser') }}</span></button></a></li>
-                    <li class="hide-mobile"><a tabindex="7" href="#add" :aria-label="$t('addOfflineUser')"><button tabindex="-1"><i class="fas fa-2x fa-user-plus"></i><span>{{ $t('addOfflineUser') }}</span></button></a></li>
+                    </template>
+                    <li><a tabindex="5" href="#account" :aria-label="$t('users')"><button tabindex="-1"><i class="fas fa-2x fa-users"></i><span class="hide-mobile">{{ $t('users') }}</span></button></a></li>
                 </ul>
 
                 <br class="hide-mobile" aria-hidden="true"/>
                 <ul style="margin-bottom: 0;">
                     <li v-show="currentUser"><a tabindex="8" href="#settings" :aria-label="$t('settings')"><button tabindex="-1"><i class="fas fa-2x fa-cog"></i><span class="hide-mobile">{{ $t('settings') }}</span></button></a></li>
-                    <li class="hide-mobile"><a tabindex="9" href="#about" :aria-label="$t('aboutAstericsGrid')"><button tabindex="-1"><i class="fas fa-2x fa-info-circle"></i><span class="hide-mobile">{{ $t('aboutAstericsGrid') }}</span></button></a></li>
+                    <li><a tabindex="9" href="#about" :aria-label="$t('aboutAstericsGrid')"><button tabindex="-1"><i class="fas fa-2x fa-info-circle"></i><span class="hide-mobile">{{ $t('aboutAstericsGrid') }}</span></button></a></li>
                     <li><a tabindex="10" href="#help" :aria-label="$t('help')"><button tabindex="-1" id="helpButton"><i class="fas fa-2x fa-question-circle"></i><span class="hide-mobile">{{ $t('help') }}</span></button></a></li>
-                    <li class="show-mobile"><a tabindex="11" href="javascript:;" :aria-label="$t('more')" @click="moreNavigation()" id="moreNavigation"><button tabindex="-1"><i class="fas fa-2x fa-ellipsis-v"></i></button></a></li>
                 </ul>
             </nav>
-            <div style="flex: 0 0 auto;" id="syncVisualizationWrapper">
-                <span v-show="currentUser && !isLocalUser" class="hide-mobile"><span>{{ $t('loggedInAs') }}</span> <i>{{currentUser}}</i></span>
-                <span v-show="currentUser && isLocalUser" class="hide-mobile"><span>{{ $t('usingOfflineUser') }}</span> <i>{{currentUser}}</i></span>
-                <span v-show="!currentUser" class="hide-mobile">{{ $t('notLoggedIn') }}</span>
-                <span id="syncVisualization" v-if="currentUser && !isLocalUser" class="fa-stack fa-1x right" :title="syncState | translate">
-                    <i class="fas fa-cloud fa-stack-2x" style="color: lightblue"></i>
-                    <i v-show="syncState === constants.DB_SYNC_STATE_SYNCINC" class="fas fa-sync-alt fa-stack-1x fa-spin"></i>
-                    <i v-show="syncState === constants.DB_SYNC_STATE_SYNCED" class="fas fa-check fa-stack-1x"></i>
-                    <i v-show="syncState === constants.DB_SYNC_STATE_STOPPED" class="fas fa-pause fa-stack-1x"></i>
-                    <i v-show="syncState === constants.DB_SYNC_STATE_ONLINEONLY" class="fas fa-globe fa-stack-1x"></i>
-                    <i v-show="!syncState || syncState === constants.DB_SYNC_STATE_FAIL" class="fas fa-times fa-stack-1x"></i>
-                </span>
-                <span id="syncVisualization2" v-if="currentUser && isLocalUser && syncState === constants.DB_SYNC_STATE_SYNCINC" class="fa-stack fa-1x right" :title="$t('cachingImages')">
-                    <i class="fas fa-sync-alt fa-stack-1x fa-spin"></i>
-                </span>
-            </div>
+            <user-status :current-user="currentUser" :is-local-user="isLocalUser" :sync-state="syncState"></user-status>
         </div>
         <main role="main" class="holy-grail-content" accesskey="2">
             <!-- Main page content -->

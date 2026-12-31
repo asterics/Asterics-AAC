@@ -440,6 +440,11 @@ constants.DEFAULT_COLOR_SCHEMES = [
     }
 ];
 
+constants.USER_TYPES = {
+    ONLINE: 'online',
+    OFFLINE: 'offline'
+};
+
 constants.OPTION_TYPES = {
     BOOLEAN: 'BOOLEAN',
     COLOR: 'COLOR',
