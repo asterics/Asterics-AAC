@@ -137,7 +137,7 @@ export default {
             let id = resizedElement.children[0].id;
             let element = this.getElement(id);
             if (!element || !newSize ||
-                (newSize.width === resizedElement.width && newSize.height === resizedElement.height)) {
+                (newSize.width === element.width && newSize.height === element.height)) {
                 return;
             }
             element.width = newSize.width;
