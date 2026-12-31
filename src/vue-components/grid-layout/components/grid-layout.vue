@@ -67,7 +67,10 @@ export default {
             timeoutHandler: null,
             noMoveId: null,
             myId: "grid-parent-" + new Date().getTime(),
-            elementClassSelector: '.grid-layout-element'
+            elementClassSelector: '.grid-layout-element',
+            heldAligned: false,
+            alignedPosition: null,
+            alignedTimeoutHandler: null
         }
     },
     watch: {
@@ -147,6 +150,34 @@ export default {
         getElement(id) {
             return this.elements.find(el => el.id + '' === id + '');
         },
+        // Drag elements: converts the dragged distance from pixels to columns / rows
+        calcDiff(position) {
+            let diffX = position.x / this.getRasterX();
+            let diffY = position.y / this.getRasterY();
+            return { x: Math.round(diffX), y: Math.round(diffY), xExact: diffX, yExact: diffY };
+        },
+        // Swap elements: sets heldAligned after staying aligned to the same grid position for 500ms
+        updateHeldAligned(diff, onHeldAligned) {
+            let isAligned = Math.abs(diff.xExact - diff.x) < 0.1 && Math.abs(diff.yExact - diff.y) < 0.1;
+            let alignedPosition = isAligned ? diff.x + ',' + diff.y : null;
+            if (alignedPosition === this.alignedPosition) {
+                return;
+            }
+            this.resetHeldAligned();
+            if (isAligned) {
+                this.alignedPosition = alignedPosition;
+                this.alignedTimeoutHandler = setTimeout(() => {
+                    this.heldAligned = true;
+                    onHeldAligned();
+                }, 500);
+            }
+        },
+        // Swap elements: stops waiting and resets heldAligned
+        resetHeldAligned() {
+            clearTimeout(this.alignedTimeoutHandler);
+            this.alignedPosition = null;
+            this.heldAligned = false;
+        },
         reinit() {
             this.$nextTick(() => {
                 this.initInteract();
@@ -175,12 +206,12 @@ export default {
                         position.y += event.dy;
                         event.target.style.transform = `translate(${position.x}px, ${position.y}px)`;
                         event.target.style.zIndex = 100;
+                        thiz.updateHeldAligned(thiz.calcDiff(position), () => {});
                     },
                     end(event) {
-                        let diff = {
-                            x: Math.round(position.x / thiz.getRasterX()),
-                            y: Math.round(position.y / thiz.getRasterY())
-                        }
+                        let diff = thiz.calcDiff(position);
+                        diff.heldAligned = thiz.heldAligned;
+                        thiz.resetHeldAligned();
                         thiz.handleMove(event.target, diff);
                         event.target.style.transform = '';
                         thiz.noMoveId = event.target.getAttribute("data-id");
@@ -265,6 +296,7 @@ export default {
         document.addEventListener('mousedown', this.pointerEventListener);
     },
     beforeDestroy() {
+        this.resetHeldAligned();
         this.destroyInteract();
         window.removeEventListener("resize", this.onResize);
         document.removeEventListener('click', this.pointerEventListener);
