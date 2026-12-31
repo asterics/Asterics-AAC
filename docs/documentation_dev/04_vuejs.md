@@ -43,6 +43,8 @@ The used Vue components can be found in the folder [src/vue-components](https://
     * **ui-input.vue**: text/password input in the style of `app/css/ui.css`, supports `v-model` (incl. `.trim`); all other attributes and events are passed to the `<input>`
     * **ui-separator.vue**: thin horizontal line to separate sections, e.g. above the user status in the sidebar. Spacing is set by the parent
     * **ui-tag.vue**: small rounded label in the style of `app/css/ui.css`, e.g. `<ui-tag variant="success">Active</ui-tag>`. Props: `variant` (`neutral` default, `success`, `danger`), `icon` (optional icon class, e.g. `fas fa-user-slash`)
+    * **ui-checkbox.vue**: checkbox with label in the style of `app/css/ui.css`, supports Boolean `v-model` and Array `v-model` (with `:val` prop for multi-select). Content is provided via the default slot
+    * **ui-hint.vue**: small hint text below form fields or sections, e.g. `<ui-hint icon="fas fa-info-circle">Hint text</ui-hint>`. Props: `icon` (optional icon class)
     * **ui-modal.vue**: generic dialog in the style of `app/css/ui.css`
     * **ui-card.vue**: card with round icon, title, content (default slot) and buttons at the bottom (slot `actions`). Props: `title`, `icon`, `icon-variant` (`neutral` default, `primary`, `light`), `icon-badge` (small second icon, e.g. `fas fa-plus`), `actions-align` (`start`, `center`, `end` default), `selectable` (whole card clickable and keyboard accessible, emits `select`), `selected`
 * **grid-display**: components that use components of library `vue-css-grid-layout` for the context of Asterics AAC:
