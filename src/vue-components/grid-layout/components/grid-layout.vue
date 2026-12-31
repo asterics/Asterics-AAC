@@ -126,8 +126,6 @@ export default {
             let element = this.getElement(id);
             let updatedElements = gridLayoutUtil.resolveCollisions(this.elements, element, {
                 diff: diff,
-                gridWidth: this.columns,
-                gridHeight: this.rows,
                 calcNewPos: true
             });
             this.$emit("changed", updatedElements);
@@ -142,10 +140,7 @@ export default {
             }
             element.width = newSize.width;
             element.height = newSize.height;
-            let updatedElements = gridLayoutUtil.resolveCollisions(this.elements, element, {
-                gridWidth: this.columns,
-                gridHeight: this.rows,
-            });
+            let updatedElements = gridLayoutUtil.resolveCollisions(this.elements, element);
             this.$emit('changed', updatedElements);
             this.reinit();
         },
@@ -182,19 +177,11 @@ export default {
                         event.target.style.zIndex = 100;
                     },
                     end(event) {
-                        let movedElement = event.target;
-                        let diffX = position.x / thiz.getRasterX();
-                        let diffY = position.y / thiz.getRasterY();
-                        let diffXRound = Math.round(diffX);
-                        let exact = Math.abs(diffXRound - diffX) < 0.25;
                         let diff = {
-                            x: diffXRound,
-                            y: Math.round(diffY),
-                            exact: exact,
-                            xExact: diffX,
-                            yExact: diffY
+                            x: Math.round(position.x / thiz.getRasterX()),
+                            y: Math.round(position.y / thiz.getRasterY())
                         }
-                        thiz.handleMove(movedElement, diff);
+                        thiz.handleMove(event.target, diff);
                         event.target.style.transform = '';
                         thiz.noMoveId = event.target.getAttribute("data-id");
                         thiz.$emit('moveend');

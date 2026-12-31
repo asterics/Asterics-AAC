@@ -71,42 +71,6 @@ gridLayoutUtil.insertDuplicate = function(elements, element, duplicate, options 
 }
 
 /**
- * moves elements based on the given options
- * @param elements all elements of the grid
- * @param options
- * @param options.moveX how much to move in x-direction
- * @param options.moveY how much to move in y-direction
- * @param options.startX at which x-value moving is started
- * @param options.startY at which y-value moving is started
- * @param options.moveElements elements that should be moved, if specified startX / startY have no effect
- * @returns {*[]} array of moved elements with new x/y values
- */
-gridLayoutUtil.moveElements = function(elements, options = {}) {
-    elements = elements || [];
-    options.moveX = options.moveX || 0;
-    options.moveY = options.moveY || 0;
-    options.startX = options.startX || 0;
-    options.startY = options.startY || 0;
-    options.moveElements = options.moveElements || elements.filter(elem => elem.x >= options.startX && elem.y >= options.startY);
-
-    // start with correct elements to move,
-    // e.g. start with right elements if moving to the right
-    sortBeforeMove(options.moveElements, options.moveX, options.moveY);
-    for (let moveElement of options.moveElements) {
-        if (gridLayoutUtil.isFreeSpace(elements,
-            moveElement.x + options.moveX,
-            moveElement.y + options.moveY,
-            moveElement.width,
-            moveElement.height,
-            {outOfBounds: true})) {
-            moveElement.x += options.moveX;
-            moveElement.y += options.moveY;
-        }
-    }
-    return options.moveElements;
-}
-
-/**
  * moves elements in a specific direction as far as possible (without colliding with another element)
  * @param allElements array of all elements
  * @param moveElements the elements to move
@@ -207,116 +171,66 @@ gridLayoutUtil.normalizeGrid = function(gridElements, options = {}) {
 };
 
 /**
- * resolves collisions based in given grids and a newly added / changed element
- * @param gridElements array of grid elements
- * @param newElement element changed / added (already at new position, or set options.calcNewPos to true)
+ * places new / moved / resized elements and resolves collisions by swapping elements or pushing others to the right
+ * @param gridElements array of all grid elements
+ * @param newElements element or array of elements that were added / moved / resized, moved elements keep their relative positions
  * @param options
- * @param options.diff (optional) how much the new element was moved from the original position
- * @param options.diff.x movement of the new element in x-axis
- * @param options.diff.y movement of the new element in y-axis
- * @param options.diff.exact if true newElement was dropped exactly on the x-position, if false between two elements (x-axis)
- *                           if this property is set:
- *                              - exact drops lead to exchange of conflicting element
- *                              - in-between drops lead to moving conflicting elements to the right
- * @param options.gridWidth (optional) standard width of the grid, can be overruled by given grid elements
- * @param options.gridHeight (optional) standard height of the grid, can be overruled by given grid elements
+ * @param options.calcNewPos if true, newElements are still at their original position and are moved by options.diff
+ * @param options.diff (optional) movement in columns (x) and rows (y)
+ * @param options.diff.heldAligned if true, the elements were held aligned to the grid for some time, so they should be swapped if possible
+ * @param options.info (optional) object where "replaced" is set to true, if elements were swapped
  * @param options.dontCopy if true, elements aren't copied and the original elements are used (and changed)
- * @param options.calcNewPos if true, newElement is still at the original position and new position should be calculated in this method
- * @returns {*}
+ * @returns {*} updated gridElements
  */
-gridLayoutUtil.resolveCollisions = function(gridElements, newElement, options = {}) {
+gridLayoutUtil.resolveCollisions = function(gridElements, newElements, options = {}) {
     gridElements = getCopy(gridElements, options.dontCopy);
-    newElement = gridElements.find(e => e.id === newElement.id);
-    let diff = options.diff || { x: undefined, y: undefined, exact: undefined, xExact: undefined, yExact: undefined };
-    let newPosSwap = options.calcNewPos ? gridLayoutUtil.getSwapPosition(newElement, diff) : getCopy(newElement);
-    let testElements = gridElements.filter(e => e.id !== newElement.id).concat(newPosSwap);
-    if (!hasCollisions(testElements)) {
-        if (options.calcNewPos) {
-            newElement.x = newPosSwap.x;
-            newElement.y = newPosSwap.y;
+    let ids = [].concat(newElements).map(e => e.id);
+    newElements = gridElements.filter(e => ids.includes(e.id));
+    let otherElements = gridElements.filter(e => !ids.includes(e.id));
+    let diff = Object.assign({ x: 0, y: 0 }, options.diff);
+    if (options.calcNewPos) {
+        diff.x = Math.max(diff.x, -Math.min(...newElements.map(e => e.x)));
+        diff.y = Math.max(diff.y, -Math.min(...newElements.map(e => e.y)));
+        for (let element of newElements) {
+            element.x += diff.x;
+            element.y += diff.y;
         }
+    }
+    let conflictElements = otherElements.filter(e => getConflictingElements(newElements, e).length > 0);
+    if (conflictElements.length === 0) {
         return gridElements;
     }
-    if (allConflictsFullyCovered(gridElements, newPosSwap) &&
-        Math.abs(diff.x) <= newElement.width &&
-        Math.abs(diff.y) <= newElement.height &&
-        (diff.x === 0 || diff.y === 0)) {
-        // element moved to a neighbour square only in x- or y-axis and fully covers all conflicts
-        if (options.calcNewPos) {
-            newElement.x = newPosSwap.x;
-            newElement.y = newPosSwap.y;
-        }
-        let conflictElements = getConflictingElements(gridElements, newElement);
-        for (let conflict of conflictElements) {
-            if (Math.abs(diff.x) > 0) {
-                conflict.x += Math.sign(diff.x) * (-1) * newElement.width;
-            } else if (Math.abs(diff.y) > 0) {
-                conflict.y += Math.sign(diff.y) * (-1) * newElement.height;
+
+    // swap, only if the new elements
+    // - were moved and held aligned to the grid for some time
+    // - fully cover all conflicting elements, each one by a single new element
+    // - leave enough space for them at their original position
+    if (options.calcNewPos && diff.heldAligned && newElements.every(e => allConflictsFullyCovered(otherElements, e))) {
+        let swapped = conflictElements.map(e => Object.assign({}, e, { x: e.x - diff.x, y: e.y - diff.y }));
+        let unchanged = gridElements.filter(e => !conflictElements.includes(e));
+        if (swapped.every(e => e.x >= 0 && e.y >= 0) && !hasCollisions(unchanged.concat(swapped))) {
+            conflictElements.forEach((e, i) => Object.assign(e, swapped[i]));
+            if (options.info) {
+                options.info.replaced = true;
             }
+            return gridElements;
         }
-    } else if (diff.exact &&
-        allConflictsFullyCovered(gridElements, newPosSwap)) {
-        // swap same size elements
-        if (options.calcNewPos) {
-            newElement.x = newPosSwap.x;
-            newElement.y = newPosSwap.y;
-        }
-        let conflictElements = getConflictingElements(gridElements, newElement);
-        for (let conflict of conflictElements) { // can only be one
-            conflict.x = conflict.x - diff.x;
-            conflict.y = conflict.y - diff.y;
-        }
-
-    } else {
-        // move right and then back
-        if (options.calcNewPos) {
-            let newPosMoveRight = gridLayoutUtil.getMoveRightPosition(newElement, diff);
-            newElement.x = newPosMoveRight.x;
-            newElement.y = newPosMoveRight.y;
-        }
-        let otherElements = gridElements.filter(el => el.id !== newElement.id);
-        let moveElements = otherElements.filter(el =>
-            el.x >= newElement.x || // elements that are equal or more right on x-axis
-            hasCollisions([el, newElement])); // colliding, but more left
-        let moveX = Math.max.apply(null, moveElements.map(el => el.width + newElement.width));
-        let movedElements = gridLayoutUtil.moveElements(otherElements, {
-            moveX: moveX,
-            moveElements: moveElements
-        });
-        // push those back, which don't collide
-        options.outOfBounds = true;
-        options.maxMove = moveX;
-        options.dontCopy = true;
-        gridElements = gridLayoutUtil.moveAsPossible(gridElements, movedElements, gridLayoutUtil.DIR_LEFT, options);
     }
+
+    // no swap: if a conflicting element starts left of the new elements it collides with,
+    // all new elements are moved to the right, so that they are placed behind it
+    if (options.calcNewPos) {
+        let moveX = Math.max(0, ...conflictElements.map(conflict => {
+            let firstX = Math.min(...getConflictingElements(newElements, conflict).map(e => e.x));
+            return firstX > conflict.x ? conflict.x + conflict.width - firstX : 0;
+        }));
+        for (let element of newElements) {
+            element.x += moveX;
+        }
+    }
+    // push all remaining conflicting elements to the right
+    pushRightChain(gridElements, newElements);
     return gridElements;
-}
-
-/**
- * returns the position of the element after applying diff
- * @param element
- * @param diff
- * @returns {*|{}}
- */
-gridLayoutUtil.getSwapPosition = function(element, diff) {
-    let newPos = getCopy(element);
-    newPos.x = Math.max(0, newPos.x + diff.x);
-    newPos.y = Math.max(0, newPos.y + diff.y);
-    return newPos;
-}
-
-/**
- * returns the position of the element after applying diff, but
- * x-values between 2 elements are resulting in x+1
- * @param element
- * @param diff
- * @returns {*|{}}
- */
-gridLayoutUtil.getMoveRightPosition = function(element, diff) {
-    let newPos = getCopy(element);
-    newPos.x = Math.max(0, newPos.x + Math.round(diff.xExact + 0.5));
-    newPos.y = Math.max(0, newPos.y + diff.y);
-    return newPos;
 }
 
 gridLayoutUtil.getElementById = function(elements = [], id) {
@@ -471,7 +385,7 @@ function hasCollisions(elements) {
 }
 
 function getConflictingElements(allElements, testElement) {
-    return allElements.filter(el => el.id !== testElement.id && hasCollisions([el, testElement]));
+    return allElements.filter(el => el.id !== testElement.id && isOverlapping(el, testElement));
 }
 
 /**
@@ -512,6 +426,34 @@ function sortBeforeMove(elements, xDiff, yDiff) {
         }
         return yDiff * (z.y - a.y);
     });
+}
+
+/**
+ * returns true if the two elements overlap, much faster than using hasCollisions() for two elements
+ * @param a
+ * @param b
+ * @returns {boolean}
+ */
+function isOverlapping(a, b) {
+    return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+}
+
+/**
+ * moves elements to the right until they don't collide with the fixed elements or each other
+ * @param allElements array of all elements, changed directly
+ * @param fixedElements elements that keep their position
+ */
+function pushRightChain(allElements, fixedElements) {
+    fixedElements = fixedElements.slice();
+    let otherElements = allElements.filter(e => !fixedElements.includes(e)).sort((a, z) => a.x - z.x || a.y - z.y);
+    for (let element of otherElements) {
+        let conflicts = getConflictingElements(fixedElements, element);
+        while (conflicts.length > 0) {
+            element.x = Math.max(...conflicts.map(e => e.x + e.width));
+            conflicts = getConflictingElements(fixedElements, element);
+        }
+        fixedElements.push(element);
+    }
 }
 
 function getFilled2DimArray(firstCount, secondCount, initValue) {
