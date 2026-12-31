@@ -13,6 +13,9 @@
             <div v-for="o in preview.origins" :key="'o' + o.id" class="move-preview-origin" :style="previewRectStyle(o)" v-html="previewGhostHtml(o.id)"/>
             <div v-for="r in preview.destinations" :key="'r' + r.id" class="move-preview-dest" :style="previewRectStyle(r)"/>
         </div>
+        <div v-if="preview" class="move-preview move-preview-marks">
+            <div v-for="m in preview.indicators" :key="'m' + m.id" class="move-preview-mark" :style="previewIndicatorStyle(m)"><i :class="m.icon"></i></div>
+        </div>
     </div>
 </template>
 
@@ -205,7 +208,7 @@ export default {
             }
             let elements = this.dragGroupIds.map(id => this.getElement(id));
             if (diff.x === 0 && diff.y === 0) {
-                this.setPreview({ key, diff, origins: elements, destinations: [], shifts: [] });
+                this.setPreview({ key, diff, origins: elements, destinations: [], indicators: [], shifts: [] });
                 return;
             }
             let preview = this.buildPreview(key, diff, this.elements, elements, { diff: diff, calcNewPos: true });
@@ -214,7 +217,7 @@ export default {
         // Drag/resize preview: calculates what is shown, without changing the grid
         buildPreview(key, diff, list, elements, options) {
             let ids = elements.map(e => e.id + '');
-            let preview = { key, diff, origins: diff ? elements : [], destinations: [], shifts: [] };
+            let preview = { key, diff, origins: diff ? elements : [], destinations: [], indicators: [], shifts: [] };
             let info = {};
             let result = gridLayoutUtil.resolveCollisions(list, elements, Object.assign({ info: info }, options));
             for (let element of result) {
@@ -223,6 +226,9 @@ export default {
                     preview.destinations.push(element);
                 } else if (original && (original.x !== element.x || original.y !== element.y)) {
                     preview.shifts.push({ id: element.id, dx: element.x - original.x, dy: element.y - original.y });
+                    if (!info.replaced) {
+                        preview.indicators.push(Object.assign({}, element, { icon: 'fas fa-arrow-right' }));
+                    }
                 }
             }
             return preview;
@@ -269,6 +275,12 @@ export default {
         // Drag/resize preview: returns position and size of an element
         previewRectStyle(r) {
             return `left: ${r.x * this.getRasterX()}px; top: ${r.y * this.getRasterY()}px; width: ${r.width * this.getRasterX()}px; height: ${r.height * this.getRasterY()}px;`;
+        },
+        // Drag/resize preview: returns the position of an indicator, centered on its element
+        previewIndicatorStyle(m) {
+            let cx = m.x + m.width / 2;
+            let cy = m.y + m.height / 2;
+            return `left: ${cx * this.getRasterX() - 14}px; top: ${cy * this.getRasterY() - 14}px;`;
         },
         reinit() {
             this.$nextTick(() => {
@@ -446,7 +458,13 @@ export default {
 }
 
 .move-preview { position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 50; }
+.move-preview-marks { z-index: 200; }
 .move-preview-origin, .move-preview-dest { position: absolute; box-sizing: border-box; }
 .move-preview-origin { opacity: 0.4; filter: grayscale(100%); display: flex; }
 .move-preview-dest { border: 3px dashed #1565c0; border-radius: 4px; background: rgba(21, 101, 192, 0.12); }
+.move-preview-mark { position: absolute; width: 28px; height: 28px; border-radius: 50%; background: white; border: 3px solid #1565c0;
+    color: #1565c0; font-size: 14px; line-height: 1; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
+.move-preview-mark .fa-arrow-right { animation: move-preview-arrow 200ms ease-out; }
+@keyframes move-preview-arrow { from { transform: translateX(-8px); opacity: 0; } }
 </style>
