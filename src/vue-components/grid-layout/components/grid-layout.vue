@@ -166,6 +166,8 @@ export default {
                 max: 1,
                 listeners: {
                     start(event) {
+                        position.x = 0;
+                        position.y = 0;
                         thiz.$emit('movestart');
                         thiz.$emit('interactstart');
                     },
