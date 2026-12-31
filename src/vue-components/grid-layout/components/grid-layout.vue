@@ -79,6 +79,10 @@ export default {
         },
         columns() {
             this.reinit();
+        },
+        // Raster size may have changed, redraw background lines
+        elements() {
+            this.$nextTick(() => this.$forceUpdate());
         }
     },
     computed: {
