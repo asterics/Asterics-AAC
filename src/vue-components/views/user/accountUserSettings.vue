@@ -1,52 +1,45 @@
 <template>
-    <div class="container-fluid ui-page">
-        <div class="ui-content ui-content-narrow">
-            <h2 class="ui-title">{{ $t('TAB_USER_SETTINGS') }}</h2>
-            <template v-if="currentUser">
-                <div class="ui-card user-info">
-                    <div class="ui-user-header">
-                        <span class="ui-user-icon"><i class="fas fa-user" aria-hidden="true"></i></span>
-                        <span class="ui-card-title ui-user-name">{{ currentUser }}</span>
-                        <span class="ui-user-type">
-                            <i class="me-1" :class="isLocalUser ? 'fas fa-desktop' : 'fas fa-cloud ui-user-cloud'" aria-hidden="true"></i>
-                            {{ isLocalUser ? $t('userTypeLocal') : $t('userTypeCloud') }}
-                        </span>
-                    </div>
-                    <ui-separator class="user-info-separator" />
-                    <dl class="user-info-details">
-                        <div v-if="createdDate">
-                            <dt>{{ $t('accountCreated') }}</dt>
-                            <dd>{{ createdDate }}</dd>
-                        </div>
-                        <div>
-                            <dt>{{ $t('grids') }}</dt>
-                            <dd>
-                                <i v-if="gridCount === null" class="fas fa-spinner fa-spin" aria-hidden="true"></i>
-                                <span v-else>{{ gridCount }}</span>
-                            </dd>
-                        </div>
-                        <div v-if="contentLangName">
-                            <dt>{{ $t('gridContentLanguage') }}</dt>
-                            <dd>{{ contentLangName }}</dd>
-                        </div>
-                        <div v-if="voiceName">
-                            <dt>{{ $t('voice') }}</dt>
-                            <dd>{{ voiceName }}</dd>
-                        </div>
-                    </dl>
+    <div>
+        <div class="ui-card user-info">
+            <div class="ui-user-header">
+                <span class="ui-user-icon"><i class="fas fa-user" aria-hidden="true"></i></span>
+                <span class="ui-card-title ui-user-name">{{ currentUser }}</span>
+                <span class="ui-user-type">
+                    <i class="me-1" :class="isLocalUser ? 'fas fa-desktop' : 'fas fa-cloud ui-user-cloud'" aria-hidden="true"></i>
+                    {{ isLocalUser ? $t('userTypeLocal') : $t('userTypeCloud') }}
+                </span>
+            </div>
+            <ui-separator class="user-info-separator" />
+            <dl class="user-info-details">
+                <div v-if="isActiveUser && createdDate">
+                    <dt>{{ $t('accountCreated') }}</dt>
+                    <dd>{{ createdDate }}</dd>
                 </div>
-                <section aria-labelledby="deleteUserSectionTitle">
-                    <h3 id="deleteUserSectionTitle" class="ui-subtitle delete-user-section-title">{{ $t('deleteUserPermanently') }}</h3>
-                    <div class="delete-user-section-row">
-                        <p class="ui-text mb-0 delete-user-section-text">{{ isLocalUser ? $t('deleteLocalUserDescription') : $t('deleteCloudUserDescription') }}</p>
-                        <ui-button variant="secondary" @click="showDeleteModal = true">
-                            <i class="fas fa-trash-alt me-2" aria-hidden="true"></i>{{ $t('deleteUserAccount') }}
-                        </ui-button>
-                    </div>
-                </section>
-                <p class="ui-tip">{{ onlyLogoutHint }}</p>
-            </template>
+                <div v-if="isActiveUser">
+                    <dt>{{ $t('grids') }}</dt>
+                    <dd>
+                        <i v-if="gridCount === null" class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+                        <span v-else>{{ gridCount }}</span>
+                    </dd>
+                </div>
+                <div v-if="contentLangName">
+                    <dt>{{ $t('gridContentLanguage') }}</dt>
+                    <dd>{{ contentLangName }}</dd>
+                </div>
+                <div v-if="voiceName">
+                    <dt>{{ $t('voice') }}</dt>
+                    <dd>{{ voiceName }}</dd>
+                </div>
+            </dl>
         </div>
+        <section aria-labelledby="deleteUserSectionTitle">
+            <h3 id="deleteUserSectionTitle" class="ui-subtitle delete-user-section-title">{{ $t('deleteUserPermanently') }}</h3>
+            <p class="ui-text">{{ isLocalUser ? $t('deleteLocalUserDescription') : $t('deleteCloudUserDescription') }}</p>
+            <ui-button variant="secondary" @click="showDeleteModal = true">
+                <i class="fas fa-trash-alt me-2" aria-hidden="true"></i>{{ $t('deleteUserAccount') }}
+            </ui-button>
+        </section>
+        <p class="ui-tip delete-user-tip">{{ onlyLogoutHint }}</p>
         <ui-modal v-if="showDeleteModal" :title="$t('deleteUserPermanently')" icon="fas fa-trash-alt" @close="closeDeleteModal">
             <form id="deleteUserForm" class="ui-form" autocomplete="off" @submit.prevent="deleteUser">
                 <template v-if="isLocalUser">
@@ -104,9 +97,12 @@ import UiSeparator from '../../components/ui-separator.vue';
 
 export default {
     components: { UiButton, UiInput, UiModal, UiSeparator },
+    props: {
+        forUsername: { type: String, default: null }
+    },
     data() {
         return {
-            currentUser: localStorageService.getAutologinUser() || loginService.getLoggedInUsername(),
+            currentUser: this.forUsername || localStorageService.getAutologinUser() || loginService.getLoggedInUsername(),
             confirmName: '',
             password: '',
             deleteError: null,
@@ -120,7 +116,11 @@ export default {
     },
     computed: {
         isLocalUser() {
-            return localStorageService.getSavedLocalUsers().includes(this.currentUser);
+            return localStorageService.isSavedLocalUser(this.currentUser);
+        },
+        isActiveUser() {
+            let activeUser = localStorageService.getAutologinUser() || loginService.getLoggedInUsername();
+            return this.currentUser === activeUser;
         },
         canDelete() {
             return this.isLocalUser ? this.confirmName.trim() === this.currentUser : !!this.password;
@@ -140,24 +140,23 @@ export default {
     methods: {
         async loadAccountInfo() {
             this.loadLanguageAndVoice();
-            // same count as in "Manage grids", without the global grid
+            if (!this.isActiveUser) {
+                return;
+            }
             let grids = await dataService.getGrids(false, true);
             this.gridCount = grids.length;
-            // the first metadata object is created together with the user, its id contains the creation time
             let metadata = await databaseService.getObject(MetaData);
             let ids = [].concat(metadata || []).map((object) => object.id).sort();
             let match = ids.length ? ids[0].match(/-(\d{12,})-/) : null;
             this.createdAt = match ? parseInt(match[1]) : null;
         },
         async loadLanguageAndVoice() {
-            // content language and voice are settings of this device, not synchronized
             let userSettings = localStorageService.getUserSettings(this.currentUser);
             let langName = i18nService.getContentLangReadable();
             let automatic = i18nService.t('automatic');
             this.contentLangName = userSettings.contentLang ? langName : `${langName} (${automatic})`;
             let voiceId = userSettings.voiceConfig ? userSettings.voiceConfig.preferredVoice : null;
             let voices = voiceId ? await speechService.getVoicesInitialized() : [];
-            // older data saved the voice name instead of the id, same fallback as in speechService
             let voice = voices.find((v) => v.id === voiceId) || voices.find((v) => v.name === voiceId);
             this.voiceName = voice ? voice.name : automatic.charAt(0).toUpperCase() + automatic.slice(1);
         },
@@ -184,7 +183,9 @@ export default {
             let user = this.currentUser;
             let localSettings = localStorageService.getUserSettings(user);
             localStorageService.removeLocalUser(user);
-            loginService.logout();
+            if (this.isActiveUser) {
+                loginService.logout();
+            }
             databaseService.deleteDatabase(user);
             this.onDeleted(user, localSettings, 'notificationUserDeleted');
         },
@@ -198,7 +199,9 @@ export default {
                 let localSettings = localStorageService.getUserSettings(user);
                 localStorageService.removeLocalUser(user);
                 databaseService.deleteDatabase(user);
-                loginService.logout();
+                if (this.isActiveUser) {
+                    loginService.logout();
+                }
                 this.onDeleted(user, localSettings, 'successRemovedOnlineUser');
             } else if (deleteStatus === loginService.DELETE_FAILED_WRONG_PASSWORD) {
                 this.deleteError = i18nService.t('errorRemovingOnlineUserWrongPass', user);
@@ -210,7 +213,7 @@ export default {
             this.showDeleteModal = false;
             $(document).trigger(constants.EVENT_USER_DELETED, [user, localSettings]);
             MainVue.setTooltip(i18nService.t(notificationKey, user), { msgType: 'success', closeOnNavigate: false, timeout: 6000 });
-            this.$emit('open-users');
+            this.$emit('user-deleted');
         }
     },
     mounted() {
@@ -253,15 +256,8 @@ export default {
 .delete-user-section-title {
     margin-bottom: 4px;
 }
-.delete-user-section-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 12px 24px;
-}
-.delete-user-section-text {
-    flex: 1 1 26rem;
-    min-width: 0;
+.delete-user-tip {
+    margin-top: 16px;
 }
 .confirm-label {
     font-weight: normal;

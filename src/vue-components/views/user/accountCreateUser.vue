@@ -186,23 +186,20 @@
                             </div>
                         </div>
 
-                        <div class="d-flex align-items-center ui-checkbox">
-                            <input type="checkbox" id="wizardPrivacyConsent" v-model="privacyConsent" />
-                            <label for="wizardPrivacyConsent">
-                                <i18n path="iAcceptPrivacyPolicy" tag="span">
-                                    <template v-slot:link>
-                                        <a href="app/privacy_en.html?back=account" class="ui-link">{{
-                                            $t('privacyPolicy')
-                                        }}</a>
-                                    </template>
-                                    <template v-slot:linkDe>
-                                        <a href="app/privacy_de.html?back=account" class="ui-link">{{
-                                            $t('privacyPolicy')
-                                        }}</a>
-                                    </template>
-                                </i18n>
-                            </label>
-                        </div>
+                        <ui-checkbox v-model="privacyConsent">
+                            <i18n path="iAcceptPrivacyPolicy" tag="span">
+                                <template v-slot:link>
+                                    <a href="app/privacy_en.html?back=account" class="ui-link">{{
+                                        $t('privacyPolicy')
+                                    }}</a>
+                                </template>
+                                <template v-slot:linkDe>
+                                    <a href="app/privacy_de.html?back=account" class="ui-link">{{
+                                        $t('privacyPolicy')
+                                    }}</a>
+                                </template>
+                            </i18n>
+                        </ui-checkbox>
                         <p v-if="passwordSubmitted && !privacyConsent" class="ui-error">
                             <i class="fas fa-times me-1"></i>{{ $t('pleaseAcceptPrivacyPolicy') }}
                         </p>
@@ -237,11 +234,12 @@ import { MainVue } from '../../../js/vue/mainVue';
 import UiButton from '../../components/ui-button.vue';
 import UiInput from '../../components/ui-input.vue';
 import UiCard from '../../components/ui-card.vue';
+import UiCheckbox from '../../components/ui-checkbox.vue';
 
 const SPAM_TIME = 10000; // spambot protection
 
 export default {
-    components: { UiButton, UiInput, UiCard },
+    components: { UiButton, UiInput, UiCard, UiCheckbox },
     props: {
         initialType: {
             type: String,
