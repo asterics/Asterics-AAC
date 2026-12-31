@@ -206,7 +206,7 @@ export default {
                     }
                 }
             }).resizable({
-                edges: { left: false, right: true, bottom: this.resizeHandleSelector, top: false },
+                edges: { left: false, right: this.resizeHandleSelector, bottom: this.resizeHandleSelector, top: false },
                 listeners: {
                     start(event) {
                         thiz.$emit('resizestart');
