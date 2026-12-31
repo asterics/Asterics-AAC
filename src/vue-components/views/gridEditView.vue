@@ -46,7 +46,7 @@
             </div>
         </div>
         <div class="srow content d-flex" v-if="metadata && gridData" style="min-height: 0">
-            <app-grid-display id="grid-container" @changed="handleChange" :grid-data="gridData" :metadata="metadata" :editable="true" :selected-ids="markedElementIds" @interacted="onInteracted" @interactstart="onInteractStart" @interactend="onInteractEnd"/>
+            <app-grid-display ref="gridDisplay" id="grid-container" @changed="handleChange" :grid-data="gridData" :metadata="metadata" :editable="true" :selected-ids="markedElementIds" @interacted="onInteracted" @interactstart="onInteractStart" @interactend="onInteractEnd"/>
         </div>
     </div>
 </template>
@@ -576,6 +576,10 @@
                 if (this.propTransferObject) {
                     event.preventDefault();
                     return;
+                }
+                let gridLayout = this.$refs.gridDisplay && this.$refs.gridDisplay.$refs.gridLayout;
+                if (gridLayout) {
+                    gridLayout.cancelInteraction();
                 }
                 let clickedId = $(event.target).closest('.element-container').attr('id');
                 if (!clickedId || !this.markedElementIds.includes(clickedId)) {

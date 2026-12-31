@@ -83,6 +83,8 @@ export default {
             elementClassSelector: '.grid-layout-element',
             preview: null,
             shiftedIds: [],
+            interactionCancelled: false,
+            resizeNode: null,
             heldAligned: false,
             alignedPosition: null,
             alignedTimeoutHandler: null
@@ -309,6 +311,37 @@ export default {
             let cy = m.y + m.height / 2;
             return `left: ${cx * this.getRasterX() - 14}px; top: ${cy * this.getRasterY() - 14}px;`;
         },
+        // Cancel drag/resize: resets all elements and ignores the pointer until it is released or pressed again, e.g. if the context menu was opened
+        cancelInteraction() {
+            this.interactionCancelled = true;
+            this.resetHeldAligned();
+            this.clearPreviewShifts();
+            this.preview = null;
+            this.dragGhosts = [];
+            this.getGroupNodes().forEach(node => {
+                node.style.transform = '';
+                node.style.zIndex = 'unset';
+            });
+            this.resetResizeNode();
+            let release = () => {
+                document.removeEventListener('pointerdown', release);
+                document.removeEventListener('pointerup', release);
+                document.removeEventListener('touchend', release);
+                setTimeout(() => this.interactionCancelled = false);
+            };
+            document.addEventListener('pointerdown', release);
+            document.addEventListener('pointerup', release);
+            document.addEventListener('touchend', release);
+        },
+        // Cancel drag/resize: resets the size of the element that is currently resized
+        resetResizeNode() {
+            if (this.resizeNode) {
+                this.resizeNode.style.width = '';
+                this.resizeNode.style.height = '';
+                this.resizeNode.style.zIndex = 0;
+                this.resizeNode = null;
+            }
+        },
         reinit() {
             this.$nextTick(() => {
                 this.initInteract();
@@ -327,6 +360,10 @@ export default {
                 max: 1,
                 listeners: {
                     start(event) {
+                        if (thiz.interactionCancelled) {
+                            event.interaction.stop();
+                            return;
+                        }
                         position.x = 0;
                         position.y = 0;
                         let id = event.target.getAttribute('data-id');
@@ -337,6 +374,9 @@ export default {
                         thiz.$emit('interactstart', id);
                     },
                     move(event) {
+                        if (thiz.interactionCancelled) {
+                            return;
+                        }
                         position.x += event.dx;
                         position.y += event.dy;
                         for (let node of thiz.getGroupNodes()) {
@@ -346,6 +386,12 @@ export default {
                         thiz.updateMovePreview(position);
                     },
                     end(event) {
+                        if (thiz.interactionCancelled) {
+                            thiz.dragGroupIds = [];
+                            thiz.$emit('moveend');
+                            thiz.$emit('interactend');
+                            return;
+                        }
                         thiz.resetHeldAligned();
                         let diff = thiz.preview ? thiz.preview.diff : thiz.calcDiff(position);
                         thiz.preview = null;
@@ -367,22 +413,33 @@ export default {
                 edges: { left: false, right: this.resizeHandleSelector, bottom: this.resizeHandleSelector, top: false },
                 listeners: {
                     start(event) {
+                        if (thiz.interactionCancelled) {
+                            event.interaction.stop();
+                            return;
+                        }
+                        thiz.resizeNode = event.target;
                         thiz.dragGhosts = [{ id: event.target.getAttribute('data-id'), html: event.target.innerHTML }];
                         thiz.$emit('resizestart');
                         thiz.$emit('interactstart');
                     },
                     move(event) {
+                        if (thiz.interactionCancelled) {
+                            return;
+                        }
                         event.target.style.width = event.rect.width + 'px';
                         event.target.style.height = event.rect.height + 'px';
                         event.target.style.zIndex = 100;
                         thiz.updateResizePreview(event.target, event.rect);
                     },
                     end(event) {
+                        if (thiz.interactionCancelled) {
+                            thiz.$emit('resizeend');
+                            thiz.$emit('interactend');
+                            return;
+                        }
                         thiz.preview = null;
                         thiz.dragGhosts = [];
-                        event.target.style.width = '';
-                        event.target.style.height = '';
-                        event.target.style.zIndex = 0;
+                        thiz.resetResizeNode();
                         let resizedElement = event.target;
                         thiz.handleResize(resizedElement, {
                             width: Math.round(event.rect.width / thiz.getRasterX()),
