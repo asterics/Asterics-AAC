@@ -14,7 +14,7 @@
             <div v-for="r in preview.destinations" :key="'r' + r.id" class="move-preview-dest" :style="previewRectStyle(r)"/>
         </div>
         <div v-if="preview" class="move-preview move-preview-marks">
-            <div v-for="m in preview.indicators" :key="'m' + m.id" class="move-preview-mark" :style="previewIndicatorStyle(m)"><i :class="m.icon"></i></div>
+            <div v-for="m in preview.indicators" :key="'m' + m.id" class="move-preview-mark" :class="{ 'move-preview-mark-wait': m.waiting }" :style="previewIndicatorStyle(m)"><i :class="m.icon"></i></div>
         </div>
     </div>
 </template>
@@ -202,7 +202,8 @@ export default {
             let diff = this.calcDiff(position);
             this.updateHeldAligned(diff, () => this.updateMovePreview(position));
             diff.heldAligned = this.heldAligned;
-            let key = diff.x + ',' + diff.y + ',' + diff.heldAligned;
+            let waiting = this.alignedPosition !== null && !diff.heldAligned;
+            let key = diff.x + ',' + diff.y + ',' + diff.heldAligned + ',' + waiting;
             if (this.preview && this.preview.key === key) {
                 return;
             }
@@ -212,6 +213,12 @@ export default {
                 return;
             }
             let preview = this.buildPreview(key, diff, this.elements, elements, { diff: diff, calcNewPos: true });
+            let swapDiff = Object.assign({}, diff, { heldAligned: true });
+            if (waiting && this.buildPreview(key, diff, this.elements, elements, { diff: swapDiff, calcNewPos: true }).replaced) {
+                let indicator = { icon: 'fas fa-sync-alt', waiting: true };
+                preview.destinations.forEach(e => preview.indicators.push(Object.assign({}, e, indicator)));
+                elements.forEach(e => preview.indicators.push(Object.assign({}, e, indicator, { id: 'origin' + e.id })));
+            }
             this.setPreview(preview);
         },
         // Drag/resize preview: called on every pointer movement while resizing, only updates if the new size changed
@@ -237,15 +244,18 @@ export default {
             let preview = { key, diff, origins: elements, destinations: [], indicators: [], shifts: [] };
             let info = {};
             let result = gridLayoutUtil.resolveCollisions(list, elements, Object.assign({ info: info }, options));
+            preview.replaced = info.replaced;
             for (let element of result) {
                 let original = this.getElement(element.id);
                 if (ids.includes(element.id + '')) {
                     preview.destinations.push(element);
+                    if (info.replaced) {
+                        preview.indicators.push(Object.assign({}, element, { icon: 'fas fa-sync-alt' }));
+                    }
                 } else if (original && (original.x !== element.x || original.y !== element.y)) {
                     preview.shifts.push({ id: element.id, dx: element.x - original.x, dy: element.y - original.y });
-                    if (!info.replaced) {
-                        preview.indicators.push(Object.assign({}, element, { icon: 'fas fa-arrow-right' }));
-                    }
+                    let icon = info.replaced ? 'fas fa-sync-alt' : 'fas fa-arrow-right';
+                    preview.indicators.push(Object.assign({}, element, { icon: icon }));
                 }
             }
             return preview;
@@ -487,6 +497,8 @@ export default {
 .move-preview-mark { position: absolute; width: 28px; height: 28px; border-radius: 50%; background: white; border: 3px solid #1565c0;
     color: #1565c0; font-size: 14px; line-height: 1; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
+.move-preview-mark-wait { border-color: #757575; color: #757575; }
+.move-preview-mark-wait i { animation: fa-spin 1000ms linear; }
 .move-preview-mark .fa-arrow-right { animation: move-preview-arrow 200ms ease-out; }
 @keyframes move-preview-arrow { from { transform: translateX(-8px); opacity: 0; } }
 </style>
