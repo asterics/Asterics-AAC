@@ -208,6 +208,7 @@
                     return;
                 }
                 this.doingUndoRedo = true;
+                this.unmarkAll();
                 this.gridData = await this.undoService.doUndo();
                 this.doingUndoRedo = false;
                 this.$forceUpdate();
@@ -217,6 +218,7 @@
                     return;
                 }
                 this.doingUndoRedo = true;
+                this.unmarkAll();
                 this.gridData = await this.undoService.doRedo();
                 this.doingUndoRedo = false;
                 this.$forceUpdate();
