@@ -236,6 +236,18 @@ localStorageService.getSavedLocalUsers = function () {
 };
 
 /**
+ * returns all logged out local users as a string list
+ */
+localStorageService.getLoggedOutLocalUsers = function () {
+    transferAllUsersNewToOld();
+    let object = localStorageService.getJSON(USER_SETTINGS) || {};
+    let allUsers = Object.keys(object) || [];
+    return allUsers
+        .filter((username) => object[username].password === '' && object[username].loggedOut)
+        .sort();
+};
+
+/**
  * returns all saved online users as a string list
  */
 localStorageService.getSavedOnlineUsers = function () {
