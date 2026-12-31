@@ -163,6 +163,7 @@ export default {
 
             let position = { x: 0, y: 0 };
             this.interact(this.totalElementClassSelector).draggable({
+                max: 1,
                 listeners: {
                     start(event) {
                         thiz.$emit('movestart');
