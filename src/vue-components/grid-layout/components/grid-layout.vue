@@ -214,10 +214,27 @@ export default {
             let preview = this.buildPreview(key, diff, this.elements, elements, { diff: diff, calcNewPos: true });
             this.setPreview(preview);
         },
+        // Drag/resize preview: called on every pointer movement while resizing, only updates if the new size changed
+        updateResizePreview(resizedElement, rect) {
+            let newSize = {
+                width: Math.max(1, Math.round(rect.width / this.getRasterX())),
+                height: Math.max(1, Math.round(rect.height / this.getRasterY()))
+            };
+            let key = 'size' + newSize.width + ',' + newSize.height;
+            if (this.preview && this.preview.key === key) {
+                return;
+            }
+            let element = this.getElement(resizedElement.getAttribute('data-id'));
+            if (!element) {
+                return;
+            }
+            let list = this.elements.map(e => (e === element ? Object.assign({}, e, newSize) : e));
+            this.setPreview(this.buildPreview(key, null, list, [element]));
+        },
         // Drag/resize preview: calculates what is shown, without changing the grid
         buildPreview(key, diff, list, elements, options) {
             let ids = elements.map(e => e.id + '');
-            let preview = { key, diff, origins: diff ? elements : [], destinations: [], indicators: [], shifts: [] };
+            let preview = { key, diff, origins: elements, destinations: [], indicators: [], shifts: [] };
             let info = {};
             let result = gridLayoutUtil.resolveCollisions(list, elements, Object.assign({ info: info }, options));
             for (let element of result) {
@@ -340,6 +357,7 @@ export default {
                 edges: { left: false, right: this.resizeHandleSelector, bottom: this.resizeHandleSelector, top: false },
                 listeners: {
                     start(event) {
+                        thiz.dragGhosts = [{ id: event.target.getAttribute('data-id'), html: event.target.innerHTML }];
                         thiz.$emit('resizestart');
                         thiz.$emit('interactstart');
                     },
@@ -347,8 +365,11 @@ export default {
                         event.target.style.width = event.rect.width + 'px';
                         event.target.style.height = event.rect.height + 'px';
                         event.target.style.zIndex = 100;
+                        thiz.updateResizePreview(event.target, event.rect);
                     },
                     end(event) {
+                        thiz.preview = null;
+                        thiz.dragGhosts = [];
                         event.target.style.width = '';
                         event.target.style.height = '';
                         event.target.style.zIndex = 0;
@@ -357,6 +378,7 @@ export default {
                             width: Math.round(event.rect.width / thiz.getRasterX()),
                             height: Math.round(event.rect.height / thiz.getRasterY())
                         });
+                        thiz.$nextTick(() => thiz.clearPreviewShifts());
                         thiz.$emit('resizeend');
                         thiz.$emit('interactend');
                     }
