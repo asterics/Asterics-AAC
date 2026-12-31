@@ -115,6 +115,8 @@ nav h2 {
 }
 
 .hg-sidebar button {
+    display: inline-flex;
+    align-items: center;
     padding: 0.5vh 1vh;
     margin: 0;
     width: 100%;
@@ -140,7 +142,7 @@ nav li button span {
 }
 
 nav li {
-    margin: 0;
+    margin: 0 0 1px 0;
 }
 
 nav ul {
@@ -158,7 +160,7 @@ nav li a:focus, nav li a:hover {
 nav button.selected {
     background-color: #DBF4FF; !important;
     border: 3px solid lightblue;
-    text-decoration: underline;
+    text-decoration: none;
     outline: none;
 }
 

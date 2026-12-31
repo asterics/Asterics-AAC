@@ -10,6 +10,9 @@
                     <i class="fas fa-times"></i>
                 </button>
             </div>
+            <div v-if="$slots.sticky" class="ui-modal-sticky">
+                <slot name="sticky"></slot>
+            </div>
             <div class="ui-modal-body">
                 <slot></slot>
             </div>
