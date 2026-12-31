@@ -113,7 +113,6 @@
                 newPosition: null,
                 touchstartTimeoutHandler: null,
                 isInteracting: false,
-                unmarkTimeoutHandler: null,
                 shiftKeyHold: false,
                 ctrlKeyHold: false,
                 usingTouchscreen: false,
@@ -559,18 +558,14 @@
             },
             onInteractStart(id) {
                 this.isInteracting = true;
-                if (id && this.markedElementIds.includes(id)) {
-                    return;
-                }
-                this.unmarkTimeoutHandler = setTimeout(() => {
+                if (!this.markedElementIds.includes(id)) {
                     this.unmarkAll();
-                }, 100);
+                }
             },
             onInteractEnd() {
                 setTimeout(() => {
                     this.isInteracting = false; // reset after click event is fired
                 }, 100);
-                clearTimeout(this.unmarkTimeoutHandler);
             },
             onContextMenu(event) {
                 if (this.propTransferObject) {

@@ -354,6 +354,7 @@ export default {
             }
             let thiz = this;
             this.interact = this.interact || (await import('interactjs')).default;
+            this.interact.pointerMoveTolerance(10); // minimum px to start dragging / resizing, less is a click
 
             let position = { x: 0, y: 0 };
             this.interact(this.totalElementClassSelector).draggable({
