@@ -5,7 +5,7 @@
             <div class="grid-bg-lines" :style="`margin-top: ${getRasterY()}px; margin-bottom: 1px; background-size: ${getRasterY()}px ${getRasterY()}px; background-image: linear-gradient(to bottom, grey 1px, transparent 1px);`"/>
         </div>
         <transition-group ref="gridComponent" :name="editable ? 'grid-transition' : ''" :tag="baseTag" class="grid-layout" :style="`grid-template-columns: repeat(${columns}, minmax(0, 1fr)); grid-template-rows: repeat(${rows}, minmax(0, 1fr)); background-color: ${backgroundColor}`">
-            <grid-element v-for="elem in elements" :key="getKey(elem)" :data-id="elem.id" :x="elem.x" :y="elem.y" :width="elem.width" :height="elem.height" :tag="elementTag" :class="elem.id + '' === noMoveId ? 'nomove' : ''" :element="elem" :elem-css-fn="elemCssFn" :editable="editable">
+            <grid-element v-for="elem in elements" :key="getKey(elem)" :data-id="elem.id" :x="elem.x" :y="elem.y" :width="elem.width" :height="elem.height" :tag="elementTag" :class="noMoveIds.includes(elem.id + '') ? 'nomove' : ''" :element="elem" :elem-css-fn="elemCssFn" :editable="editable">
                 <component :id="elem.id" :is="renderComponent" :element="elem" :editable="editable" v-bind="$attrs"/>
             </grid-element>
         </transition-group>
@@ -59,13 +59,18 @@ export default {
         elemCssFn: {
             type: Function,
             default: () => ''
+        },
+        selectedIds: {
+            type: Array,
+            default: () => []
         }
     },
     data() {
         return {
             interact: null,
             timeoutHandler: null,
-            noMoveId: null,
+            noMoveIds: [],
+            dragGroupIds: [],
             myId: "grid-parent-" + new Date().getTime(),
             elementClassSelector: '.grid-layout-element',
             heldAligned: false,
@@ -121,13 +126,12 @@ export default {
             let first = style.split(" ")[0];
             return parseFloat(first);
         },
-        handleMove(movedElement, diff) {
+        handleMove(diff) {
             if (diff.x === 0 && diff.y === 0) {
                 return;
             }
-            let id = movedElement.children[0].id;
-            let element = this.getElement(id);
-            let updatedElements = gridLayoutUtil.resolveCollisions(this.elements, element, {
+            let elements = this.dragGroupIds.map(id => this.getElement(id));
+            let updatedElements = gridLayoutUtil.resolveCollisions(this.elements, elements, {
                 diff: diff,
                 calcNewPos: true
             });
@@ -149,6 +153,11 @@ export default {
         },
         getElement(id) {
             return this.elements.find(el => el.id + '' === id + '');
+        },
+        // Drag elements: returns the DOM nodes of all elements that are dragged together
+        getGroupNodes() {
+            return Array.from(this.$el.querySelectorAll(this.elementClassSelector))
+                .filter(n => this.dragGroupIds.includes(n.getAttribute('data-id')));
         },
         // Drag elements: converts the dragged distance from pixels to columns / rows
         calcDiff(position) {
@@ -198,28 +207,34 @@ export default {
                     start(event) {
                         position.x = 0;
                         position.y = 0;
+                        let id = event.target.getAttribute('data-id');
+                        let selected = thiz.selectedIds.map(s => s + '').filter(s => thiz.getElement(s));
+                        thiz.dragGroupIds = selected.includes(id) ? selected : [id];
                         thiz.$emit('movestart');
-                        thiz.$emit('interactstart');
+                        thiz.$emit('interactstart', id);
                     },
                     move(event) {
                         position.x += event.dx;
                         position.y += event.dy;
-                        event.target.style.transform = `translate(${position.x}px, ${position.y}px)`;
-                        event.target.style.zIndex = 100;
+                        for (let node of thiz.getGroupNodes()) {
+                            node.style.transform = `translate(${position.x}px, ${position.y}px)`;
+                            node.style.zIndex = 100;
+                        }
                         thiz.updateHeldAligned(thiz.calcDiff(position), () => {});
                     },
                     end(event) {
                         let diff = thiz.calcDiff(position);
                         diff.heldAligned = thiz.heldAligned;
                         thiz.resetHeldAligned();
-                        thiz.handleMove(event.target, diff);
-                        event.target.style.transform = '';
-                        thiz.noMoveId = event.target.getAttribute("data-id");
+                        let nodes = thiz.getGroupNodes();
+                        thiz.handleMove(diff);
+                        nodes.forEach(node => node.style.transform = '');
+                        thiz.noMoveIds = thiz.dragGroupIds.slice();
                         thiz.$emit('moveend');
                         thiz.$emit('interactend');
                         setTimeout(() => {
-                            event.target.style.zIndex = 'unset';
-                            thiz.noMoveId = null;
+                            nodes.forEach(node => node.style.zIndex = 'unset');
+                            thiz.noMoveIds = [];
                         }, thiz.animationDurationMs + 100);
                     }
                 }

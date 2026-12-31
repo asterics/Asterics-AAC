@@ -46,7 +46,7 @@
             </div>
         </div>
         <div class="srow content d-flex" v-if="metadata && gridData" style="min-height: 0">
-            <app-grid-display id="grid-container" @changed="handleChange" :grid-data="gridData" :metadata="metadata" :editable="true" @interacted="onInteracted" @interactstart="onInteractStart" @interactend="onInteractEnd"/>
+            <app-grid-display id="grid-container" @changed="handleChange" :grid-data="gridData" :metadata="metadata" :editable="true" :selected-ids="markedElementIds" @interacted="onInteracted" @interactstart="onInteractStart" @interactend="onInteractEnd"/>
         </div>
     </div>
 </template>
@@ -557,8 +557,11 @@
             onTouchEnd() {
                 clearTimeout(this.touchstartTimeoutHandler);
             },
-            onInteractStart() {
+            onInteractStart(id) {
                 this.isInteracting = true;
+                if (id && this.markedElementIds.includes(id)) {
+                    return;
+                }
                 this.unmarkTimeoutHandler = setTimeout(() => {
                     this.unmarkAll();
                 }, 100);
