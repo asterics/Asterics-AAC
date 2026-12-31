@@ -100,7 +100,7 @@ Router.init = function (injectIdParam, initialHash) {
         'account/:type': function (params) {
             let offline = params.type === constants.USER_TYPES.OFFLINE;
             helpService.setHelpLocation('06_users', offline ? '#offline-users' : '#online-users');
-            loadVueView(AccountView, { tab: 'TAB_CREATE_USER', createType: offline ? constants.USER_TYPES.OFFLINE : constants.USER_TYPES.ONLINE }, '#account');
+            loadVueView(AccountView, {}, '#account');
         },
         welcome: function () {
             helpService.setHelpLocationIndex();
